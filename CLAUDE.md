@@ -740,19 +740,19 @@ four sports side by side, how the score is decided, features, privacy, and a foo
   the headline, the brand or the light-mode band colours change.
 * Preview by opening `site/index.html` in a browser, or with the `website` entry in
   `.claude/launch.json`. Test light and dark, and phone width.
-* **`site/quests/` is not part of Snowpace** (Dec 2026, owner's call). It holds two standalone
-  learning games, `chem-quest.html` and `physics-quest.html`, hosted here only to put them on
-  the web, at `https://snowpace.com/quests/<file>.html`, and `index.html`, a front page in
-  their style that links to both (`https://snowpace.com/quests/`). Everything they use is
-  inside that folder: their fonts, copied from Google Fonts with their OFL licences, are in
-  `site/quests/fonts/`, so the pages load nothing from other sites, as the privacy policy
-  promises for the whole site. The two games differ from the owner's originals in three places
-  only: a `noindex` line, the local fonts in place of Google's, and the default player name,
-  "Player" rather than a family member's. A new copy from the owner gets the same three
-  changes; the index has the same `noindex` line and fonts. Nothing
-  on the site links to them; leave them out of site-wide changes (header, footer, link
-  previews, the guide). **To remove them, delete `site/quests/` and this paragraph;** nothing
-  else refers to them.
+* **`site/quests/` is not part of Snowpace** (Dec 2026, owner's call). It holds standalone
+  learning games, `chem-quest.html`, `physics-quest.html` and `math-quest.html`, hosted here
+  only to put them on the web, at `https://snowpace.com/quests/<file>.html`, and `index.html`,
+  a front page in their style with a tile for each (`https://snowpace.com/quests/`).
+  Everything they use is inside that folder: their fonts, copied from Google Fonts with their
+  OFL licences, are in `site/quests/fonts/`, so the pages load nothing from other sites, as
+  the privacy policy promises for the whole site. Each game differs from the owner's original
+  in three places only: a `noindex` line, the local fonts in place of Google's, and the
+  default player name, "Player" rather than a family member's. A new game, or a new copy of
+  one, gets the same three changes and a tile on the index; the index has the same `noindex`
+  line and fonts. Nothing on the site links to them; leave them out of site-wide changes
+  (header, footer, link previews, the guide). **To remove them, delete `site/quests/` and this
+  paragraph;** nothing else refers to them.
 
 ## Guide
 

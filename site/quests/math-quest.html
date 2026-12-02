@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Math Quest</title>
+<style>
+/* Fonts copied from Google Fonts (Latin set only) so the page loads nothing from other sites; licences in fonts/. */
+@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400-latin.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700-latin.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE   everyday learning game for a 15-year-old: lively and clear, a sibling of Chem Quest and Physics Quest
+   IDEA    a math workbench: each station is a tile named by its key symbol (xⁿ, x², m, tₙ, θ, $); puzzles behave like graph paper, factor trees and a pay stub
+   PICTURE the live puzzle: factor tree, factor builder, line matcher and intersection finder on graph paper, ladder against a wall, pay stub
+   COLOUR  white ground (deep slate at night), carbon header band; station colours: blue, yellow, red, violet, orange, teal
+   TYPE    Archivo (display, tiles, numbers) + Atkinson Hyperlegible (text, built for easy reading)
+   LAYOUT  laptop: header band, title row, seven-tile board or two-column question stage; phone: one column, tiles two-up, options stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111317);--ink:light-dark(#15171b,#eef0f4);--mute:light-dark(#585d68,#a8aebb);
+--card:light-dark(#f3f4f7,#1a1d23);--raise:light-dark(#ffffff,#22262e);--line:light-dark(#d9dce3,#323641);
+--band:#17191e;--bandink:#f3f4f6;
+--pow:#2f6fde;--poly:#f5c518;--lin:#e5382e;--seq:#7b4fd6;--trig:#f08a24;--pay:#0f7f74;--exam:#2b2e36;--coaster:#2f6fde;--heat:#e5382e;--nuke:#7b4fd6;--forms:#f5c518;--ions:#2f6fde;--naming:#f5c518;--balance:#e5382e;--rx:#7b4fd6;
+--ok:light-dark(#11743f,#4cd894);--okbg:light-dark(#e2f5ea,#123020);--bad:light-dark(#bb2339,#ff8193);--badbg:light-dark(#fde9ec,#3b1820);
+--hint:light-dark(#fff5d1,#352c0b);--hintline:light-dark(#ecd27a,#6b5a12);
+--acc:var(--ions);--accink:#fff;
+--disp:'Archivo','Arial Narrow',Arial,sans-serif;--text:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+sub{font-size:.6em;vertical-align:-.32em;line-height:0}
+sup{font-size:.6em;vertical-align:.62em;line-height:0}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ions);outline-offset:2px}
+h1{font:800 clamp(32px,4.6vw,50px)/1.05 var(--disp);font-stretch:92%;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font:800 22px/1.2 var(--disp);margin:0 0 12px}
+h3{font:800 18px/1.25 var(--disp);margin:0 0 8px}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.band2{background:var(--card);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{margin:0;color:var(--mute);max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+.meter{display:block;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:6px;background:var(--acc);transition:width .4s}
+/* header */
+.top{position:sticky;top:0;z-index:30;background:var(--band);color:var(--bandink);display:flex;align-items:center;gap:12px;padding:8px max(16px,4vw);border-bottom:1px solid #000}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 22px/1 var(--disp);font-stretch:88%;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:34px;height:34px;flex:none}
+.hud{margin-left:auto;display:flex;align-items:center;gap:8px}
+.rank{display:grid;grid-template-columns:auto auto;gap:2px 12px;align-items:center;font-size:14px;padding-right:6px}
+.rank b{font:800 15px var(--disp)}
+.rank span:nth-child(2){text-align:right;color:#c3c7cf;white-space:nowrap}
+.rank .meter{grid-column:1/-1;width:180px;height:7px;background:#363a44}
+.rank .meter i{background:var(--naming)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:20px;background:#262931;font-size:14px;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.chip b{font:800 16px var(--disp)}
+.xpchip{display:none}
+.ib{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:12px;border:1px solid #3b3f49;background:#22252c;color:#f3f4f6;cursor:pointer;font-weight:700;font-size:15px}
+.ib:hover{background:#2e323b}
+.ib svg{width:20px;height:20px;flex:none}
+/* home */
+.hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:24px;align-items:end;margin-bottom:24px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;font-size:15px}
+.goal .gl{display:flex;justify-content:space-between;gap:8px}
+.goal .gl b{font:800 17px var(--disp)}
+.goal .meter i{background:var(--balance)}
+.goal .gl2{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.board .tile.t-exam{grid-column:span 2}
+.tile{position:relative;display:flex;flex-direction:column;min-height:262px;padding:14px 16px 16px;border-radius:18px;background:var(--c);color:var(--ci);text-decoration:none;box-shadow:inset 0 -7px 0 rgba(0,0,0,.18);transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile:active{transform:translateY(0)}
+.t-exam{border:1px solid rgba(255,255,255,.1)}
+.tile .z{font:800 17px var(--disp)}
+.tile .dots{position:absolute;top:16px;right:16px;display:flex;gap:5px}
+.tile .dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55}
+.tile .dots i.on{background:currentColor;opacity:1}
+.tile .sym sup{font-size:.5em;vertical-align:.9em}
+.tile .sym sub{font-size:.5em;vertical-align:-.15em}
+.tile .sym{font:900 clamp(60px,7vw,96px)/.85 var(--disp);font-stretch:95%;letter-spacing:-.04em;margin-top:auto}
+.tile .nm{font:800 20px/1.1 var(--disp);margin-top:10px}
+.tile .ds{font-size:14px;line-height:1.3;margin-top:4px;opacity:.88}
+.tile .lv{font-size:13px;margin-top:10px;font-weight:700}
+.tile .meter{height:6px;margin-top:6px;background:rgba(0,0,0,.22)}
+.tile .meter i{background:currentColor}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.panel h2{display:flex;justify-content:space-between;align-items:baseline;margin:0}
+.panel h2 small{font:400 15px var(--text);color:var(--mute)}
+.panel .btn{align-self:flex-start;margin-top:auto}
+.focus{display:grid;gap:8px}
+.fitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);text-decoration:none}
+.fitem:hover{outline:2px solid var(--line)}
+.fitem b{font-size:16px}
+.fitem span{font-size:14px;color:var(--mute);white-space:nowrap}
+.fitem .meter{grid-column:1/-1;height:7px}
+/* buttons */
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--card)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{opacity:.9}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.acc:hover{filter:brightness(1.06)}
+.btn.big{min-height:56px;font-size:19px;padding:0 26px}
+.btn kbd{font:700 12px var(--text);padding:2px 6px;border-radius:5px;border:1px solid currentColor;opacity:.6}
+.btn svg{width:18px;height:18px}
+/* module */
+.back{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--mute);text-decoration:none;min-height:32px;margin-bottom:6px}
+.back:hover{color:var(--ink)}
+.mhead{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:16px}
+.mtile sup{font-size:.55em;vertical-align:.7em}.mtile sub{font-size:.55em;vertical-align:-.1em}
+.mtile{flex:none;width:72px;height:72px;border-radius:14px;background:var(--acc);color:var(--accink);display:grid;place-items:center;font:900 36px var(--disp);letter-spacing:-.03em;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.mhead h1{font-size:clamp(30px,4vw,44px);margin:0}
+.mhead p{margin:0;color:var(--mute)}
+.mact{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.mbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.tiers{display:flex;gap:8px;flex-wrap:wrap}
+.tier{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--raise);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.tier[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.tier:disabled{opacity:.5;cursor:not-allowed}
+.tier svg{width:15px;height:15px}
+.unlock{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:15px;color:var(--mute)}
+.unlock b{color:var(--ink)}
+.unlock .ul{display:inline-flex;align-items:center;gap:10px}
+.unlock .meter{width:120px;height:8px}
+/* stage */
+.stage{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,30px)}
+.qtop{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.chain{font-weight:700;text-align:right}
+.chain.hot{color:var(--balance)}
+.prompt{font:700 clamp(21px,2.4vw,27px)/1.25 var(--disp);margin:0 0 14px;text-wrap:balance}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:start}
+.qgrid.stack{grid-template-columns:minmax(0,1fr)}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:210px;background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:22px 16px}
+.stack .big{min-height:130px}
+.bigf{font:700 clamp(46px,7vw,74px)/1.1 var(--disp);text-align:center;overflow-wrap:anywhere}
+.bigname{font:800 clamp(28px,4vw,42px)/1.15 var(--disp);text-align:center;text-wrap:balance}
+.bigeq{font:700 clamp(22px,3.3vw,36px)/1.4 var(--disp);text-align:center}
+.eq{display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.1em .32em}
+.eq i{font-style:normal;color:var(--mute);font-weight:400}
+.eq .co{color:var(--balance);margin-right:.06em}
+.eq .q{color:var(--acc);font-weight:900}
+.scen{font:700 clamp(22px,3vw,30px)/1.25 var(--disp);text-align:center;text-wrap:balance;max-width:24ch}
+.mol{display:block;overflow:visible}
+.molbig{max-width:100%;height:auto}
+.opts{display:grid;gap:10px}
+.opts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--raise);text-align:left;cursor:pointer;font-size:20px;font-weight:700;line-height:1.25;transition:border-color .15s,transform .1s}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt:active:not([disabled]){transform:scale(.985)}
+.opt[disabled]{cursor:default}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);background:var(--card)}
+.opt .ot{display:block}
+.opt .ol,.opt .pat{display:block}
+.opt .pat{font:500 15px var(--disp);color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt.ok .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.no .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.fb{margin-top:16px;border-radius:16px;padding:16px 18px;border:2px solid;display:grid;gap:10px}
+.fb.ok{border-color:var(--ok);background:var(--okbg)}
+.fb.no{border-color:var(--bad);background:var(--badbg)}
+.fb h3{margin:0;font:800 21px var(--disp);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.fb.ok h3{color:var(--ok)}
+.fb.no h3{color:var(--bad)}
+.fb .gain{font-size:16px;color:var(--ink)}
+.fb p{margin:0}
+.rw{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed currentColor;font-size:15px}
+.rw::before{content:'In the real world: ';font-weight:700}
+.tagt{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:6px;background:var(--rx);color:#1f1100;font-size:13px;font-weight:700}
+.fbrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+/* periodic table */
+.pt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;width:100%;max-width:420px;font-family:var(--disp)}
+.pg{font-size:13px;text-align:center;color:var(--mute)}
+.pc{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font-weight:700;font-size:clamp(13px,1.5vw,16px)}
+.pc.metal{background:light-dark(#d9e1fb,#26315a)}
+.pc.nonmetal{background:light-dark(#fde8a8,#4a3c0c)}
+.pc.semi{background:light-dark(#e3e4e8,#363841)}
+.pc.noble{background:light-dark(#d3eee7,#1d3a35)}
+.pc.hi{background:var(--balance);color:#fff;position:relative;z-index:1;transform:scale(1.18);box-shadow:0 0 0 3px var(--raise),0 0 0 5px var(--balance)}
+.pq{font-size:13px;text-align:center;font-weight:800;padding-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px}
+/* pH */
+.phw{width:100%;max-width:540px;position:relative;padding-top:42px}
+.ph{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden}
+.ph span{height:44px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#1a1a1a;background:hsl(calc(var(--i) * 19) 82% 56%)}
+.ph span:nth-child(n+11){color:#fff}
+.phm{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.phm b{background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:8px;font-size:15px;white-space:nowrap}
+.phm::after{content:'';border:7px solid transparent;border-top-color:var(--ink)}
+/* build */
+.build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ioncard{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;justify-items:center;align-content:start}
+.ioncard .lab{font:800 34px/1.1 var(--disp)}
+.ioncard .iname{color:var(--mute);margin-top:-6px}
+.balls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:100px;align-content:center;max-width:260px}
+.ball{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);color:var(--bi,#fff);background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black));animation:pop .25s}
+@keyframes pop{from{transform:scale(.3)}}
+.step{display:flex;align-items:center;gap:10px}
+.step button,.cstep button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--raise);font:800 22px/1 var(--disp);cursor:pointer;display:grid;place-items:center}
+.step button:hover,.cstep button:hover{border-color:var(--acc)}
+.step button:disabled,.cstep button:disabled{opacity:.35;cursor:default}
+.step output{font:800 28px var(--disp);min-width:2ch;text-align:center}
+.netrow{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;margin:16px 0 6px;padding:14px 16px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+.net{font-size:16px}
+.net b{font:800 24px var(--disp);margin:0 6px}
+.net .p{color:var(--bad)}
+.net .z{color:var(--ok)}
+.preview{font-size:16px}
+.preview b{font:800 30px var(--disp)}
+/* balance lab */
+.bl-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 6px;background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px 10px}
+.term{display:grid;justify-items:center;gap:8px;padding:6px 4px;border-radius:12px;transition:background .3s}
+.term.flash{background:var(--hint)}
+.cstep{display:flex;align-items:center;gap:2px}
+.cv{font:800 34px/1 var(--disp);color:var(--balance);min-width:1.5ch;text-align:center}
+.cv.one{color:var(--mute);opacity:.45}
+.tf{font:700 28px/1.2 var(--disp);background:none;border:0;border-bottom:2px dotted var(--line);padding:0 2px;cursor:help}
+.mols{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;max-width:160px;min-height:30px}
+.mols .more{font:700 14px var(--disp);color:var(--mute)}
+.bl-op{font:400 30px var(--disp);color:var(--mute);padding:0 2px}
+.bl-op.ar{color:var(--ink);font-weight:700}
+.bl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.scale-box,.inv{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:14px}
+.inv{display:flex;flex-direction:column}
+.inv .itip{margin:auto 0 0;padding-top:12px;font-size:14px;color:var(--mute)}
+.scale{display:block;width:100%;height:auto;max-height:250px}
+.scale .beam,.scale .pan{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.masses{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:15px;margin-top:4px}
+.masses span:first-child{text-align:left}
+.masses span:last-child{text-align:right}
+.masses b{font:800 17px var(--disp);white-space:nowrap}
+.masses .mid{font-weight:700;color:var(--mute);text-align:center}
+.masses .mid.okc{color:var(--ok)}
+.ihead,.irow{display:grid;grid-template-columns:40px minmax(0,1fr) 30px minmax(0,1fr);gap:8px;align-items:center}
+.ihead{font-size:14px;color:var(--mute);font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ihead span:nth-child(2){text-align:right}
+.irow{padding:7px 0;border-bottom:1px solid var(--line)}
+.irow:last-child{border-bottom:0}
+.esym{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);color:var(--bi,#fff);background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black))}
+.side{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.side.l{justify-content:flex-end}
+.side .n{font:800 20px var(--disp);min-width:2ch;text-align:center}
+.dot{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black));box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.st{font:900 22px var(--disp);text-align:center}
+.is-ok .st{color:var(--ok)}
+.is-no .st{color:var(--bad)}
+.hintbox{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--hint);border:1px solid var(--hintline)}
+.hintbox .hc{font-size:14px;color:var(--mute)}
+.bl-act{margin-top:14px}
+/* blitz */
+.bhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.bscore{font:900 44px/1 var(--disp)}
+.timer{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--acc)}
+.bsec{font:800 22px var(--disp);min-width:3ch;text-align:right}
+.results{display:grid;gap:14px}
+.results .bigscore{font:900 clamp(64px,10vw,110px)/1 var(--disp)}
+.miss{display:grid;gap:8px}
+.miss details{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.miss summary{cursor:pointer;font-weight:700}
+/* exam */
+.boss{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.bossv{width:100%;height:auto;display:block}
+.bossv.hit{animation:shake .4s}
+.bstrip{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}
+.bstrip .bossv{width:72px}
+.bname{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
+.bname b{font:800 17px var(--disp)}
+.hp{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.hp i{height:14px;border-radius:4px;background:var(--balance);transition:background .3s}
+.hp i.gone{background:var(--line)}
+.bub{animation:rise 2.6s ease-in infinite}
+.bub:nth-of-type(2){animation-delay:.9s}
+.bub:nth-of-type(3){animation-delay:1.7s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
+/* report */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin:16px 0 28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:800 clamp(24px,3.4vw,38px)/1.1 var(--disp);overflow-wrap:anywhere}
+.stat span{font-size:14px;color:var(--mute)}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-bottom:28px}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 120px 5.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sk b{font-weight:700;display:flex;align-items:center;gap:8px}
+.sk b i{width:10px;height:10px;border-radius:50%;flex:none}
+.sk span{font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.badge{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--raise)}
+.badge .bt{width:52px;height:52px;border-radius:10px;background:var(--c);color:var(--bi,#fff);font:900 22px var(--disp);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.badge b{display:block;font-size:15px;line-height:1.2}
+.badge span{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.badge.locked .bt{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}
+.badge.locked b{color:var(--mute)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.setrow input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--raise);color:var(--ink);width:min(100%,240px)}
+/* overlay, lesson, cheat sheet */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.6);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.sheet{position:relative;background:var(--bg);color:var(--ink);border-radius:22px;width:100%;max-width:960px;max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(18px,3vw,32px);border:1px solid var(--line)}
+.sheet .x{position:sticky;top:0;float:right;margin:-6px -6px 0 12px;z-index:2;font-size:24px}
+.lesson{display:grid;gap:12px;clear:both}
+.lcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:18px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--card)}
+.lcard p,.lcard ol,.lcard ul{margin:0}
+.lcard ol,.lcard ul{padding-left:1.3em}
+.lcard .lv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font:700 24px var(--disp)}
+.ichip{display:inline-flex;align-items:center;padding:4px 12px;border-radius:10px;background:var(--raise);border:1px solid var(--line);font:700 22px var(--disp);white-space:nowrap}
+.cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;clear:both}
+.cs section{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.cs p{margin:8px 0 0}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:14px;color:var(--mute)}
+.tbl td:first-child{white-space:nowrap;font:700 17px var(--disp)}
+.tbl.pfx td:first-child{font:inherit;text-align:right;width:2em}
+/* toasts & effects */
+#toasts{position:fixed;right:16px;top:72px;z-index:70;display:grid;gap:8px;width:min(340px,calc(100vw - 32px))}
+.toast{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;background:var(--band);color:#fff;border-radius:14px;padding:10px 14px;border:1px solid #33363e;animation:tin .3s}
+.toast .bt{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--c,var(--naming));color:var(--bi,#1d1600);font:900 17px var(--disp)}
+.toast b{display:block;font:800 16px var(--disp)}
+.toast span{font-size:14px;color:#c9ccd3}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+.pp{position:fixed;width:14px;height:14px;border-radius:50%;pointer-events:none;z-index:80;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black))}
+.xpf{position:fixed;z-index:80;pointer-events:none;font:900 22px var(--disp);color:var(--ok);white-space:nowrap}
+@media (hover:none){.opt .k{display:none}.btn kbd{display:none}}
+@media (max-width:1000px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.board .tile.t-exam{grid-column:1/-1;min-height:160px}.tile{min-height:220px}}
+@media (max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}.opts.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.hello{grid-template-columns:minmax(0,1fr)}.skills{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.bl-grid{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.cs{grid-template-columns:minmax(0,1fr)}.rank .meter{width:130px}}
+@media (max-width:640px){.rank{display:none}.xpchip{display:inline-flex}.ib .lbl,.chip .lbl{display:none}.boss{grid-template-columns:minmax(0,1fr)}.boss .bossv{max-width:200px;margin:0 auto}}
+@media (max-width:600px){
+.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.board .tile,.board .tile:nth-child(n+4){grid-column:span 1}.board .tile.t-exam{grid-column:1/-1;min-height:150px}
+.tile{min-height:200px;padding:12px 14px 14px}.tile .sym{font-size:58px}.tile .ds{display:none}
+.opts.n3,.opts.wide{grid-template-columns:minmax(0,1fr)}.opt{font-size:18px;min-height:56px}
+.build{gap:10px}.ioncard{padding:12px 8px}.ball{width:38px;height:38px;font-size:12px}.ioncard .lab{font-size:28px}
+.lcard{grid-template-columns:minmax(0,1fr)}
+.sk{grid-template-columns:minmax(0,1fr) 5em}.sk .meter{grid-column:1/-1;grid-row:2}
+.mact{margin-left:0}.mtile{width:56px;height:56px;font-size:28px}
+.tf{font-size:24px}.cv{font-size:28px}.cstep button{width:40px;height:40px}
+.bhead{flex-wrap:wrap}.bscore{font-size:36px}
+}
+@media (max-width:480px){.brand span{display:none}.opts.n2{grid-template-columns:minmax(0,1fr)}}
+/* physics components */
+.given{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;font:700 19px var(--disp)}
+.given span{white-space:nowrap}
+.given b{color:var(--mute);font-weight:500;margin-right:4px}
+.fx{font:700 clamp(17px,2.1vw,21px)/1.4 var(--disp);text-align:center;padding:8px 14px;border-radius:12px;background:var(--card);border:1px dashed var(--line)}
+.trk{position:relative;width:100%;aspect-ratio:56/26}
+.trk svg{position:absolute;inset:0;width:100%;height:100%}
+.trk-fill{fill:light-dark(#e3ecfd,#1a2436)}
+.trk-rail{fill:none;stroke:var(--coaster);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trk-ground{stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
+.trk-pt{fill:var(--raise);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.trk-pt.on{fill:var(--heat);stroke:var(--heat)}
+.cart{fill:var(--heat)}
+.wheel{fill:var(--ink)}
+.tl{position:absolute;transform:translateX(-50%);font-size:14px;white-space:nowrap;background:var(--raise);padding:1px 7px;border-radius:7px;border:1px solid var(--line);line-height:1.4}
+.tl b{font-family:var(--disp)}
+.tl.on{background:var(--heat);color:#fff;border-color:var(--heat)}
+.bars{display:inline-flex;gap:8px;align-items:flex-end;height:80px;padding-bottom:20px}
+.bars>span{position:relative;width:28px;height:60px;display:flex;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:5px}
+.bars i{display:block;width:100%;border-radius:4px 4px 0 0}
+.bars i.ep{background:var(--coaster)}
+.bars i.ek{background:var(--heat)}
+.bars i.tot{background:var(--ink)}
+.bars em{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font:700 13px var(--text);font-style:normal;color:var(--mute)}
+.opts.chart{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.chart .opt{justify-content:flex-start;min-height:110px}
+.ctab{border-collapse:separate;border-spacing:0;font-size:14px}
+.ctab tr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ctab td{padding:4px 10px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.ctab b{display:block;font-family:var(--disp)}
+.nuc{display:inline-flex;align-items:center;font-family:var(--disp);font-weight:800;white-space:nowrap}
+.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.5em;line-height:1.05;margin-right:.08em}
+.neq{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2em .45em}
+.neq i{font-style:normal;color:var(--mute);font-weight:400}
+.nq{display:inline-grid;place-items:center;min-width:1.7em;height:1.4em;border:3px dashed var(--nuke);border-radius:10px;color:var(--nuke)}
+.star{font-size:.5em}
+.opt .nuc{font-size:1.25em}
+.shield{position:relative;width:100%;max-width:460px;height:150px}
+.shield .src{position:absolute;left:0;top:14px;width:58px;height:96px;border-radius:12px;background:var(--nuke);color:#fff;font:700 13px var(--text);display:grid;place-items:center}
+.shield .w{position:absolute;top:6px;height:112px;border-radius:3px;transform:translateX(-50%)}
+.shield .paper{left:36%;width:4px;background:light-dark(#cdbf9f,#a99c7e)}
+.shield .al{left:60%;width:9px;background:#aab3c0}
+.shield .pb{left:84%;width:20px;background:#5a5f6d}
+.shield .ray{position:absolute;left:62px;height:24px;display:flex;align-items:center;font:800 17px var(--disp);color:var(--rc);background:linear-gradient(var(--rc),var(--rc)) 22px center/calc(100% - 22px) 4px no-repeat}
+.shield .ra{top:22px;width:calc(36% - 64px);--rc:#e5382e}
+.shield .rb{top:50px;width:calc(60% - 66px);--rc:#2f6fde}
+.shield .rg{top:78px;width:calc(84% - 72px);--rc:#7b4fd6}
+.shield .wl{position:absolute;bottom:4px;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.em{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:10px;overflow:hidden;width:100%;max-width:560px}
+.em span{padding:10px 2px;text-align:center;font-size:13px;font-weight:700;line-height:1.15;hyphens:manual;background:color-mix(in srgb,var(--nuke) calc(var(--i) * 15%),light-dark(#eef0f5,#2a2e37))}
+.em span:nth-child(n+5){color:#fff}
+.em span.on{outline:3px solid var(--heat);outline-offset:-3px}
+.emlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);width:100%;max-width:560px}
+.hlg{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;width:100%;max-width:400px}
+.hlg i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.hlg i.on{background:radial-gradient(circle at 36% 30%,#dccdff,var(--nuke) 55%,#3a1d7a)}
+.chainrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:18px 12px;background:var(--raise);border:1px solid var(--line);border-radius:18px;margin-bottom:14px}
+.slot{min-width:150px;min-height:58px;padding:8px 14px;border-radius:14px;border:2px dashed var(--line);display:grid;place-items:center;font-weight:700;color:var(--mute);text-align:center;font-size:16px}
+button.slot{border:0;background:var(--c);color:var(--bi);cursor:pointer;animation:pop .2s}
+.chainrow .arr{font:700 26px var(--disp);color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fchip{min-height:50px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--raise));font-weight:700;cursor:pointer;padding:6px 12px;display:flex;align-items:center;gap:10px;text-align:left}
+.fchip:hover:not([disabled]){background:color-mix(in srgb,var(--c) 28%,var(--raise))}
+.fchip[disabled]{opacity:.5;cursor:default}
+.fchip i{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.mini{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--c);color:var(--bi);font-weight:700;font-size:15px;white-space:nowrap}
+.wrapchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.fig2{position:relative;background:var(--raise);border:1px solid var(--line);border-radius:18px;min-height:280px;overflow:hidden}
+.fig2 svg{position:absolute;inset:0;width:100%;height:100%}
+.flab{position:absolute;transform:translateY(-50%);background:var(--ink);color:var(--bg);font:800 15px var(--disp);padding:3px 9px;border-radius:8px;white-space:nowrap}
+.hline{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
+.harrow{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.tube{fill:var(--card);stroke:var(--ink);stroke-width:3}
+.bulb{fill:var(--card);stroke:var(--ink);stroke-width:3}
+.tfill{fill:var(--heat)}
+.tick{stroke:var(--mute);stroke-width:2}
+.beaker{fill:light-dark(rgba(220,235,255,.5),rgba(80,100,130,.25));stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.beaker-rim{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+#liq{transition:fill .3s}
+.readout{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+.ro{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:15px}
+.ro b{font:800 21px var(--disp);white-space:nowrap}
+.ro.target b{color:var(--acc)}
+.ro.hit b{color:var(--ok)}
+.slider{display:flex;align-items:center;gap:8px}
+.slider input[type=range]{flex:1;accent-color:var(--acc);height:44px;min-width:0}
+.rb{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--raise);font:800 22px/1 var(--disp);cursor:pointer;display:grid;place-items:center}
+.rb:hover:not([disabled]){border-color:var(--acc)}
+.rb[disabled]{opacity:.35;cursor:default}
+.dlab{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;font:800 clamp(36px,5vw,54px) var(--disp);background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:18px 12px}
+.dlab>i{font-style:normal;color:var(--mute);font-weight:400}
+.dbox{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 12px;border:3px dashed var(--nuke);border-radius:16px;padding:8px 14px}
+.dnums{display:grid;gap:6px}
+.dnum{display:flex;align-items:center;gap:6px;font-size:22px}
+.dnum output{min-width:2.6ch;text-align:center}
+.dsym{font-size:1.15em;min-width:1.3ch;text-align:center;color:var(--nuke)}
+.dname{grid-column:1/-1;text-align:center;font:400 15px var(--text);color:var(--mute)}
+.dcheck{display:grid;gap:8px;margin-top:14px}
+.dck{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;border-radius:12px;background:var(--raise);border:2px solid var(--line);font-size:16px}
+.dck b{font:800 20px var(--disp)}
+.dck.ok{border-color:var(--ok)}
+.dck.no{border-color:var(--bad)}
+.lvis{display:grid;justify-items:center;gap:8px}
+@media (max-width:860px){.lab2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{min-width:0;flex:1 1 120px}.chainrow .arr{transform:rotate(90deg)}.opts.chart{grid-template-columns:repeat(2,minmax(0,1fr))}.fig2{min-height:220px}.dnum{font-size:18px}}
+/* math components */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.82em;margin:0 .1em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr>span:last-child{padding:0 .15em}
+.bigname .fr,.bigf .fr{font-size:.7em}
+.bigset{font:700 clamp(22px,3vw,30px)/1.4 var(--disp);text-align:center;overflow-wrap:anywhere}
+.area{border-collapse:collapse;font:700 20px var(--disp);margin-top:8px}
+.area th{padding:6px 12px;color:var(--mute);font-weight:700}
+.area td{min-width:72px;height:52px;text-align:center;border:2px solid var(--poly);background:color-mix(in srgb,var(--poly) 14%,var(--raise));padding:4px 10px}
+.fb .area{font-size:17px;margin:8px 0}
+.grid{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
+.grid svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.gl{stroke:var(--line-c,light-dark(#e3e6ec,#2c3039));stroke-width:1;vector-effect:non-scaling-stroke}
+.gl.ax{stroke:var(--ink);stroke-width:1.6}
+.ln{fill:none;stroke:var(--lin);stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.ln.l1{stroke:var(--pow)}
+.ln.l2{stroke:var(--lin)}
+.ln.tgt{stroke:var(--ink);stroke-dasharray:8 6;stroke-width:3}
+.ln.me{stroke:var(--lin);stroke-width:4}
+.ln.seg{stroke:var(--seq)}
+.pt{fill:var(--ink);stroke:var(--raise);stroke-width:2;vector-effect:non-scaling-stroke}
+.pt.mv{fill:var(--seq);stroke:#fff;stroke-width:3}
+.gx,.gy,.gax,.glab{position:absolute;font:600 13px var(--text);color:var(--mute);transform:translate(-50%,4px);pointer-events:none}
+.gy{transform:translate(calc(-100% - 5px),-50%)}
+.gax{font-weight:800;color:var(--ink);transform:translate(-50%,-50%)}
+.glab{color:var(--ink);font-weight:700;background:var(--raise);padding:0 5px;border-radius:5px;transform:translate(8px,-120%);white-space:nowrap}
+.sys{display:grid;gap:4px;justify-items:center;font:700 clamp(20px,2.6vw,26px)/1.3 var(--disp);border-left:4px solid var(--seq);padding:4px 16px}
+.sys span:first-child{color:var(--pow)}
+.sys span:last-child{color:var(--lin)}
+.tri-box{position:relative;width:100%;max-width:420px;aspect-ratio:3/2;margin:0 auto}
+.tri-box svg{position:absolute;inset:0;width:100%;height:100%}
+.tri{fill:color-mix(in srgb,var(--trig) 12%,var(--raise));stroke:var(--ink);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tri-sq{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.tri-arc{fill:none;stroke:var(--trig);stroke-width:3;vector-effect:non-scaling-stroke}
+.tlab,.tth{position:absolute;transform:translate(-50%,-50%);font:800 19px var(--disp);background:var(--raise);padding:0 6px;border-radius:6px;white-space:nowrap}
+.tlab.on{background:var(--trig);color:#1f1100}
+.tth{color:var(--trig);background:none;font-size:18px}
+.nts{position:absolute;right:4px;top:2px;font-size:13px;color:var(--mute)}
+.stub{width:100%;max-width:380px;border:2px solid var(--ink);border-radius:12px;background:var(--raise);font-size:16px;overflow:hidden}
+.stub-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;background:var(--pay);color:#fff}
+.stub-h b{font:800 16px var(--disp)}
+.stub-h span{font-size:13px;opacity:.9}
+.stub-r{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;border-top:1px dashed var(--line-c,var(--line))}
+.stub-r b{font-family:var(--disp);white-space:nowrap}
+.stub-r.tot{background:color-mix(in srgb,var(--pay) 12%,var(--raise));font-weight:700}
+.tsheet{border-collapse:collapse;font-size:18px}
+.tsheet td{padding:8px 14px;border-bottom:1px solid var(--line)}
+.tsheet td:first-child{font-weight:700}
+.tsheet td:last-child{font-family:var(--disp);white-space:nowrap}
+.treebox{display:grid;gap:6px;justify-items:start;background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:160px;overflow-x:auto}
+.trow{display:flex;align-items:center;gap:10px;font:800 22px var(--disp);animation:pop .2s}
+.tnode{padding:2px 10px;border-radius:10px;background:var(--card);border:2px solid var(--line)}
+.tnode.cur{border-color:var(--pow);color:var(--pow)}
+.leaf{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--pow);color:#fff;font-size:19px}
+.tarr{color:var(--mute);font-weight:400}
+.tfinal{font:800 clamp(22px,3vw,30px) var(--disp);margin-top:8px}
+.primes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pbtn{width:64px;height:64px;border-radius:50%;border:3px solid var(--pow);background:color-mix(in srgb,var(--pow) 12%,var(--raise));font:800 24px var(--disp);cursor:pointer}
+.pbtn:hover:not([disabled]){background:color-mix(in srgb,var(--pow) 25%,var(--raise))}
+.pbtn[disabled]{opacity:.4;cursor:default}
+.tmsg{min-height:1.5em;margin-top:10px;font-weight:700;color:var(--bad)}
+.fbuild{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 4px;font:800 clamp(30px,4.4vw,44px) var(--disp);background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:18px 10px}
+.fpar{display:inline-flex;align-items:center;gap:6px;border:3px dashed var(--poly);border-radius:16px;padding:6px 10px}
+.fpar output{min-width:2.2ch;text-align:center}
+.fpar .rb{width:40px;height:40px;font-size:20px}
+.ctlgrid{display:grid;gap:10px}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px}
+.ctl .stp{display:flex;align-items:center;gap:6px}
+.ctl output{font:800 22px var(--disp);min-width:2.4ch;text-align:center}
+.eqline{font:800 clamp(20px,2.4vw,26px) var(--disp);text-align:center;padding:8px;border-radius:12px;background:var(--card)}
+.lab3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:16px;align-items:start}
+.lab3 .gridwrap{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:12px}
+.wall{fill:light-dark(#e9d6c4,#4a3a30)}
+.wall-edge{stroke:var(--ink);stroke-width:2}
+.brick{stroke:light-dark(#c9ad94,#5e4a3e);stroke-width:1.5}
+.ground{stroke:var(--ink);stroke-width:3}
+.rail{stroke:var(--trig);stroke-width:5;stroke-linecap:round}
+.rung{stroke:var(--trig);stroke-width:3;stroke-linecap:round}
+@media (max-width:860px){.lab3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.pbtn{width:54px;height:54px;font-size:21px}.trow{font-size:19px}.leaf{width:36px;height:36px;font-size:16px}.area td{min-width:56px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home" aria-label="Math Quest home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#f3f4f6"/><path d="M11 13h8M15 9v8" stroke="#2f6fde" stroke-width="3" stroke-linecap="round"/><path d="M22 13h8" stroke="#e5382e" stroke-width="3" stroke-linecap="round"/><path d="M11.5 23.5l6 6M17.5 23.5l-6 6" stroke="#7b4fd6" stroke-width="3" stroke-linecap="round"/><path d="M22 25h8M22 29.5h8" stroke="#f08a24" stroke-width="3" stroke-linecap="round"/></svg>
+    <span>Math Quest</span>
+  </a>
+  <div class="hud">
+    <div class="rank" id="rkWrap"><b id="rkName">Lab Rookie</b><span id="rkXP">0 XP</span><span class="meter"><i id="rkBar"></i></span></div>
+    <span class="chip xpchip"><b id="xpN">0</b> XP</span>
+    <span class="chip" title="Days in a row"><span id="flame"></span><b id="stN">0</b><span class="lbl">day streak</span></span>
+    <button class="ib" data-act="sheet"><span id="sheetIc"></span><span class="lbl">Cheat sheet</span></button>
+    <button class="ib" data-act="sound" id="sndBtn" aria-label="Sound on" aria-pressed="true"></button>
+  </div>
+</header>
+<main id="app"><section class="band"><div class="wrap"><p>Setting up the lab…</p></div></section></main>
+<div id="overlay" class="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovT"><button class="ib x" data-act="close" aria-label="Close">×</button><div id="ovBody"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+(function (G) {
+'use strict';
+/* ---------- helpers ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wpick = list => { let r = Math.random() * list.reduce((s, x) => s + x.w, 0); for (const x of list) { if ((r -= x.w) < 0) return x; } return list[list.length - 1]; };
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rnz = (a, b) => { let x; do x = rint(a, b); while (x === 0); return x; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const MINUS = '−';
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+const sg = n => n < 0 ? MINUS + Math.abs(n) : String(n);
+const r1 = x => Math.round(x * 10) / 10;
+const r2 = x => Math.round(x * 100) / 100;
+const f1 = x => sg(r1(x)).replace(/^(−?\d+)$/, '$1.0');
+const money = x => (x < 0 ? MINUS : '') + '$' + Math.abs(x).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const art = x => /^(8|11|18)/.test(String(x)) ? 'An' : 'A';
+
+/* multiple choice */
+function mc(o) {
+  let options;
+  if (o.fixed) options = o.fixed.slice();
+  else {
+    const seen = new Set([o.correct]); const w = [];
+    for (const x of o.wrong) if (x && !seen.has(x)) { seen.add(x); w.push(x); }
+    options = shuffle([o.correct].concat(w.slice(0, (o.n || 4) - 1)));
+  }
+  return { kind: 'mc', cat: o.cat, prompt: o.prompt, big: o.big || '', options, answer: options.indexOf(o.correct), explain: o.explain, key: o.key || (o.prompt + '|' + o.correct + '|' + o.big.length), wide: o.wide };
+}
+/* numeric MC: mistakes first, fallbacks after */
+function numMC(o) {
+  const f = o.fmt || (v => String(v));
+  const correct = f(o.val); const seen = new Set([correct]); const w = [];
+  const add = v => { if (!isFinite(v) || (o.pos && v <= 0)) return; const s = f(v); if (!seen.has(s)) { seen.add(s); w.push(s); } };
+  shuffle(o.wrong).forEach(add);
+  const mist = w.slice(0, 3);
+  if (mist.length < 3) (o.fall || [o.val * 2, o.val / 2, o.val + 1, o.val - 1, o.val * 10, o.val + 10]).forEach(add);
+  const wrong = mist.concat(w.filter(x => !mist.includes(x))).slice(0, 3);
+  return mc({ cat: o.cat, key: o.key, prompt: o.prompt, big: o.big, correct, wrong, explain: o.explain });
+}
+const box = (h, cls) => '<div class="' + (cls || 'bigf') + '">' + h + '</div>';
+
+/* fractions */
+function fr(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return [n / g, d / g]; }
+const frT = ([n, d]) => d === 1 ? sg(n) : (n < 0 ? MINUS : '') + Math.abs(n) + '/' + d;
+const frH = ([n, d]) => d === 1 ? sg(n) : (n < 0 ? MINUS : '') + '<span class="fr"><span>' + Math.abs(n) + '</span><span>' + d + '</span></span>';
+const stack = (t, b) => '<span class="fr"><span>' + t + '</span><span>' + b + '</span></span>';
+
+/* polynomials: terms [[coef, exp]] in x */
+function poly(terms, v) {
+  v = v || 'x';
+  const t = terms.filter(x => x[0] !== 0);
+  if (!t.length) return '0';
+  return t.map(([c, e], i) => {
+    const a = Math.abs(c); const coef = (a === 1 && e > 0) ? '' : String(a);
+    const vv = e === 0 ? '' : v + (e > 1 ? '<sup>' + e + '</sup>' : '');
+    return (c < 0 ? (i ? ' ' + MINUS + ' ' : MINUS) : (i ? ' + ' : '')) + coef + vv;
+  }).join('');
+}
+const quad = (a, b, c) => poly([[a, 2], [b, 1], [c, 0]]);
+const lin = (a, b) => poly([[a, 1], [b, 0]]);
+const bin = (a, p) => '(' + lin(a, p) + ')';
+function mulP(A, B) { const out = {}; for (const [c1, e1] of A) for (const [c2, e2] of B) out[e1 + e2] = (out[e1 + e2] || 0) + c1 * c2; return Object.keys(out).map(Number).sort((a, b) => b - a).map(e => [out[e], e]); }
+
+/* ================= POWERS & FACTORS ================= */
+const PR = [2, 3, 5, 7];
+function randFact(minN, maxN) {
+  for (let g = 0; g < 500; g++) {
+    const e = { 2: rint(0, 4), 3: rint(0, 3), 5: rint(0, 2), 7: rint(0, 1) };
+    let n = 1, cnt = 0, kinds = 0;
+    for (const p of PR) { n *= Math.pow(p, e[p]); cnt += e[p]; if (e[p]) kinds++; }
+    if (n >= minN && n <= maxN && cnt >= 3 && kinds >= 2) return { n, e };
+  }
+  return { n: 360, e: { 2: 3, 3: 2, 5: 1, 7: 0 } };
+}
+const factStr = e => PR.filter(p => e[p]).map(p => p + (e[p] > 1 ? '<sup>' + e[p] + '</sup>' : '')).join(' × ');
+const factFlat = e => PR.flatMap(p => Array(e[p] || 0).fill(p)).join(' × ');
+function qPrime() {
+  const { n, e } = randFact(24, 1000); const correct = factStr(e); const wrong = [];
+  for (const p of PR) if (e[p]) {
+    const up = Object.assign({}, e); up[p]++; wrong.push(factStr(up));
+    if (e[p] >= 2) { const dn = Object.assign({}, e); dn[p]--; wrong.push(factStr(dn)); const comp = Object.assign({}, e); comp[p] -= 2; wrong.push((factStr(comp) ? factStr(comp) + ' × ' : '') + (p * p)); }
+  }
+  const ps = PR.filter(p => e[p]); if (ps.length >= 2) { const sw = Object.assign({}, e); [sw[ps[0]], sw[ps[1]]] = [sw[ps[1]], sw[ps[0]]]; wrong.push(factStr(sw)); }
+  return mc({ cat: 'prime', key: 'pf' + n, prompt: 'What is the prime factorization of ' + n.toLocaleString('en-CA') + '?', big: box(n.toLocaleString('en-CA')), correct, wrong: shuffle(wrong), explain: 'Keep dividing by primes: ' + n + ' = ' + factFlat(e) + '. Group the repeats as powers: <b>' + correct + '</b>. Every factor has to be prime, so 4, 6 or 9 can’t appear.' });
+}
+function qTree(t) {
+  const { n, e } = randFact(t === 1 ? 24 : 60, t === 1 ? 200 : t === 2 ? 600 : 1000);
+  return { kind: 'tree', cat: 'prime', key: 'tr' + n, n, e, prompt: 'Build the factor tree for <b>' + n.toLocaleString('en-CA') + '</b>', explain: n + ' = ' + factFlat(e) + ' = <b>' + factStr(e) + '</b>. Dividing by the smallest prime first keeps the tree tidy, but any order gives the same answer.' };
+}
+function gPair() { for (;;) { const g = pick([2, 3, 4, 5, 6, 8, 9, 10, 12, 14, 15]), x = rint(2, 9), y = rint(2, 9); if (x !== y && gcd(x, y) === 1 && g * x <= 180 && g * y <= 180) return [g * Math.min(x, y), g * Math.max(x, y), g]; } }
+function qGCF(t) {
+  const [a, b, g] = gPair(); const L = lcm(a, b);
+  const ctx = t >= 3 && Math.random() < .5;
+  if (Math.random() < .5) {
+    const smaller = [2, 3, 4, 5, 6].filter(k => g % k === 0 && k < g);
+    return numMC({ cat: 'gcflcm', key: 'g' + a + b, prompt: ctx ? 'A carpenter cuts a ' + a + ' cm board and a ' + b + ' cm board into equal pieces with no waste. What is the longest each piece can be?' : 'What is the greatest common factor (GCF) of ' + a + ' and ' + b + '?', big: ctx ? '' : box(a + ' and ' + b), val: g, wrong: [L, smaller.length ? smaller[smaller.length - 1] : g * 2, a * b, b - a, g * 2], pos: 1, explain: 'List or factor: ' + a + ' and ' + b + ' share the factor <b>' + g + '</b>, and nothing bigger divides both (' + a + ' ÷ ' + g + ' = ' + a / g + ', ' + b + ' ÷ ' + g + ' = ' + b / g + ', which share no factor).' + (ctx ? ' The longest piece is the GCF.' : '') });
+  }
+  return numMC({ cat: 'gcflcm', key: 'l' + a + b, prompt: ctx ? 'One bus leaves every ' + a + ' minutes and another every ' + b + ' minutes. They just left together. In how many minutes will they leave together again?' : 'What is the lowest common multiple (LCM) of ' + a + ' and ' + b + '?', big: ctx ? '' : box(a + ' and ' + b), val: L, wrong: [a * b, g, L * 2, b * 2], pos: 1, explain: 'Multiples of ' + b + ': ' + [1, 2, 3, 4].map(k => b * k).join(', ') + '… The first one ' + a + ' also divides is <b>' + L + '</b>. Shortcut: ' + a + ' × ' + b + ' ÷ GCF (' + g + ') = ' + L + '.' + (ctx ? ' Repeating schedules line up at the LCM.' : '') });
+}
+const sup = n => '<sup>' + sg(n) + '</sup>';
+const pw = (b, n) => b + (n === 1 ? '' : sup(n));
+function qExp(t) {
+  const v = pick(['x', 'y', 'a', 'm']);
+  const types = [];
+  if (t >= 1) types.push(() => {
+    const a = rint(2, 7), b = rint(2, 6);
+    return mc({ cat: 'exponent', key: 'pp' + a + b, prompt: 'Simplify.', big: box(pw(v, a) + ' · ' + pw(v, b)), correct: pw(v, a + b), wrong: [pw(v, a * b), pw(v, a + b + 1), '2' + pw(v, a + b), pw(v + v, a + b), pw(v, a + b - 1)], explain: '<b>Product law:</b> same base, so <b>add</b> the exponents: ' + a + ' + ' + b + ' = ' + (a + b) + '. (' + v + sup(a) + ' is ' + a + ' ' + v + '’s multiplied together, and ' + v + sup(b) + ' adds ' + b + ' more.)' });
+  }, () => {
+    const a = rint(2, 5), b = rint(2, 4);
+    return mc({ cat: 'exponent', key: 'po' + a + b, prompt: 'Simplify.', big: box('(' + pw(v, a) + ')' + sup(b)), correct: pw(v, a * b), wrong: [pw(v, a + b), pw(v, Math.pow(a, b)), b + pw(v, a), pw(v, a * b + 1), pw(v, a * b - 1), b + pw(v, a * b)], explain: '<b>Power of a power:</b> <b>multiply</b> the exponents: ' + a + ' × ' + b + ' = ' + a * b + '.' });
+  }, () => {
+    const b = rint(2, 5), a = b + rint(1, 6);
+    return mc({ cat: 'exponent', key: 'pq' + a + b, prompt: 'Simplify.', big: box(stack(pw(v, a), pw(v, b))), correct: pw(v, a - b), wrong: [pw(v, a + b), a % b === 0 ? pw(v, a / b) : pw(v, a - b + 1), '1/' + pw(v, a - b), pw(v, a - b - 1 || a)], explain: '<b>Quotient law:</b> same base, so <b>subtract</b> the exponents: ' + a + ' − ' + b + ' = ' + (a - b) + '.' });
+  }, () => {
+    const base = pick([2, 3, 5, 10]), a = rint(2, 4), b = rint(1, 3);
+    return mc({ cat: 'exponent', key: 'pn' + base + a + b, prompt: 'Write as a single power.', big: box(pw(base, a) + ' × ' + pw(base, b)), correct: pw(base, a + b), wrong: [pw(base * base, a + b), pw(base, a * b), pw(base * base, a * b), pw(base, a + b + 1), pw(base, a + b - 1), pw(base * 2, a + b)], explain: 'Same base (' + base + '), so keep it and add the exponents: <b>' + pw(base, a + b) + '</b>. Don’t multiply the bases.' });
+  });
+  if (t >= 2) types.push(() => {
+    const k = pick([2, 3, -2]), a = rint(1, 4), b = rint(1, 3), n = pick([2, 3]);
+    const cc = Math.pow(k, n);
+    const inner = (k < 0 ? '(' + MINUS + Math.abs(k) : '(' + k) + pw('x', a) + pw('y', b) + ')' + sup(n);
+    const res = (cc < 0 ? MINUS : '') + Math.abs(cc) + pw('x', a * n) + pw('y', b * n);
+    return mc({ cat: 'exponent', key: 'pp2' + k + a + b + n, prompt: 'Simplify.', big: box(inner), correct: res, wrong: [(k < 0 ? MINUS : '') + Math.abs(k) + pw('x', a * n) + pw('y', b * n), (cc < 0 ? MINUS : '') + Math.abs(k * n) + pw('x', a * n) + pw('y', b * n), (cc < 0 ? MINUS : '') + Math.abs(cc) + pw('x', a + n) + pw('y', b + n), Math.abs(cc) + pw('x', a * n) + pw('y', b * n), (cc < 0 ? MINUS : '') + Math.abs(cc) + pw('x', a * n) + pw('y', b), (cc < 0 ? MINUS : '') + Math.abs(cc) + pw('x', a) + pw('y', b * n)], explain: 'The exponent ' + n + ' applies to <b>every</b> factor inside the brackets, including the number: (' + sg(k) + ')' + sup(n) + ' = ' + sg(cc) + ', x' + sup(a) + ' → x' + sup(a * n) + ', y' + sup(b) + ' → y' + sup(b * n) + '.' });
+  }, () => {
+    const c1 = pick([12, 18, 20, 24, 30]), c2 = pick([2, 3, 6].filter(d => c1 % d === 0)), a = rint(4, 8), b = rint(1, 3);
+    return mc({ cat: 'exponent', key: 'pd' + c1 + c2 + a + b, prompt: 'Simplify.', big: box(stack(c1 + pw('x', a), c2 + pw('x', b))), correct: (c1 / c2) + pw('x', a - b), wrong: [(c1 / c2) + pw('x', a + b), (c1 - c2) + pw('x', a - b), (c1 / c2) + pw('x', a / b === Math.floor(a / b) ? a / b : a - b + 1), c1 + pw('x', a - b)], explain: 'Divide the numbers (' + c1 + ' ÷ ' + c2 + ' = ' + c1 / c2 + ') and subtract the exponents (' + a + ' − ' + b + ' = ' + (a - b) + ').' });
+  }, () => {
+    const c = rint(2, 9);
+    return Math.random() < .5
+      ? mc({ cat: 'exponent', key: 'z1' + c, prompt: 'Evaluate.', big: box('(' + c + v + ')' + sup(0)), correct: '1', wrong: ['0', String(c), c + v, String(c - 1)], explain: '<b>Zero exponent:</b> anything (except 0) to the power 0 is 1. The brackets mean the whole thing, ' + c + v + ', is raised to 0, so the answer is <b>1</b>.' })
+      : mc({ cat: 'exponent', key: 'z2' + c, prompt: 'Simplify.', big: box(c + v + sup(0)), correct: String(c), wrong: ['1', '0', c + v, String(c + 1)], explain: 'Only the ' + v + ' is raised to the 0, so ' + v + sup(0) + ' = 1 and ' + c + ' × 1 = <b>' + c + '</b>. Compare with (' + c + v + ')' + sup(0) + ' = 1.' });
+  }, () => {
+    const b = pick([2, 3, 4, 5]), n = pick([2, 4]); const val = Math.pow(b, n);
+    return Math.random() < .5
+      ? mc({ cat: 'exponent', key: 'neg1' + b + n, prompt: 'Evaluate.', big: box('(' + MINUS + b + ')' + sup(n)), correct: String(val), wrong: [sg(-val), sg(-b * n), String(b * n), String(val * b), sg(-(val * b))], explain: 'The brackets include the negative sign, so you multiply ' + n + ' negatives: an even number of negatives gives a positive. (' + MINUS + b + ')' + sup(n) + ' = <b>' + val + '</b>.' })
+      : mc({ cat: 'exponent', key: 'neg2' + b + n, prompt: 'Evaluate.', big: box(MINUS + b + sup(n)), correct: sg(-val), wrong: [String(val), sg(-b * n), String(b * n), sg(-val * b), String(val * b)], explain: 'With no brackets, the exponent only applies to ' + b + ': ' + MINUS + '(' + b + sup(n) + ') = <b>' + sg(-val) + '</b>. Compare with (' + MINUS + b + ')' + sup(n) + ' = ' + val + '.' });
+  }, () => {
+    const a = rint(2, 6), b = rint(2, 5), c = pick([2, 3]), n = pick([2, 3]); const val = a + b * Math.pow(c, n);
+    return numMC({ cat: 'exponent', key: 'oo' + a + b + c + n, prompt: 'Evaluate using order of operations.', big: box(a + ' + ' + b + ' × ' + pw(c, n)), val, fmt: String, wrong: [Math.pow((a + b) * c, n), (a + b) * Math.pow(c, n), a + Math.pow(b * c, n), a + b * c * n], explain: 'Exponents come before multiplication, and multiplication before addition: ' + pw(c, n) + ' = ' + Math.pow(c, n) + ', then ' + b + ' × ' + Math.pow(c, n) + ' = ' + b * Math.pow(c, n) + ', then ' + a + ' + ' + b * Math.pow(c, n) + ' = <b>' + val + '</b>.' });
+  });
+  if (t >= 3) types.push(() => {
+    const n = rint(2, 5);
+    return mc({ cat: 'negexp', key: 'ne1' + v + n, prompt: 'Write with a positive exponent.', big: box(pw(v, -n)), correct: stack('1', pw(v, n)), wrong: [MINUS + pw(v, n), stack(MINUS + '1', pw(v, n)), pw(v, n), stack('1', pw(v, -n))], explain: 'A <b>negative exponent means "flip it"</b>, not "make it negative": ' + v + sup(-n) + ' = 1 ÷ ' + pw(v, n) + '.' });
+  }, () => {
+    const b = pick([2, 3, 4, 5, 10]), n = pick([1, 2, 3].filter(k => Math.pow(b, k) <= 1000)); const d = Math.pow(b, n);
+    return mc({ cat: 'negexp', key: 'ne2' + b + n, prompt: 'Evaluate.', big: box(pw(b, -n)), correct: stack('1', d.toLocaleString('en-CA')), wrong: [sg(-d), sg(-b * n), stack('1', String(b * n)), stack(MINUS + '1', d.toLocaleString('en-CA')), String(d), stack('1', String(d * b))], explain: b + sup(-n) + ' = 1 ÷ ' + b + sup(n) + ' = <b>1/' + d.toLocaleString('en-CA') + '</b>. A negative exponent never makes the answer negative.' });
+  }, () => {
+    const a = rint(1, 4), b = -rint(1, 3), c = -rint(1, 3), d = rint(1, 4);
+    const ex = a - c, ey = b - d;
+    const show = (x, y) => { const num = (x > 0 ? pw('x', x) : '') + (y > 0 ? pw('y', y) : ''), den = (x < 0 ? pw('x', -x) : '') + (y < 0 ? pw('y', -y) : ''); return den ? stack(num || '1', den) : (num || '1'); };
+    return mc({ cat: 'negexp', key: 'ne3' + a + b + c + d, prompt: 'Simplify. Use positive exponents only.', big: box(stack(pw('x', a) + pw('y', b), pw('x', c) + pw('y', d))), correct: show(ex, ey), wrong: [show(a + c, b + d), show(ex, -ey), show(-ex, ey), pw('x', ex) + pw('y', ey)], explain: 'Subtract exponents for each letter: x: ' + a + ' − (' + sg(c) + ') = ' + ex + ', y: ' + sg(b) + ' − ' + d + ' = ' + sg(ey) + '. Then move any negative exponent to the bottom to make it positive.' });
+  }, () => {
+    const k = pick([2, 3]), a = rint(1, 3), n = pick([2, 3]); const kd = Math.pow(k, n);
+    const correct = stack(pw('x', a * n), String(kd));
+    return mc({ cat: 'negexp', key: 'ne4' + k + a + n, prompt: 'Simplify. Use positive exponents only.', big: box('(' + k + pw('x', -a) + ')' + sup(-n)), correct, wrong: [kd + pw('x', a * n), stack('1', kd + pw('x', a * n)), stack(pw('x', a * n), String(k * n)), MINUS + kd + pw('x', a * n)], explain: 'Multiply exponents: x: (' + sg(-a) + ')(' + sg(-n) + ') = ' + a * n + '. The ' + k + ' gets the ' + sg(-n) + ' too: ' + k + sup(-n) + ' = 1/' + kd + '. So the answer is <b>x' + sup(a * n) + '/' + kd + '</b>.' });
+  });
+  return pick(types)();
+}
+function genPow(t) {
+  const types = [{ w: t === 1 ? 3 : 1.5, f: () => qTree(t) }, { w: 2, f: qPrime }, { w: 2.5, f: () => qGCF(t) }, { w: t === 1 ? 2.5 : 3.5, f: () => qExp(t) }];
+  return wpick(types).f();
+}
+
+/* ================= POLYNOMIAL LAB ================= */
+const areaHTML = (r, c, cells) => '<table class="area"><tr><th></th>' + c.map(x => '<th>' + x + '</th>').join('') + '</tr>' + r.map((x, i) => '<tr><th>' + x + '</th>' + c.map((_, j) => '<td>' + (cells ? cells[i][j] : '?') + '</td>').join('') + '</tr>').join('') + '</table>';
+function qMulMono() {
+  const k = pick([2, 3, 4, 5, -2, -3]), a = rint(1, 5), b = rnz(-9, 9);
+  const res = [[k * a, 2], [k * b, 1]];
+  return mc({ cat: 'multiply', key: 'mm' + k + a + b, prompt: 'Expand.', big: box((k < 0 ? MINUS + Math.abs(k) : k) + 'x' + bin(a, b)), correct: poly(res), wrong: [poly([[k * a, 2], [b, 0]]), poly([[k * a, 1], [k * b, 1]]), poly([[k * a, 2], [-k * b, 1]]), poly([[k * a, 2], [k * b, 0]])], explain: 'Multiply the ' + sg(k) + 'x by <b>each</b> term inside: ' + sg(k) + 'x · ' + (a === 1 ? '' : a) + 'x = ' + poly([[k * a, 2]]) + ' and ' + sg(k) + 'x · ' + sg(b) + ' = ' + poly([[k * b, 1]]) + '. Answer: <b>' + poly(res) + '</b>.' });
+}
+function qMulBin(t) {
+  const a = t >= 2 && Math.random() < .5 ? pick([2, 3]) : 1, c = t >= 2 && Math.random() < .4 ? pick([2, 3]) : 1, p = rnz(-9, 9), q = rnz(-9, 9);
+  const A = [[a, 1], [p, 0]], B = [[c, 1], [q, 0]], res = mulP(A, B);
+  const cells = [[poly([[a * c, 2]]), poly([[a * q, 1]])], [poly([[p * c, 1]]), sg(p * q)]];
+  const showArea = t === 1;
+  return mc({ cat: 'multiply', key: 'mb' + a + p + c + q, prompt: 'Expand and simplify.' + (showArea ? ' Use the area model.' : ''), big: box(bin(a, p) + bin(c, q)) + (showArea ? areaHTML([poly([[a, 1]]), sg(p)], [poly([[c, 1]]), sg(q)]) : ''), correct: poly(res), wrong: [quad(a * c, 0, p * q), quad(a * c, a * q - p * c, p * q), quad(a * c, a * q + p * c, -p * q), quad(a * c, p * q, a * q + p * c), quad(a * c, p + q, p * q), quad(a * c, a * q + p * c + 1, p * q), quad(a * c, a * q + p * c, p * q + 1)], explain: 'Multiply every term by every term (that’s what the area model shows): ' + areaHTML([poly([[a, 1]]), sg(p)], [poly([[c, 1]]), sg(q)], cells) + 'Then combine the two middle terms: ' + poly([[a * q, 1]]) + ' and ' + poly([[p * c, 1]]) + ' give ' + poly([[a * q + p * c, 1]]) + '. Answer: <b>' + poly(res) + '</b>.' });
+}
+function qSquareBin() {
+  const p = rnz(-9, 9); const res = [[1, 2], [2 * p, 1], [p * p, 0]];
+  return mc({ cat: 'multiply', key: 'sq' + p, prompt: 'Expand.', big: box(bin(1, p) + '<sup>2</sup>'), correct: poly(res), wrong: [quad(1, 0, p * p), quad(1, p, p * p), quad(1, 2 * p, 2 * p), quad(1, -2 * p, p * p)], explain: 'Squaring means multiplying it by itself: ' + bin(1, p) + bin(1, p) + ' = x² ' + (p < 0 ? MINUS : '+') + ' ' + Math.abs(p) + 'x ' + (p < 0 ? MINUS : '+') + ' ' + Math.abs(p) + 'x + ' + p * p + '. The middle term is easy to forget: x² + ' + p * p + ' is <b>wrong</b>. Answer: <b>' + poly(res) + '</b>.' });
+}
+function qMulTri() {
+  const p = rnz(-5, 5), a = rnz(-6, 6), b = rnz(-9, 9);
+  const A = [[1, 1], [p, 0]], B = [[1, 2], [a, 1], [b, 0]], res = mulP(A, B);
+  const w1 = mulP(A, B).map(([c, e]) => [e === 1 ? c + 2 : c, e]); const w2 = res.filter(x => x[1] !== 1); const w3 = res.map(([c, e]) => [e === 0 ? -c : c, e]);
+  return mc({ cat: 'multiply', key: 'mt' + p + a + b, prompt: 'Expand and simplify.', big: box(bin(1, p) + '(' + quad(1, a, b) + ')'), correct: poly(res), wrong: [poly(w1), poly(w2), poly(w3), poly([[1, 3], [a, 2], [b, 1], [p, 0]])], explain: 'Distribute each term of the binomial across all three terms: x(' + quad(1, a, b) + ') = ' + poly([[1, 3], [a, 2], [b, 1]]) + ', and ' + sg(p) + '(' + quad(1, a, b) + ') = ' + poly([[p, 2], [p * a, 1], [p * b, 0]]) + '. Collect like terms: <b>' + poly(res) + '</b>.' });
+}
+const pairStr = (p, q) => p <= q ? bin(1, p) + bin(1, q) : bin(1, q) + bin(1, p);
+function trinPair(diff) { for (;;) { const p = rnz(-9, 9), q = diff ? -p : rnz(-9, 9); if (!diff && p + q === 0) continue; if (diff && Math.abs(p) < 2) continue; return [p, q]; } }
+function qFactorTri(t) {
+  const [p, q] = trinPair(false); const b = p + q, c = p * q;
+  return mc({ cat: 'factor', key: 'ft' + Math.min(p, q) + Math.max(p, q), prompt: 'Factor.', big: box(quad(1, b, c)), correct: pairStr(p, q), wrong: [pairStr(-p, -q), pairStr(p, -q), pairStr(-p, q), c % 2 === 0 && Math.abs(c) > 2 ? pairStr(c / 2 * Math.sign(b || 1), 2) : pairStr(p + 1, q - 1), pairStr(p * q, 1), pairStr(p + 1, q + 1), pairStr(-p * q, -1)], explain: 'Find two numbers that <b>multiply to ' + sg(c) + '</b> and <b>add to ' + sg(b) + '</b>: ' + sg(p) + ' and ' + sg(q) + ' (' + sg(p) + ' × ' + sg(q) + ' = ' + sg(c) + ', ' + sg(p) + ' + ' + sg(q) + ' = ' + sg(b) + '). So it’s <b>' + pairStr(p, q) + '</b>. Expand to check.' });
+}
+function qDiffSq(t) {
+  const k = rint(2, 12), a = t >= 3 && Math.random() < .4 ? pick([2, 3]) : 1;
+  if (t >= 3 && Math.random() < .2) return mc({ cat: 'factor', key: 'sum' + k, prompt: 'Factor, if possible.', big: box(quad(1, 0, k * k)), correct: 'Can’t be factored (with integers)', wrong: [pairStr(k, k), pairStr(-k, k), pairStr(-k, -k)], explain: 'A <b>sum</b> of squares doesn’t factor: (x + ' + k + ')(x − ' + k + ') gives x² − ' + k * k + ', and (x + ' + k + ')² has a middle term. Only a <b>difference</b> of squares factors this way.' });
+  const sq = (a * a === 1 ? '' : a * a) + 'x<sup>2</sup> ' + MINUS + ' ' + k * k;
+  const f = (s1, s2) => bin(a, s1 * k) + bin(a, s2 * k);
+  return mc({ cat: 'factor', key: 'ds' + a + k, prompt: 'Factor.', big: box(sq), correct: f(-1, 1), wrong: [bin(a, -k) + '<sup>2</sup>', bin(a, k) + '<sup>2</sup>', bin(a, -k * k) + bin(a, 1), bin(1, -k) + bin(a * a, k)], explain: '<b>Difference of squares:</b> ' + (a === 1 ? 'x' : a + 'x') + '² − ' + k + '² = (' + lin(a, 0) + ' − ' + k + ')(' + lin(a, 0) + ' + ' + k + '). The middle terms cancel when you expand, which is why there’s no x term.' });
+}
+function qGCFpoly() {
+  for (;;) {
+    const g = pick([2, 3, 4, 5, 6]), withX = Math.random() < .6, a = rint(1, 5), b = rnz(-7, 7), c = rnz(-5, 5);
+    const inner = withX ? [[a, 1], [b, 0]] : [[a, 2], [b, 1], [c, 0]];
+    if (gcd(gcd(a, b), withX ? 0 : c) !== 1) continue;
+    const terms = inner.map(([k, e]) => [k * g, withX ? e + 1 : e]);
+    const gx = withX ? g + 'x' : String(g);
+    const correct = gx + '(' + poly(inner) + ')';
+    const wrong = [];
+    if (withX) { wrong.push(g + '(' + poly(inner.map(([k, e]) => [k, e + 1])) + ')'); wrong.push('x(' + poly(inner.map(([k, e]) => [k * g, e])) + ')'); }
+    const sm = [2, 3].find(d => g % d === 0 && d < g); if (sm) wrong.push((withX ? sm + 'x' : sm) + '(' + poly(inner.map(([k, e]) => [k * g / sm, e])) + ')');
+    wrong.push(gx + '(' + poly(inner.map(([k, e], i) => [i === inner.length - 1 ? k * g : k, e])) + ')');
+    wrong.push(gx + '(' + poly(inner.map(([k, e], i) => [i === 1 ? -k : k, e])) + ')');
+    wrong.push(gx + '(' + poly(inner.map(([k, e], i) => [i === 0 ? k + 1 : k, e])) + ')');
+    wrong.push((withX ? String(g) : g + 'x') + '(' + poly(inner.map(([k, e]) => [k, withX ? e + 1 : Math.max(e - 1, 0)])) + ')');
+    wrong.push(gx + '(' + poly(inner.map(([k, e]) => [k * g, e])) + ')');
+    return mc({ cat: 'factor', key: 'gp' + correct, prompt: 'Factor out the greatest common factor.', big: box(poly(terms)), correct, wrong, explain: 'The biggest thing that divides every term is <b>' + gx + '</b>. Divide each term by it: ' + terms.map(([k, e], i) => poly([[k, e]]) + ' ÷ ' + gx + ' = ' + poly([inner[i]])).join('; ') + '. Answer: <b>' + correct + '</b>. Expand to check.' });
+  }
+}
+function qFactorFull() {
+  const g = pick([2, 3, 5]); const [p, q] = trinPair(false);
+  const terms = [[g, 2], [g * (p + q), 1], [g * p * q, 0]];
+  return mc({ cat: 'factor', key: 'ff' + g + p + q, prompt: 'Factor completely.', big: box(poly(terms)), correct: g + pairStr(p, q), wrong: [bin(g, g * p) + bin(1, q), pairStr(p, q), g + pairStr(-p, -q), g + '(' + quad(1, p + q, p * q) + ')'], explain: 'First take out the GCF, <b>' + g + '</b>: ' + g + '(' + quad(1, p + q, p * q) + '). Then factor the trinomial: two numbers that multiply to ' + sg(p * q) + ' and add to ' + sg(p + q) + ' are ' + sg(p) + ' and ' + sg(q) + '. Answer: <b>' + g + pairStr(p, q) + '</b>. ' + bin(g, g * p) + bin(1, q) + ' is equal, but it isn’t <b>completely</b> factored.' });
+}
+function qFactorBuild(t) {
+  const diff = t >= 2 && Math.random() < .3; const [p, q] = trinPair(diff);
+  return { kind: 'factor', cat: 'factor', key: 'fb' + Math.min(p, q) + Math.max(p, q), b: p + q, c: p * q, p, q, prompt: 'Factor <b>' + quad(1, p + q, p * q) + '</b>', explain: 'You need two numbers that multiply to ' + sg(p * q) + ' and add to ' + sg(p + q) + ': <b>' + sg(p) + ' and ' + sg(q) + '</b>. So ' + quad(1, p + q, p * q) + ' = <b>' + pairStr(p, q) + '</b>.' + (diff ? ' It’s a difference of squares, so the numbers are opposites.' : '') };
+}
+function genPoly(t) {
+  const types = [{ w: 2, f: qMulMono }, { w: 3, f: () => qMulBin(t) }, { w: t === 1 ? 3 : 2, f: () => qFactorBuild(t) }];
+  if (t >= 2) types.push({ w: 2.5, f: () => qFactorTri(t) }, { w: 2, f: () => qDiffSq(t) }, { w: 2, f: qGCFpoly }, { w: 1.5, f: qSquareBin });
+  if (t >= 3) types.push({ w: 2.5, f: qMulTri }, { w: 2.5, f: qFactorFull });
+  return wpick(types).f();
+}
+
+/* ================= LINE LAB ================= */
+const R = 8;
+function gridHTML(o) {
+  o = o || {};
+  const px = x => (x + R) / (2 * R) * 100, py = y => (R - y) / (2 * R) * 100;
+  let s = '<svg viewBox="' + (-R) + ' ' + (-R) + ' ' + 2 * R + ' ' + 2 * R + '" preserveAspectRatio="none" aria-hidden="true"><g transform="scale(1,-1)">';
+  for (let i = -R; i <= R; i++) s += '<line x1="' + i + '" y1="' + (-R) + '" x2="' + i + '" y2="' + R + '" class="gl' + (i === 0 ? ' ax' : '') + '"/><line x1="' + (-R) + '" y1="' + i + '" x2="' + R + '" y2="' + i + '" class="gl' + (i === 0 ? ' ax' : '') + '"/>';
+  (o.curves || []).forEach(c => { s += '<path d="' + c.d + '" class="ln ' + (c.cls || '') + '"/>'; });
+  (o.lines || []).forEach(l => {
+    if (l.v !== undefined) s += '<line x1="' + l.v + '" y1="' + (-R - 1) + '" x2="' + l.v + '" y2="' + (R + 1) + '" class="ln ' + (l.cls || '') + '"' + (l.id ? ' id="' + l.id + '"' : '') + '/>';
+    else { const m = l.m[0] / l.m[1]; s += '<line x1="' + (-R - 1) + '" y1="' + (m * (-R - 1) + l.b) + '" x2="' + (R + 1) + '" y2="' + (m * (R + 1) + l.b) + '" class="ln ' + (l.cls || '') + '"' + (l.id ? ' id="' + l.id + '"' : '') + '/>'; }
+  });
+  (o.segs || []).forEach(g => { s += '<line x1="' + g[0] + '" y1="' + g[1] + '" x2="' + g[2] + '" y2="' + g[3] + '" class="ln seg"/>'; });
+  (o.pts || []).forEach(p => { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".32" class="pt ' + (p[2] || '') + '"/>'; });
+  if (o.mover) s += '<circle id="mover" cx="0" cy="0" r=".42" class="pt mv"/>';
+  s += '</g></svg>';
+  let labs = '';
+  for (let i = -6; i <= 6; i += 2) if (i) labs += '<span class="gx" style="left:' + px(i) + '%;top:' + py(0) + '%">' + sg(i) + '</span><span class="gy" style="left:' + px(0) + '%;top:' + py(i) + '%">' + sg(i) + '</span>';
+  labs += '<span class="gax" style="left:97%;top:' + py(0) + '%">x</span><span class="gax" style="left:' + px(0) + '%;top:2%">y</span>';
+  (o.labels || []).forEach(l => { labs += '<span class="glab ' + (l.cls || '') + '" style="left:' + px(l.x) + '%;top:' + py(l.y) + '%">' + l.t + '</span>'; });
+  return '<div class="grid' + (o.cls ? ' ' + o.cls : '') + '">' + s + labs + '</div>';
+}
+const slopeWrong = m => [fr(m[1], m[0] || 1), fr(-m[0], m[1]), fr(-m[1], m[0] || 1), fr(m[0] + m[1], m[1]), fr(2 * m[0], m[1]), fr(m[0] - m[1], m[1]), fr(m[0], 2 * m[1])].filter(x => x[0] !== m[0] || x[1] !== m[1]).map(frH);
+function lineEq(m, b) {
+  const [n, d] = m; let s = 'y = ';
+  if (n === 0) return s + sg(b);
+  const coef = d === 1 ? (Math.abs(n) === 1 ? (n < 0 ? MINUS : '') : sg(n)) : frH(m);
+  s += coef + 'x';
+  if (b) s += (b < 0 ? ' ' + MINUS + ' ' : ' + ') + Math.abs(b);
+  return s;
+}
+const SLOPES = [[1, 1], [2, 1], [3, 1], [-1, 1], [-2, 1], [-3, 1], [1, 2], [-1, 2], [2, 3], [-2, 3], [3, 2], [-3, 2], [1, 3], [-1, 3], [3, 4], [-4, 3]];
+function linePts(m, b) { const pts = []; for (let x = -7; x <= 7; x++) { const y = m[0] * x / m[1] + b; if (Number.isInteger(y) && Math.abs(y) <= 7) pts.push([x, y]); } return pts; }
+function randLine(minPts) { for (;;) { const m = pick(SLOPES), b = rint(-5, 5); const pts = linePts(m, b); if (pts.length >= (minPts || 2)) return { m, b, pts }; } }
+function qSlopeGraph() {
+  const { m, b, pts } = randLine(2); const i = rint(0, pts.length - 2); const P = pts[i], Q = pts[i + 1];
+  const rise = Q[1] - P[1], run = Q[0] - P[0];
+  return mc({ cat: 'slope', key: 'sg' + m + b, prompt: 'What is the slope of this line?', big: gridHTML({ lines: [{ m, b }], pts: [P, Q], labels: [{ x: P[0], y: P[1], t: '(' + sg(P[0]) + ', ' + sg(P[1]) + ')' }, { x: Q[0], y: Q[1], t: '(' + sg(Q[0]) + ', ' + sg(Q[1]) + ')' }] }), correct: frH(m), wrong: slopeWrong(m), explain: 'Slope = rise ÷ run. From (' + sg(P[0]) + ', ' + sg(P[1]) + ') to (' + sg(Q[0]) + ', ' + sg(Q[1]) + '): rise = ' + sg(rise) + ', run = ' + sg(run) + ', so m = <b>' + frT(m) + '</b>. ' + (m[0] > 0 ? 'It goes up left to right, so it’s positive.' : 'It goes down left to right, so it’s negative.') });
+}
+function qSlopePts() {
+  const x1 = rint(-6, 6), y1 = rint(-6, 6); let x2, y2; do { x2 = rint(-6, 6); y2 = rint(-6, 6); } while (x2 === x1 || y2 === y1);
+  const m = fr(y2 - y1, x2 - x1);
+  return mc({ cat: 'slope', key: 'sp' + x1 + y1 + x2 + y2, prompt: 'Find the slope of the line through these two points.', big: box('(' + sg(x1) + ', ' + sg(y1) + ') and (' + sg(x2) + ', ' + sg(y2) + ')', 'bigname'), correct: frH(m), wrong: [frH(fr(x2 - x1, y2 - y1)), frH(fr(y2 - y1, x1 - x2)), frH(fr(y2 + y1, x2 + x1 || 1)), frH(fr(y2 - y1 + 1, x2 - x1))].concat(slopeWrong(m)), explain: 'm = (y₂ − y₁) ÷ (x₂ − x₁) = (' + sg(y2) + ' − ' + (y1 < 0 ? '(' + sg(y1) + ')' : y1) + ') ÷ (' + sg(x2) + ' − ' + (x1 < 0 ? '(' + sg(x1) + ')' : x1) + ') = ' + sg(y2 - y1) + ' ÷ ' + sg(x2 - x1) + ' = <b>' + frT(m) + '</b>. Keep the same point first on top and bottom.' });
+}
+function qSlopeType() {
+  const k = pick(['pos', 'neg', 'zero', 'undef']); const b = rint(-4, 4);
+  const lines = k === 'undef' ? [{ v: rint(-5, 5) }] : [{ m: k === 'zero' ? [0, 1] : k === 'pos' ? pick(SLOPES.filter(s => s[0] > 0)) : pick(SLOPES.filter(s => s[0] < 0)), b }];
+  const lab = { pos: 'Positive', neg: 'Negative', zero: 'Zero', undef: 'Undefined' };
+  return mc({ cat: 'slope', key: 'st' + k + b, prompt: 'What kind of slope does this line have?', big: gridHTML({ lines }), fixed: ['Positive', 'Negative', 'Zero', 'Undefined'], correct: lab[k], explain: 'Read left to right. Going <b>up</b>: positive. Going <b>down</b>: negative. <b>Flat</b> (horizontal): zero slope, because the rise is 0. <b>Straight up and down</b> (vertical): undefined, because the run is 0 and you can’t divide by 0.' });
+}
+const CURVES = {
+  circle: { d: (() => { let d = ''; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; d += (i ? 'L' : 'M') + (4 * Math.cos(a)).toFixed(2) + ' ' + (4 * Math.sin(a)).toFixed(2); } return d + 'Z'; })(), f: 0, n: 'a circle' },
+  parab: { d: (() => { let d = ''; for (let x = -6; x <= 6; x += .25) d += (x === -6 ? 'M' : 'L') + x + ' ' + (x * x / 4 - 3).toFixed(3); return d; })(), f: 1, n: 'a U-shaped curve (parabola)' },
+  side: { d: (() => { let d = ''; for (let y = -6; y <= 6; y += .25) d += (y === -6 ? 'M' : 'L') + (y * y / 4 - 3).toFixed(3) + ' ' + y; return d; })(), f: 0, n: 'a sideways U' },
+  abs: { d: 'M-7 7L0 0L7 7', f: 1, n: 'a V shape' },
+  vline: { d: 'M3 -9L3 9', f: 0, n: 'a vertical line' },
+  line: { d: 'M-8 -6L8 2', f: 1, n: 'a slanted line' }
+};
+function qFunction() {
+  if (Math.random() < .5) {
+    const k = pick(Object.keys(CURVES)); const c = CURVES[k];
+    return mc({ cat: 'function', key: 'fn' + k, prompt: 'Is this graph a function?', big: gridHTML({ curves: [{ d: c.d }] }), fixed: ['Function', 'Not a function'], correct: c.f ? 'Function' : 'Not a function', explain: '<b>Vertical line test:</b> if any vertical line crosses the graph more than once, it’s not a function. ' + cap(c.n) + (c.f ? ' passes: every x has only one y.' : ' fails: some x-values have two (or more) y-values.') });
+  }
+  const isF = Math.random() < .5; const xs = shuffle([-3, -2, -1, 0, 1, 2, 3, 4, 5]).slice(0, 4); const pts = xs.map(x => [x, rint(-5, 5)]);
+  if (!isF) pts[3] = [pts[0][0], pts[0][1] + rint(1, 3)];
+  const sorted = shuffle(pts);
+  return mc({ cat: 'function', key: 'fs' + JSON.stringify(sorted), prompt: 'Is this relation a function?', big: box('{' + sorted.map(p => '(' + sg(p[0]) + ', ' + sg(p[1]) + ')').join(', ') + '}', 'bigset'), fixed: ['Function', 'Not a function'], correct: isF ? 'Function' : 'Not a function', explain: 'A function gives each <b>input (x)</b> exactly <b>one output (y)</b>. ' + (isF ? 'No x-value repeats, so it’s a function.' : 'x = ' + sg(pts[0][0]) + ' shows up twice with different y-values, so it’s <b>not</b> a function.') });
+}
+function qFnNot(t) {
+  const a = rnz(-5, 6), b = rnz(-9, 9), x = rnz(-5, 6);
+  const fx = 'f(x) = ' + lin(a, b);
+  if (t >= 2 && Math.random() < .5) {
+    const y = a * x + b;
+    return numMC({ cat: 'function', key: 'fi' + a + b + x, prompt: 'If ' + fx + ', find x when f(x) = ' + sg(y) + '.', big: box(fx, 'bigname'), val: x, fmt: sg, wrong: [a * y + b, (y + b) / a, y - b, -x], fall: [x + 1, x - 1, x + 2], explain: 'Set ' + lin(a, b) + ' = ' + sg(y) + '. ' + (b < 0 ? 'Add ' + Math.abs(b) : 'Subtract ' + b) + ': ' + lin(a, 0) + ' = ' + sg(y - b) + '. Divide by ' + sg(a) + ': x = <b>' + sg(x) + '</b>.' });
+  }
+  const val = a * x + b;
+  return numMC({ cat: 'function', key: 'fv' + a + b + x, prompt: 'If ' + fx + ', what is f(' + sg(x) + ')?', big: box(fx, 'bigname'), val, fmt: sg, wrong: [a + x + b, a * x - b, (x - b) / a, -val], fall: [val + 1, val - 1, val + a], explain: 'f(' + sg(x) + ') means "put ' + sg(x) + ' in for x": ' + sg(a) + '(' + sg(x) + ') ' + (b < 0 ? MINUS : '+') + ' ' + Math.abs(b) + ' = ' + sg(a * x) + ' ' + (b < 0 ? MINUS : '+') + ' ' + Math.abs(b) + ' = <b>' + sg(val) + '</b>.' });
+}
+function qDomain() {
+  let x1 = rint(-7, 0), x2 = rint(1, 7), y1 = rint(-6, 6), y2; do y2 = rint(-6, 6); while (y2 === y1);
+  const lo = Math.min(y1, y2), hi = Math.max(y1, y2); const askD = Math.random() < .5;
+  const D = sg(x1) + ' ≤ x ≤ ' + sg(x2), Rg = sg(lo) + ' ≤ y ≤ ' + sg(hi);
+  return mc({ cat: 'function', key: 'dr' + x1 + x2 + y1 + y2 + askD, prompt: 'What is the ' + (askD ? 'domain' : 'range') + ' of this line segment?', big: gridHTML({ segs: [[x1, y1, x2, y2]], pts: [[x1, y1], [x2, y2]] }), correct: askD ? D : Rg, wrong: askD ? [sg(lo) + ' ≤ x ≤ ' + sg(hi), Rg, sg(x1) + ' < x < ' + sg(x2), sg(x2) + ' ≤ x ≤ ' + sg(x1)] : [sg(x1) + ' ≤ y ≤ ' + sg(x2), D, sg(lo) + ' < y < ' + sg(hi), sg(y1) + ' ≤ y ≤ ' + sg(y2) === Rg ? sg(hi) + ' ≤ y ≤ ' + sg(lo) : sg(y1) + ' ≤ y ≤ ' + sg(y2)], explain: '<b>Domain</b> = all the x-values the graph covers (left to right): ' + D + '. <b>Range</b> = all the y-values (bottom to top): ' + Rg + '. The solid dots mean the endpoints are included, so use ≤.' });
+}
+function qEqGraph() {
+  const { m, b, pts } = randLine(2); const P = pts.find(p => p[0] === 0) ? [0, b] : pts[0];
+  return mc({ cat: 'equation', key: 'eg' + m + b, prompt: 'Which equation matches this line?', big: gridHTML({ lines: [{ m, b }], pts: [[0, b]] }), correct: lineEq(m, b), wrong: [lineEq(m, -b || b + 2), lineEq(fr(m[1], m[0]), b), lineEq(fr(-m[0], m[1]), b), b && m[1] === 1 ? lineEq([b, 1], m[0]) : lineEq(m, b + 1), lineEq(m, b - 1), lineEq(fr(-m[1], m[0]), b)], explain: 'Slope-intercept form is y = mx + b. The line crosses the y-axis at <b>b = ' + sg(b) + '</b>. From there, ' + (m[0] > 0 ? 'go up ' : 'go down ') + Math.abs(m[0]) + ' and right ' + m[1] + ' to the next grid point, so <b>m = ' + frT(m) + '</b>. Equation: <b>' + lineEq(m, b) + '</b>.' });
+}
+function qPointSlope(t) {
+  const m = pick(SLOPES.filter(s => s[1] === 1).concat([[1, 2], [-2, 3]])), x1 = rnz(-5, 5), y1 = rnz(-5, 5);
+  const ps = (sx, sy, mm) => 'y ' + (sy < 0 ? '+ ' + Math.abs(sy) : MINUS + ' ' + sy) + ' = ' + (mm[1] === 1 && Math.abs(mm[0]) === 1 ? (mm[0] < 0 ? MINUS : '') : frH(mm)) + '(x ' + (sx < 0 ? '+ ' + Math.abs(sx) : MINUS + ' ' + sx) + ')';
+  if (t >= 3 && Math.random() < .5) {
+    const bb = fr(y1 * m[1] - m[0] * x1, m[1]);
+    if (bb[1] === 1) {
+      const b = bb[0];
+      return mc({ cat: 'equation', key: 'psi' + m + x1 + y1, prompt: 'A line has slope ' + frT(m) + ' and passes through (' + sg(x1) + ', ' + sg(y1) + '). What is its equation in slope-intercept form?', big: '', correct: lineEq(m, b), wrong: [lineEq(m, y1), lineEq(m, y1 + m[0] * x1 / m[1]), lineEq(m, -b || b + 3), lineEq([x1, 1], b), lineEq(m, b + 1), lineEq(m, b - 2)], explain: 'Start with y = ' + frT(m) + 'x + b. Put in the point: ' + sg(y1) + ' = ' + frT(m) + '(' + sg(x1) + ') + b, so ' + sg(y1) + ' = ' + frT(fr(m[0] * x1, m[1])) + ' + b and <b>b = ' + sg(b) + '</b>. Equation: <b>' + lineEq(m, b) + '</b>.' });
+    }
+  }
+  return mc({ cat: 'equation', key: 'ps' + m + x1 + y1, prompt: 'Which is the point-slope equation of the line with slope ' + frT(m) + ' through (' + sg(x1) + ', ' + sg(y1) + ')?', big: '', correct: ps(x1, y1, m), wrong: [ps(-x1, -y1, m), ps(y1, x1, m), ps(x1, y1, fr(m[1], m[0])), ps(-x1, y1, m), ps(x1, -y1, m), ps(x1, y1, fr(-m[0], m[1]))], explain: 'Point-slope form: <b>y − y₁ = m(x − x₁)</b>. Put in y₁ = ' + sg(y1) + ' and x₁ = ' + sg(x1) + '. Watch the signs: subtracting a negative turns into +. Answer: <b>' + ps(x1, y1, m) + '</b>.' });
+}
+function qGeneral() {
+  const m = pick(SLOPES), b = rnz(-6, 6);
+  const A0 = -m[0], B0 = m[1], C0 = -b * m[1];
+  const s = A0 < 0 ? -1 : 1; const [A, B, C] = [A0 * s, B0 * s, C0 * s];
+  const gf = (a, bb, c) => poly([[a, 1]]) + (bb < 0 ? ' ' + MINUS + ' ' : ' + ') + (Math.abs(bb) === 1 ? '' : Math.abs(bb)) + 'y' + (c ? (c < 0 ? ' ' + MINUS + ' ' : ' + ') + Math.abs(c) : '') + ' = 0';
+  if (Math.random() < .5) return mc({ cat: 'equation', key: 'gf' + m + b, prompt: 'Write this equation in general form, Ax + By + C = 0, with A positive and all integers.', big: box(lineEq(m, b), 'bigname'), correct: gf(A, B, C), wrong: [gf(A, -B, C), gf(A, B, -C), gf(A, B, b), gf(m[1], -m[0] < 0 ? m[0] : -m[0], C), gf(A, -B, -C), gf(A, B, C + B)], explain: 'Clear the fraction by multiplying by ' + m[1] + ', move everything to one side, and make the x-term positive: <b>' + gf(A, B, C) + '</b>. Check: solving it for y gives back ' + lineEq(m, b) + '.' });
+  return mc({ cat: 'equation', key: 'gs' + m + b, prompt: 'What is the slope of this line?', big: box(gf(A, B, C), 'bigname'), correct: frH(m), wrong: [frH(fr(A, B))].concat(slopeWrong(m)), explain: 'Solve for y: ' + (Math.abs(B) === 1 ? '' : B) + 'y = ' + poly([[-A, 1], [-C, 0]]) + ', so y = ' + lineEq(m, b).slice(4) + '. Shortcut: m = −A ÷ B = ' + sg(-A) + ' ÷ ' + sg(B) + ' = <b>' + frT(m) + '</b>.' });
+}
+function qParPerp() {
+  const m = pick(SLOPES), b = rnz(-6, 6); const par = Math.random() < .5;
+  const pp = fr(-m[1], m[0]);
+  return mc({ cat: 'equation', key: 'pp' + m + par, prompt: 'What is the slope of a line ' + (par ? 'parallel' : 'perpendicular') + ' to this one?', big: box(lineEq(m, b), 'bigname'), correct: frH(par ? m : pp), wrong: [frH(par ? pp : m)].concat(slopeWrong(par ? m : pp)), explain: par ? '<b>Parallel</b> lines never meet, so they have the <b>same slope</b>: ' + frT(m) + '.' : '<b>Perpendicular</b> slopes are <b>negative reciprocals</b>: flip the fraction and change the sign. ' + frT(m) + ' → <b>' + frT(pp) + '</b>. (Their product is −1.)' });
+}
+function qHV() {
+  const x = rnz(-6, 6), y = rnz(-6, 6); const h = Math.random() < .5;
+  return mc({ cat: 'equation', key: 'hv' + x + y + h, prompt: 'What is the equation of the ' + (h ? 'horizontal' : 'vertical') + ' line through (' + sg(x) + ', ' + sg(y) + ')?', big: gridHTML({ lines: [h ? { m: [0, 1], b: y } : { v: x }], pts: [[x, y]] }), correct: h ? 'y = ' + sg(y) : 'x = ' + sg(x), wrong: h ? ['x = ' + sg(x), 'y = ' + sg(x), 'x = ' + sg(y), 'y = ' + sg(-y), 'y = ' + sg(y) + 'x'] : ['y = ' + sg(y), 'x = ' + sg(y), 'y = ' + sg(x), 'x = ' + sg(-x), 'y = ' + sg(x) + 'x'], explain: h ? 'Every point on a horizontal line has the <b>same y-value</b>, so the equation is <b>y = ' + sg(y) + '</b>. Its slope is 0.' : 'Every point on a vertical line has the <b>same x-value</b>, so the equation is <b>x = ' + sg(x) + '</b>. Its slope is undefined.' });
+}
+function qRate() {
+  const ctx = pick([['A plumber charges a $', ' call-out fee plus $', ' per hour.', 'h', 'hours', [60, 75, 90, 100], [65, 75, 85, 95]], ['A taxi charges $', ' to start plus $', ' per kilometre.', 'd', 'km', [3, 4, 5], [2, 3]], ['An electrician charges a $', ' visit fee plus $', ' per hour.', 'h', 'hours', [80, 95, 120], [70, 85, 90]]]);
+  const fee = pick(ctx[5]), rate = pick(ctx[6]), n = pick([2, 3, 4, 5, 6]);
+  const total = fee + rate * n;
+  if (Math.random() < .5) return mc({ cat: 'equation', key: 'rt' + ctx[3] + fee + rate, prompt: ctx[0] + fee + ctx[1] + rate + ctx[2] + ' Which equation gives the cost C?', big: '', correct: 'C = ' + rate + ctx[3] + ' + ' + fee, wrong: ['C = ' + fee + ctx[3] + ' + ' + rate, 'C = ' + (fee + rate) + ctx[3], 'C = ' + rate + '(' + ctx[3] + ' + ' + fee + ')', 'C = ' + rate + ctx[3] + ' ' + MINUS + ' ' + fee, 'C = ' + rate * 2 + ctx[3] + ' + ' + fee], explain: 'The <b>rate</b> (per ' + ctx[4].replace(/s$/, '') + ') is the slope, $' + rate + '. The one-time fee is the starting value (y-intercept), $' + fee + '. So <b>C = ' + rate + ctx[3] + ' + ' + fee + '</b>.' });
+  return numMC({ cat: 'equation', key: 'rv' + ctx[3] + fee + rate + n, prompt: ctx[0] + fee + ctx[1] + rate + ctx[2] + ' What is the cost for ' + n + ' ' + ctx[4] + '?', big: '', val: total, fmt: v => money(v), wrong: [rate * n, (fee + rate) * n, fee * n + rate, fee + rate, fee + rate * (n - 1), fee + rate * (n + 1)], explain: 'C = ' + rate + ' × ' + n + ' + ' + fee + ' = ' + rate * n + ' + ' + fee + ' = <b>' + money(total) + '</b>.' });
+}
+function qLineMatch(t) {
+  const m = t === 1 ? pick(SLOPES.filter(s => s[1] === 1).concat([[0, 1]])) : pick(SLOPES.concat([[0, 1]])), b = rint(-5, 5);
+  const pts = linePts(m, b).filter(p => Math.abs(p[0]) <= 6);
+  return { kind: 'line', cat: 'equation', key: 'lm' + m + b, m, b, pts, prompt: 'Match the dashed line by setting the slope and y-intercept.', explain: 'The target line crosses the y-axis at <b>' + sg(b) + '</b>' + (m[0] === 0 ? ' and is flat, so the slope is 0' : ' and goes ' + (m[0] > 0 ? 'up ' : 'down ') + Math.abs(m[0]) + ' for every ' + m[1] + ' across, so the slope is ' + frT(m)) + '. Equation: <b>' + lineEq(m, b) + '</b>.' };
+}
+function genLine(t) {
+  const types = [{ w: 2.5, f: qSlopeGraph }, { w: 1.5, f: qSlopeType }, { w: 2, f: qFunction }, { w: 2, f: () => qFnNot(t) }, { w: t === 1 ? 2.5 : 1.5, f: () => qLineMatch(t) }];
+  if (t >= 2) types.push({ w: 2, f: qSlopePts }, { w: 2.5, f: qEqGraph }, { w: 2, f: qParPerp }, { w: 1.5, f: qHV }, { w: 1.5, f: qDomain });
+  if (t >= 3) types.push({ w: 2.5, f: () => qPointSlope(3) }, { w: 2.5, f: qGeneral }, { w: 2, f: qRate });
+  else if (t === 2) types.push({ w: 1.5, f: () => qPointSlope(2) });
+  return wpick(types).f();
+}
+
+/* ================= SEQUENCES & SYSTEMS ================= */
+const tn = (t1, d) => 't<sub>n</sub> = ' + lin(d, t1 - d).replace(/x/g, 'n');
+function seq(t1, d, n) { return Array.from({ length: n }, (_, i) => t1 + i * d); }
+function qSeq(t) {
+  const t1 = rint(-8, 20), d = rnz(-6, 8); const s = seq(t1, d, 5);
+  const shown = s.slice(0, 4).map(sg).join(', ') + ', …';
+  const r = Math.random();
+  if (t === 1 || r < .25) {
+    if (Math.random() < .5) return numMC({ cat: 'sequence', key: 'sn' + t1 + d, prompt: 'What is the next term?', big: box(shown, 'bigname'), val: s[4], fmt: sg, wrong: [s[3] + 1, s[4] + d, s[3] - d, s[3] * 2], explain: 'The <b>common difference</b> is d = ' + sg(s[1]) + ' − ' + (s[0] < 0 ? '(' + sg(s[0]) + ')' : s[0]) + ' = ' + sg(d) + '. Next term: ' + sg(s[3]) + ' + (' + sg(d) + ') = <b>' + sg(s[4]) + '</b>.' });
+    return numMC({ cat: 'sequence', key: 'sd' + t1 + d, prompt: 'What is the common difference?', big: box(shown, 'bigname'), val: d, fmt: sg, wrong: [-d, s[1], d + 1, s[0]], explain: 'Subtract any term from the one after it: ' + sg(s[2]) + ' − ' + (s[1] < 0 ? '(' + sg(s[1]) + ')' : s[1]) + ' = <b>' + sg(d) + '</b>. ' + (d < 0 ? 'Negative, because the sequence is decreasing.' : 'Positive, because the sequence is increasing.') });
+  }
+  if (r < .5) return mc({ cat: 'sequence', key: 'sg' + t1 + d, prompt: 'Which formula gives the general term?', big: box(shown, 'bigname'), correct: tn(t1, d), wrong: [tn(t1 + d, d), 't<sub>n</sub> = ' + lin(t1, d).replace(/x/g, 'n'), tn(t1 - 2 * d, d), 't<sub>n</sub> = ' + lin(-d, t1 + d).replace(/x/g, 'n')], explain: 't<sub>n</sub> = t<sub>1</sub> + (n − 1)d = ' + sg(t1) + ' + (n − 1)(' + sg(d) + ') = <b>' + tn(t1, d).slice(18) + '</b>. Check: n = 1 gives ' + sg(t1) + '.' });
+  const k = rint(10, 60); const tk = t1 + (k - 1) * d;
+  if (t >= 3 && r < .75) {
+    const a = rint(2, 5), b = a + rint(3, 7); const ta = t1 + (a - 1) * d, tb = t1 + (b - 1) * d;
+    return numMC({ cat: 'sequence', key: 'st' + t1 + d + a + b, prompt: 'In an arithmetic sequence, t<sub>' + a + '</sub> = ' + sg(ta) + ' and t<sub>' + b + '</sub> = ' + sg(tb) + '. What is t<sub>1</sub>?', big: '', val: t1, fmt: sg, wrong: [ta - a * d, ta - d, (tb - ta), t1 + d], explain: 'From term ' + a + ' to term ' + b + ' is ' + (b - a) + ' steps: d = (' + sg(tb) + ' − ' + (ta < 0 ? '(' + sg(ta) + ')' : ta) + ') ÷ ' + (b - a) + ' = ' + sg(d) + '. Go back ' + (a - 1) + ' steps from t<sub>' + a + '</sub>: ' + sg(ta) + ' − ' + (a - 1) + '(' + sg(d) + ') = <b>' + sg(t1) + '</b>.' });
+  }
+  if (t >= 3) return numMC({ cat: 'sequence', key: 'sw' + t1 + d + k, prompt: 'Which term number is ' + sg(tk) + '?', big: box(shown, 'bigname'), val: k, fmt: String, wrong: [k - 1, k + 1, Math.round(tk / d), Math.round((tk - t1) / d)], pos: 1, explain: 'Solve ' + sg(tk) + ' = ' + sg(t1) + ' + (n − 1)(' + sg(d) + '): n − 1 = (' + sg(tk) + ' − ' + (t1 < 0 ? '(' + sg(t1) + ')' : t1) + ') ÷ ' + sg(d) + ' = ' + (k - 1) + ', so n = <b>' + k + '</b>.' });
+  const ctx = Math.random() < .4;
+  if (ctx) {
+    const s1 = rint(12, 24), dd = rint(2, 4), row = rint(12, 30);
+    return numMC({ cat: 'sequence', key: 'sc' + s1 + dd + row, prompt: 'An arena’s first row has ' + s1 + ' seats, and each row has ' + dd + ' more than the one before. How many seats are in row ' + row + '?', big: '', val: s1 + (row - 1) * dd, fmt: String, wrong: [s1 + row * dd, row * dd, s1 * row, s1 + (row - 1) * dd + dd], explain: 't<sub>' + row + '</sub> = ' + s1 + ' + (' + row + ' − 1)(' + dd + ') = ' + s1 + ' + ' + (row - 1) * dd + ' = <b>' + (s1 + (row - 1) * dd) + '</b>. It’s n − 1 because row 1 doesn’t get any extra.' });
+  }
+  return numMC({ cat: 'sequence', key: 'sk' + t1 + d + k, prompt: 'What is t<sub>' + k + '</sub>?', big: box(shown, 'bigname'), val: tk, fmt: sg, wrong: [t1 + k * d, k * d, tk - t1, t1 * k], explain: 't<sub>' + k + '</sub> = t<sub>1</sub> + (' + k + ' − 1)d = ' + sg(t1) + ' + ' + (k - 1) + '(' + sg(d) + ') = <b>' + sg(tk) + '</b>.' });
+}
+/* systems: Ax + By = C */
+const std = (A, B, C) => poly([[A, 1]]) + (B < 0 ? ' ' + MINUS + ' ' : ' + ') + (Math.abs(B) === 1 ? '' : Math.abs(B)) + 'y = ' + sg(C);
+function sysGen(lim) {
+  for (;;) {
+    const x0 = rint(-lim, lim), y0 = rint(-lim, lim);
+    const A1 = rint(1, 3), B1 = rnz(-3, 3), A2 = rint(1, 3), B2 = rnz(-3, 3);
+    if (A1 * B2 - A2 * B1 === 0) continue;
+    if (Math.abs(A1 / B1) > 3 || Math.abs(A2 / B2) > 3) continue;
+    return { x0, y0, e1: [A1, B1, A1 * x0 + B1 * y0], e2: [A2, B2, A2 * x0 + B2 * y0] };
+  }
+}
+const lineOf = e => ({ m: fr(-e[0], e[1]), b: e[2] / e[1] });
+function elimSteps(s) {
+  const [A1, B1, C1] = s.e1, [A2, B2, C2] = s.e2; const k1 = B2, k2 = B1;
+  return 'Eliminate y: multiply the first equation by ' + sg(k1) + ' and the second by ' + sg(k2) + ', then subtract. That leaves ' + sg(A1 * k1 - A2 * k2) + 'x = ' + sg(C1 * k1 - C2 * k2) + ', so <b>x = ' + sg(s.x0) + '</b>. Put that back into ' + std(A1, B1, C1) + ' to get <b>y = ' + sg(s.y0) + '</b>.';
+}
+const sysBox = s => '<div class="sys"><span>' + std(...s.e1) + '</span><span>' + std(...s.e2) + '</span></div>';
+const pt = (x, y) => '(' + sg(x) + ', ' + sg(y) + ')';
+function qSysGraph() {
+  const s = sysGen(5);
+  return mc({ cat: 'system', key: 'sg' + s.e1 + s.e2, prompt: 'What is the solution to this system?', big: sysBox(s) + gridHTML({ lines: [Object.assign(lineOf(s.e1), { cls: 'l1' }), Object.assign(lineOf(s.e2), { cls: 'l2' })] }), correct: pt(s.x0, s.y0), wrong: [pt(s.y0, s.x0), pt(-s.x0, s.y0), pt(s.x0, -s.y0), pt(s.x0 + 1, s.y0), pt(s.x0, s.y0 + 1), pt(s.x0 - 1, s.y0 - 1)], explain: 'The solution is where the lines <b>cross</b>: ' + pt(s.x0, s.y0) + '. Check it in both: ' + std(...s.e1).replace('x', '(' + sg(s.x0) + ')') + ' ✓. An ordered pair is (x, y): across first, then up.' });
+}
+function qSysCheck() {
+  const s = sysGen(6); const r = Math.random(); let x = s.x0, y = s.y0;
+  if (r < .5) { x += pick([-1, 1]); }
+  const ok1 = s.e1[0] * x + s.e1[1] * y === s.e1[2], ok2 = s.e2[0] * x + s.e2[1] * y === s.e2[2];
+  const ans = ok1 && ok2 ? 'Yes, it works in both' : ok1 ? 'No, only the first' : ok2 ? 'No, only the second' : 'No, neither';
+  return mc({ cat: 'system', key: 'sc' + s.e1 + s.e2 + x + y, prompt: 'Is ' + pt(x, y) + ' a solution to this system?', big: sysBox(s), fixed: ['Yes, it works in both', 'No, only the first', 'No, only the second', 'No, neither'], correct: ans, explain: 'Substitute x = ' + sg(x) + ', y = ' + sg(y) + '. First: ' + sg(s.e1[0] * x + s.e1[1] * y) + (ok1 ? ' = ' : ' ≠ ') + sg(s.e1[2]) + '. Second: ' + sg(s.e2[0] * x + s.e2[1] * y) + (ok2 ? ' = ' : ' ≠ ') + sg(s.e2[2]) + '. A solution has to work in <b>both</b> equations.' });
+}
+function qSysSolve() {
+  const s = sysGen(7);
+  return mc({ cat: 'system', key: 'ss' + s.e1 + s.e2, prompt: 'Solve the system.', big: sysBox(s), correct: pt(s.x0, s.y0), wrong: [pt(s.y0, s.x0), pt(-s.x0, -s.y0), pt(s.x0, -s.y0), pt(s.x0 + 1, s.y0 - 1), pt(-s.x0, s.y0), pt(s.x0 - 1, s.y0 + 2), pt(s.x0 + 2, s.y0 - 1), pt(s.y0 + 1, -s.x0)], explain: elimSteps(s) + ' Solution: <b>' + pt(s.x0, s.y0) + '</b>.' });
+}
+function qSysCount() {
+  const k = pick(['one', 'none', 'inf']); const A = rint(1, 3), B = rnz(-3, 3), C = rint(-9, 9); const mult = pick([2, 3, -2]);
+  let e2;
+  if (k === 'one') { let A2, B2; do { A2 = rint(1, 3); B2 = rnz(-3, 3); } while (A * B2 - A2 * B === 0); e2 = [A2, B2, rint(-9, 9)]; }
+  else if (k === 'none') e2 = [A * mult, B * mult, C * mult + pick([2, 3, 5])];
+  else e2 = [A * mult, B * mult, C * mult];
+  if (e2[0] < 0) e2 = e2.map(v => -v);
+  const lab = { one: 'Exactly one', none: 'No solution', inf: 'Infinitely many' };
+  return mc({ cat: 'system', key: 'sk' + A + B + C + e2, prompt: 'How many solutions does this system have?', big: '<div class="sys"><span>' + std(A, B, C) + '</span><span>' + std(...e2) + '</span></div>', fixed: ['Exactly one', 'No solution', 'Infinitely many'], correct: lab[k], explain: k === 'one' ? 'The slopes are different, so the lines cross at <b>exactly one</b> point.' : k === 'none' ? 'The second equation has the same x and y parts multiplied by ' + sg(mult) + ', but a different constant. Same slope, different intercept: <b>parallel lines that never meet</b>, so no solution.' : 'The second equation is the first one multiplied by ' + sg(mult) + '. They’re the <b>same line</b>, so every point on it is a solution.' });
+}
+function qSysWord() {
+  const tpl = pick(['tix', 'coin', 'shift']);
+  if (tpl === 'tix') {
+    const a = pick([12, 15, 18, 20]), st = pick([6, 8, 10]), x = rint(20, 80), y = rint(20, 90); const N = x + y, Rv = a * x + st * y;
+    return numMC({ cat: 'system', key: 'wt' + a + st + x + y, prompt: 'A school play sold ' + N + ' tickets for $' + Rv.toLocaleString('en-CA') + '. Adult tickets cost $' + a + ' and student tickets cost $' + st + '. How many adult tickets were sold?', big: '<div class="sys"><span>a + s = ' + N + '</span><span>' + a + 'a + ' + st + 's = ' + Rv.toLocaleString('en-CA') + '</span></div>', val: x, fmt: String, wrong: [y, Math.round(Rv / a), N - x + 5, Math.round(Rv / (a + st))], pos: 1, explain: 'From the first equation, s = ' + N + ' − a. Substitute: ' + a + 'a + ' + st + '(' + N + ' − a) = ' + Rv + ', so ' + (a - st) + 'a = ' + (Rv - st * N) + ' and <b>a = ' + x + '</b> (and s = ' + y + '). Check: ' + a + '(' + x + ') + ' + st + '(' + y + ') = ' + Rv + ' ✓' });
+  }
+  if (tpl === 'coin') {
+    const l = rint(5, 30), t = rint(5, 30); const N = l + t, V = l + 2 * t;
+    return numMC({ cat: 'system', key: 'wc' + l + t, prompt: 'A jar holds ' + N + ' loonies and toonies worth $' + V + ' in total. How many toonies are there?', big: '<div class="sys"><span>L + T = ' + N + '</span><span>L + 2T = ' + V + '</span></div>', val: t, fmt: String, wrong: [l, Math.round(V / 2), N - t + 2, V - N + 1], pos: 1, explain: 'Subtract the first equation from the second: (L + 2T) − (L + T) = ' + V + ' − ' + N + ', so <b>T = ' + t + '</b> toonies (and ' + l + ' loonies). Check: ' + l + ' + 2(' + t + ') = ' + V + ' ✓' });
+  }
+  const r1v = pick([16, 17, 18]), r2v = r1v + pick([2, 3, 4]), h1 = rint(6, 20), h2 = rint(4, 16); const H = h1 + h2, P = r1v * h1 + r2v * h2;
+  return numMC({ cat: 'system', key: 'ws' + r1v + r2v + h1 + h2, prompt: 'Sam earns $' + r1v + '/h on weekdays and $' + r2v + '/h on weekends. Last month Sam worked ' + H + ' hours and earned $' + P.toLocaleString('en-CA') + '. How many weekend hours?', big: '<div class="sys"><span>d + w = ' + H + '</span><span>' + r1v + 'd + ' + r2v + 'w = ' + P.toLocaleString('en-CA') + '</span></div>', val: h2, fmt: String, wrong: [h1, Math.round(P / r2v), H - h2 + 3, Math.round((P - r1v * H) / r1v)], pos: 1, explain: 'If all ' + H + ' hours were weekday hours, Sam would earn ' + r1v + ' × ' + H + ' = $' + r1v * H + '. The extra $' + (P - r1v * H) + ' comes from the $' + (r2v - r1v) + ' weekend bonus, so w = ' + (P - r1v * H) + ' ÷ ' + (r2v - r1v) + ' = <b>' + h2 + '</b>. (That’s the elimination method in words.)' });
+}
+function qMeet(t) {
+  const s = sysGen(t === 1 ? 4 : 6);
+  return { kind: 'meet', cat: 'system', key: 'mt' + s.e1 + s.e2, s, prompt: 'Move the dot to the solution of the system.', explain: 'Both equations are true at <b>' + pt(s.x0, s.y0) + '</b>, where the lines cross. ' + elimSteps(s) };
+}
+function genSeq(t) {
+  const types = [{ w: 3, f: () => qSeq(t) }, { w: 2, f: qSysGraph }, { w: 2, f: qSysCheck }, { w: t === 1 ? 2.5 : 1.5, f: () => qMeet(t) }];
+  if (t >= 2) types.push({ w: 2.5, f: qSysSolve }, { w: 2, f: qSysCount }, { w: 1.5, f: () => qSeq(2) });
+  if (t >= 3) types.push({ w: 3, f: qSysWord }, { w: 2, f: () => qSeq(3) });
+  return wpick(types).f();
+}
+
+/* ================= TRIG TOWER ================= */
+const D2R = Math.PI / 180;
+const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]];
+/* triangle: right angle at B. theta at A or C. sides: h horizontal leg, v vertical leg, c hypotenuse */
+function triHTML(o) {
+  const flip = o.flip, X = x => flip ? 300 - x : x;
+  const A = [X(36), 172], B = [X(264), 172], Cc = [X(264), 36];
+  const th = o.at === 'A' ? A : Cc;
+  const sq = 'M' + X(246) + ' 172 L' + X(246) + ' 154 L' + X(264) + ' 154';
+  const arc = o.at === 'A' ? 'M' + X(76) + ' 172 A40 40 0 0 ' + (flip ? 1 : 0) + ' ' + X(36 + 40 * Math.cos(Math.atan2(136, 228))) + ' ' + (172 - 40 * Math.sin(Math.atan2(136, 228))).toFixed(1)
+    : 'M' + X(264) + ' 72 A36 36 0 0 ' + (flip ? 0 : 1) + ' ' + X(264 - 36 * Math.sin(Math.atan2(228, 136))).toFixed(1) + ' ' + (36 + 36 * Math.cos(Math.atan2(228, 136))).toFixed(1);
+  const svg = '<svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M' + A + ' L' + B + ' L' + Cc + 'Z" class="tri"/><path d="' + sq + '" class="tri-sq"/><path d="' + arc + '" class="tri-arc"/></svg>';
+  const pos = { h: [(A[0] + B[0]) / 2, 194], v: [X(282), 104], c: [(A[0] + Cc[0]) / 2 + (flip ? 18 : -18), 92] };
+  const thp = o.at === 'A' ? [X(92), 160] : [X(250), 88];
+  const lab = (k, t) => '<span class="tlab' + (o.hi === k ? ' on' : '') + '" style="left:' + (pos[k][0] / 3).toFixed(1) + '%;top:' + (pos[k][1] / 2).toFixed(1) + '%">' + t + '</span>';
+  return '<div class="tri-box">' + svg + (o.h != null ? lab('h', o.h) : '') + (o.v != null ? lab('v', o.v) : '') + (o.c != null ? lab('c', o.c) : '') + '<span class="tth" style="left:' + (thp[0] / 3).toFixed(1) + '%;top:' + (thp[1] / 2).toFixed(1) + '%">' + (o.ang || 'θ') + '</span><span class="nts">Not to scale</span></div>';
+}
+/* roles relative to theta */
+const roles = at => at === 'A' ? { opp: 'v', adj: 'h', hyp: 'c' } : { opp: 'h', adj: 'v', hyp: 'c' };
+function qLabelSide() {
+  const at = pick(['A', 'C']), flip = Math.random() < .5; const rl = roles(at); const ask = pick(['opp', 'adj', 'hyp']);
+  const names = shuffle(['a', 'b', 'c']); const map = { h: names[0], v: names[1], c: names[2] };
+  const word = { opp: 'opposite', adj: 'adjacent to', hyp: 'the hypotenuse' };
+  return mc({ cat: 'trigratio', key: 'lb' + at + flip + ask + names, prompt: ask === 'hyp' ? 'Which side is the hypotenuse?' : 'Which side is ' + word[ask] + ' angle θ?', big: triHTML({ at, flip, h: map.h, v: map.v, c: map.c }), fixed: ['a', 'b', 'c'], correct: map[rl[ask]], explain: '<b>Hypotenuse</b>: the longest side, across from the right angle (side ' + map.c + '). <b>Opposite</b>: across from θ, not touching it (side ' + map[rl.opp] + '). <b>Adjacent</b>: touches θ but isn’t the hypotenuse (side ' + map[rl.adj] + ').' });
+}
+function qRatio() {
+  const [a, b, c] = pick(TRIPLES); const at = pick(['A', 'C']), flip = Math.random() < .5; const swap = Math.random() < .5;
+  const h = swap ? b : a, v = swap ? a : b; const L = { h, v, c }; const rl = roles(at);
+  const fn = pick(['sin', 'cos', 'tan']); const o = L[rl.opp], ad = L[rl.adj];
+  const val = { sin: [o, c], cos: [ad, c], tan: [o, ad] }[fn];
+  const F = (n, d) => stack(String(n), String(d));
+  return mc({ cat: 'trigratio', key: 'rt' + a + b + at + fn + swap, prompt: 'What is ' + fn + ' θ?', big: triHTML({ at, flip, h, v, c }), correct: F(val[0], val[1]), wrong: [F(o, c), F(ad, c), F(o, ad), F(ad, o), F(c, o)].filter(x => x !== F(val[0], val[1])), explain: '<b>SOH CAH TOA</b>: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent. Here opposite = ' + o + ', adjacent = ' + ad + ', hypotenuse = ' + c + ', so ' + fn + ' θ = <b>' + val[0] + '/' + val[1] + '</b>.' });
+}
+function qPyth(t) {
+  const km = pick([1, 1, 2]); const tri = t === 1 ? pick(TRIPLES).map(x => x * km) : [rint(3, 15), rint(3, 15)];
+  let a, b, c; if (t === 1) [a, b, c] = tri; else { [a, b] = tri; c = Math.sqrt(a * a + b * b); }
+  const findHyp = Math.random() < .6; const at = 'A', flip = Math.random() < .5;
+  const fmt = t === 1 ? (x => String(r1(x)).replace(/\.0$/, '')) : (x => r1(x).toFixed(1));
+  if (findHyp) return numMC({ cat: 'pythag', key: 'py' + a + b, prompt: 'Find the length of the hypotenuse x.', big: triHTML({ at, flip, h: a, v: b, c: 'x' }), val: c, fmt, wrong: [a + b, a * a + b * b, Math.sqrt(Math.abs(b * b - a * a)), (a + b) / 2 + 1], pos: 1, explain: 'Pythagorean theorem: a² + b² = c². ' + a + '² + ' + b + '² = ' + (a * a + b * b) + ', so x = √' + (a * a + b * b) + ' = <b>' + fmt(c) + '</b>. Don’t forget the square root.' });
+  const leg = Math.random() < .5 ? 'h' : 'v'; const known = leg === 'h' ? b : a; const ans = leg === 'h' ? a : b; const C = t === 1 ? c : r1(c);
+  const missing = Math.sqrt(C * C - known * known);
+  return numMC({ cat: 'pythag', key: 'pl' + a + b + leg, prompt: 'Find the length of side x.', big: triHTML({ at, flip, h: leg === 'h' ? 'x' : a, v: leg === 'v' ? 'x' : b, c: C }), val: missing, fmt, wrong: [Math.sqrt(C * C + known * known), C - known, C * C - known * known, (C + known) / 2], pos: 1, explain: 'The hypotenuse is the longest side, so subtract: x² = ' + C + '² − ' + known + '² = ' + r2(C * C - known * known) + ', so x = <b>' + fmt(missing) + '</b>.' });
+}
+function radWrong(f, x) { return Math[f](x); }
+function qSide(t) {
+  const ang = rint(20, 70), at = pick(['A', 'C']), flip = Math.random() < .5, rl = roles(at);
+  const knownRole = pick(['opp', 'adj', 'hyp']); let want; do want = pick(['opp', 'adj', 'hyp']); while (want === knownRole);
+  const K = pick([5, 6, 8, 10, 12, 15, 20, 25]);
+  const s = Math.sin(ang * D2R), c = Math.cos(ang * D2R), tn = Math.tan(ang * D2R);
+  const sides = {}; if (knownRole === 'hyp') { sides.hyp = K; sides.opp = K * s; sides.adj = K * c; } else if (knownRole === 'opp') { sides.opp = K; sides.hyp = K / s; sides.adj = K / tn; } else { sides.adj = K; sides.hyp = K / c; sides.opp = K * tn; }
+  const val = sides[want];
+  const pairFn = { 'opp,hyp': 'sin', 'hyp,opp': 'sin', 'adj,hyp': 'cos', 'hyp,adj': 'cos', 'opp,adj': 'tan', 'adj,opp': 'tan' }[knownRole + ',' + want];
+  const trig = { sin: s, cos: c, tan: tn }[pairFn];
+  const lab = {}; lab[rl.opp] = 'opp'; lab[rl.adj] = 'adj'; lab[rl.hyp] = 'hyp';
+  const show = k => lab[k] === knownRole ? K : lab[k] === want ? 'x' : null;
+  const wrong = [K * trig, K / trig, K * s, K * c, K * tn, K / s, K / c, K / tn, Math.abs(K * Math.sin(ang)), Math.abs(K / Math.tan(ang))].filter(v => Math.abs(v - val) > .05);
+  const eq = want === 'hyp' || (knownRole !== 'hyp' && want === 'adj' && pairFn === 'tan') ? 'x = ' + K + ' ÷ ' + pairFn + ' ' + ang + '°' : 'x = ' + K + ' × ' + pairFn + ' ' + ang + '°';
+  return numMC({ cat: 'trigsolve', key: 'sd' + ang + at + knownRole + want + K, prompt: 'Find x to one decimal place.', big: triHTML({ at, flip, h: show('h'), v: show('v'), c: show('c'), ang: ang + '°' }), val, fmt: x => x.toFixed(1), wrong, pos: 1, explain: 'You know the <b>' + { opp: 'opposite', adj: 'adjacent', hyp: 'hypotenuse' }[knownRole] + '</b> and want the <b>' + { opp: 'opposite', adj: 'adjacent', hyp: 'hypotenuse' }[want] + '</b>, so use <b>' + pairFn + '</b>. ' + eq + ' = <b>' + val.toFixed(1) + '</b>. Make sure your calculator is in <b>degree</b> mode.' });
+}
+function qAngle() {
+  const at = pick(['A', 'C']), flip = Math.random() < .5, rl = roles(at);
+  const o = rint(3, 15), ad = rint(3, 15); const hyp = Math.sqrt(o * o + ad * ad); const ang = Math.atan2(o, ad) / D2R;
+  const pairT = pick(['tan', 'sin', 'cos']);
+  const H = r1(hyp); const known = pairT === 'tan' ? { opp: o, adj: ad } : pairT === 'sin' ? { opp: o, hyp: H } : { adj: ad, hyp: H };
+  const lab = {}; lab[rl.opp] = 'opp'; lab[rl.adj] = 'adj'; lab[rl.hyp] = 'hyp';
+  const show = k => known[lab[k]] != null ? known[lab[k]] : null;
+  const ratio = pairT === 'tan' ? o / ad : pairT === 'sin' ? o / H : ad / H;
+  const val = (pairT === 'tan' ? Math.atan(ratio) : pairT === 'sin' ? Math.asin(ratio) : Math.acos(ratio)) / D2R;
+  const wrong = [90 - val, pairT !== 'tan' ? Math.atan(ratio) / D2R : Math.atan(1 / ratio) / D2R, ratio <= 1 && pairT !== 'sin' ? Math.asin(ratio) / D2R : 90 - val + 3, ratio <= 1 && pairT !== 'cos' ? Math.acos(ratio) / D2R : val + 5, ratio * 10];
+  const nm = { tan: 'tan', sin: 'sin', cos: 'cos' }[pairT];
+  return numMC({ cat: 'trigsolve', key: 'an' + o + ad + pairT + at, prompt: 'Find angle θ to one decimal place.', big: triHTML({ at, flip, h: show('h'), v: show('v'), c: show('c') }), val, fmt: x => x.toFixed(1) + '°', wrong, pos: 1, explain: 'You know the ' + Object.keys(known).map(k => ({ opp: 'opposite', adj: 'adjacent', hyp: 'hypotenuse' })[k]).join(' and ') + ', so use <b>' + nm + '</b>. ' + nm + ' θ = ' + (pairT === 'tan' ? o + '/' + ad : pairT === 'sin' ? o + '/' + H : ad + '/' + H) + ', so θ = ' + nm + '⁻¹(' + r2(ratio) + ') = <b>' + val.toFixed(1) + '°</b>. Use the inverse (2nd/shift) key in degree mode.' });
+}
+function qTrigWord() {
+  const k = pick(['ladder', 'tree', 'ramp', 'depr', 'wire', 'roof']);
+  if (k === 'ladder') { const L = pick([4, 5, 6, 7, 8]), a = pick([65, 70, 72, 75, 78]); const v = L * Math.sin(a * D2R); return numMC({ cat: 'trigword', key: 'wl' + L + a, prompt: art(L) + ' ' + L + ' m ladder leans against a wall, making a ' + a + '° angle with the ground. How high up the wall does it reach (to 0.1 m)?', big: '', val: v, fmt: x => x.toFixed(1) + ' m', wrong: [L * Math.cos(a * D2R), L * Math.tan(a * D2R), L / Math.sin(a * D2R), Math.abs(L * Math.sin(a))], pos: 1, explain: 'The ladder is the hypotenuse (' + L + ' m) and the height is opposite the ' + a + '° angle: h = ' + L + ' × sin ' + a + '° = <b>' + v.toFixed(1) + ' m</b>. Safety tip: the "4-to-1 rule" for ladders works out to about 75°.' }); }
+  if (k === 'tree') { const d = pick([15, 20, 25, 30, 40]), a = pick([28, 32, 35, 40, 48, 52]); const v = d * Math.tan(a * D2R); return numMC({ cat: 'trigword', key: 'wt' + d + a, prompt: 'You stand ' + d + ' m from the base of a tree. The angle of elevation to the top is ' + a + '°. How tall is the tree (to 0.1 m)?', big: '', val: v, fmt: x => x.toFixed(1) + ' m', wrong: [d * Math.sin(a * D2R), d * Math.cos(a * D2R), d / Math.tan(a * D2R), d / Math.cos(a * D2R)], pos: 1, explain: 'Distance along the ground is adjacent; the tree’s height is opposite. h = ' + d + ' × tan ' + a + '° = <b>' + v.toFixed(1) + ' m</b>.' }); }
+  if (k === 'ramp') { const rise = pick([0.3, 0.4, 0.5, 0.6, 0.75]), run = pick([4, 5, 6, 8]); const v = Math.atan(rise / run) / D2R; return numMC({ cat: 'trigword', key: 'wr' + rise + run, prompt: 'A wheelchair ramp rises ' + rise + ' m over a horizontal distance of ' + run + ' m. What angle does it make with the ground (to 0.1°)?', big: '', val: v, fmt: x => x.toFixed(1) + '°', wrong: [Math.asin(rise / run) / D2R + .3, 90 - v, rise / run * 100, Math.atan(run / rise) / D2R], pos: 1, explain: 'Rise is opposite, run is adjacent: θ = tan⁻¹(' + rise + ' ÷ ' + run + ') = <b>' + v.toFixed(1) + '°</b>.' }); }
+  if (k === 'depr') { const h = pick([30, 40, 50, 60, 80]), a = pick([20, 25, 30, 35, 40]); const v = h / Math.tan(a * D2R); return numMC({ cat: 'trigword', key: 'wd' + h + a, prompt: 'From the top of a ' + h + ' m cliff, the angle of depression to a boat is ' + a + '°. How far is the boat from the base of the cliff (to 0.1 m)?', big: '', val: v, fmt: x => x.toFixed(1) + ' m', wrong: [h * Math.tan(a * D2R), h / Math.sin(a * D2R), h * Math.cos(a * D2R), h / Math.cos(a * D2R)], pos: 1, explain: 'The angle of depression equals the angle of elevation from the boat (' + a + '°). The cliff height is opposite, the distance is adjacent: d = ' + h + ' ÷ tan ' + a + '° = <b>' + v.toFixed(1) + ' m</b>.' }); }
+  if (k === 'wire') { const h = pick([8, 10, 12, 15]), a = pick([50, 55, 60, 65]); const v = h / Math.sin(a * D2R); return numMC({ cat: 'trigword', key: 'ww' + h + a, prompt: 'A support cable is attached ' + h + ' m up a pole and makes a ' + a + '° angle with the ground. How long is the cable (to 0.1 m)?', big: '', val: v, fmt: x => x.toFixed(1) + ' m', wrong: [h * Math.sin(a * D2R), h / Math.cos(a * D2R), h / Math.tan(a * D2R), h * Math.cos(a * D2R)], pos: 1, explain: 'Height is opposite the angle, cable is the hypotenuse: c = ' + h + ' ÷ sin ' + a + '° = <b>' + v.toFixed(1) + ' m</b>.' }); }
+  const rise = pick([2, 2.5, 3, 4]), run = pick([4, 5, 6]); const v = Math.atan(rise / run) / D2R;
+  return numMC({ cat: 'trigword', key: 'wf' + rise + run, prompt: 'A roof rises ' + rise + ' m over a horizontal run of ' + run + ' m. What is the roof angle (to 0.1°)?', big: '', val: v, fmt: x => x.toFixed(1) + '°', wrong: [90 - v, Math.atan(run / rise) / D2R, rise / run * 45, v + 4], pos: 1, explain: 'θ = tan⁻¹(rise ÷ run) = tan⁻¹(' + rise + ' ÷ ' + run + ') = <b>' + v.toFixed(1) + '°</b>. Carpenters call rise over run the roof pitch.' });
+}
+function qLadder() {
+  const L = pick([5, 6, 7, 8]); const a = rint(32, 70); const h = Math.round(L * Math.sin(a * D2R) * 100) / 100;
+  return { kind: 'ladder', cat: 'trigsolve', key: 'ld' + L + a, L, a, h, prompt: 'Set the angle so the top of the ' + L + ' m ladder reaches <b>' + h.toFixed(2) + ' m</b> up the wall.', explain: 'Height is opposite the angle and the ladder is the hypotenuse: sin θ = ' + h.toFixed(2) + ' ÷ ' + L + ', so θ = sin⁻¹(' + (h / L).toFixed(3) + ') ≈ <b>' + a + '°</b>.' };
+}
+function genTrig(t) {
+  const types = [{ w: 2, f: qLabelSide }, { w: 2.5, f: qRatio }, { w: 2, f: () => qPyth(t) }, { w: t === 1 ? 2 : 1.5, f: qLadder }];
+  if (t >= 2) types.push({ w: 3, f: () => qSide(t) }, { w: 2.5, f: qAngle });
+  if (t >= 3) types.push({ w: 3.5, f: qTrigWord });
+  return wpick(types).f();
+}
+
+/* ================= PAYCHEQUE ================= */
+const RATES = [16.75, 17.4, 17.85, 18.25, 19.5, 21, 22.75, 24.5, 28];
+const stub = rows => '<div class="stub"><div class="stub-h"><b>Valley Fresh Market</b><span>Earnings statement</span></div>' + rows.map(r => '<div class="stub-r' + (r[2] ? ' ' + r[2] : '') + '"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') + '</div>';
+const hrs = h => (Number.isInteger(h) ? h : h.toFixed(2).replace(/0$/, '')) + ' h';
+function qHourly() {
+  const h = pick([8, 12, 14.5, 16, 18.5, 20, 22.25, 24.75]), r = pick(RATES); const g = r2(h * r);
+  return numMC({ cat: 'gross', key: 'hr' + h + r, prompt: 'You work ' + hrs(h) + ' this week at ' + money(r) + ' per hour. What is your gross pay?', big: stub([['Hours worked', hrs(h)], ['Hourly rate', money(r)], ['Gross pay', '?', 'tot']]), val: g, fmt: money, wrong: [Math.floor(h) * r, r2(h * r * 1.5), r2((h + 1) * r), r2(h * Math.floor(r))], pos: 1, explain: 'Gross pay = hours × rate = ' + h + ' × ' + money(r) + ' = <b>' + money(g) + '</b>. "Gross" means before anything is taken off.' });
+}
+function qOT() {
+  const H = rint(42, 50), r = pick(RATES); const g = r2(40 * r + (H - 40) * r * 1.5);
+  return numMC({ cat: 'gross', key: 'ot' + H + r, prompt: 'You work ' + H + ' hours in one week at ' + money(r) + '/h. Hours over 40 are paid at time-and-a-half. What is your gross pay?', big: stub([['Regular hours', '40 h × ' + money(r)], ['Overtime hours', (H - 40) + ' h × 1.5 × ' + money(r)], ['Gross pay', '?', 'tot']]), val: g, fmt: money, wrong: [r2(H * r), r2(H * r * 1.5), r2(40 * r + (H - 40) * r * 2), r2(40 * r + (H - 40) * (r + 1.5))], pos: 1, explain: 'Regular: 40 × ' + money(r) + ' = ' + money(40 * r) + '. Overtime rate: 1.5 × ' + money(r) + ' = ' + money(r * 1.5) + ', times ' + (H - 40) + ' h = ' + money((H - 40) * r * 1.5) + '. Total: <b>' + money(g) + '</b>.' });
+}
+const SH = [['4:00 pm', '9:30 pm', 5.5, 5.3], ['9:00 am', '1:15 pm', 4.25, 4.15], ['3:30 pm', '8:00 pm', 4.5, 4.7], ['8:00 am', '4:30 pm', 8.5, 8.3], ['5:00 pm', '10:45 pm', 5.75, 5.45], ['12:00 pm', '6:00 pm', 6, 6], ['6:30 am', '11:00 am', 4.5, 4.7], ['10:00 am', '2:45 pm', 4.75, 4.45]];
+function qShifts() {
+  const shifts = shuffle(SH).slice(0, 3); const days = ['Monday', 'Thursday', 'Saturday']; const r = pick(RATES);
+  const H = shifts.reduce((s, x) => s + x[2], 0), Hw = shifts.reduce((s, x) => s + x[3], 0); const g = r2(H * r);
+  return numMC({ cat: 'gross', key: 'sf' + shifts.map(x => x[0]).join() + r, prompt: 'Here’s your timesheet. You earn ' + money(r) + '/h. What is your gross pay?', big: '<table class="tsheet">' + shifts.map((s, i) => '<tr><td>' + days[i] + '</td><td>' + s[0] + ' – ' + s[1] + '</td></tr>').join('') + '</table>', val: g, fmt: money, wrong: [r2(Hw * r), r2((H - 1) * r), r2(H * r * 1.5), r2(Math.floor(H) * r)], pos: 1, explain: 'Shift lengths: ' + shifts.map(s => s[0] + '–' + s[1] + ' = ' + s[2] + ' h').join('; ') + '. Careful: 30 minutes is <b>0.5</b> h and 15 minutes is <b>0.25</b> h, not 0.3 or 0.15. Total ' + H + ' h × ' + money(r) + ' = <b>' + money(g) + '</b>.' });
+}
+const PERIODS = [['weekly', 52], ['biweekly (every two weeks)', 26], ['semi-monthly (twice a month)', 24], ['monthly', 12]];
+function qSalary() {
+  const S = pick([41600, 45500, 48000, 52000, 58500, 62400, 78000]); const [pn, n] = pick(PERIODS); const v = r2(S / n);
+  return numMC({ cat: 'income', key: 'sl' + S + n, prompt: 'A salary of ' + money(S).replace('.00', '') + ' a year is paid ' + pn + '. What is the gross pay each pay period?', big: '', val: v, fmt: money, wrong: PERIODS.filter(p => p[1] !== n).map(p => r2(S / p[1])).concat([r2(S / n / 2)]), pos: 1, explain: 'There are <b>' + n + '</b> ' + pn.split(' ')[0] + ' pay periods in a year. ' + money(S) + ' ÷ ' + n + ' = <b>' + money(v) + '</b>.' + (n === 26 || n === 24 ? ' Biweekly (26) and semi-monthly (24) sound alike but aren’t the same.' : '') });
+}
+function qComm() {
+  const base = pick([0, 300, 400, 500, 800]), pct = pick([2, 3, 4, 5, 6, 8]), sales = pick([8000, 12500, 15000, 24000, 36000, 42500]); const v = r2(base + sales * pct / 100);
+  return numMC({ cat: 'income', key: 'cm' + base + pct + sales, prompt: (base ? 'A salesperson earns ' + money(base).replace('.00', '') + ' a week plus ' : 'A salesperson earns ') + pct + '% commission on sales. This week’s sales were ' + money(sales).replace('.00', '') + '. What are their gross earnings?', big: '', val: v, fmt: money, wrong: [r2(sales * pct / 100), r2(base + sales * pct), r2(base + sales * pct / 1000), r2((base + sales) * pct / 100)].filter(x => !base ? true : true), pos: 1, explain: 'Commission = ' + pct + '% of ' + money(sales) + ' = ' + (pct / 100) + ' × ' + sales.toLocaleString('en-CA') + ' = ' + money(sales * pct / 100) + '.' + (base ? ' Add the base pay: ' + money(base) + ' + ' + money(sales * pct / 100) + ' = <b>' + money(v) + '</b>.' : ' Gross earnings: <b>' + money(v) + '</b>.') });
+}
+function qPiece() {
+  const k = pick([['A tree planter is paid', 'per tree', 'trees', [0.16, 0.18, 0.2, 0.22], [1800, 2200, 2500, 3000]], ['A bike mechanic is paid', 'per bike assembled', 'bikes', [12.5, 15, 18], [9, 12, 14, 16]], ['A berry picker is paid', 'per flat', 'flats', [4.5, 5.25, 6], [18, 24, 30, 36]]]);
+  const rate = pick(k[3]), n = pick(k[4]); const v = r2(rate * n);
+  return numMC({ cat: 'income', key: 'pc' + k[2] + rate + n, prompt: k[0] + ' ' + money(rate) + ' ' + k[1] + '. How much do they earn for ' + n.toLocaleString('en-CA') + ' ' + k[2] + '?', big: '', val: v, fmt: money, wrong: [r2(v * 10), r2(v / 10), r2(rate + n), r2((n - 1) * rate)], pos: 1, explain: 'This is <b>piecework</b>: pay = rate × number of pieces = ' + money(rate) + ' × ' + n.toLocaleString('en-CA') + ' = <b>' + money(v) + '</b>.' });
+}
+const TYPES = [['Paid $18.50 for every hour worked', 'Hourly wage'], ['Paid $62,000 a year in equal cheques', 'Salary'], ['Earns 4% of the price of every car sold', 'Commission'], ['Paid $0.20 for every tree planted', 'Piecework'], ['Paid $3 for each delivery completed', 'Piecework'], ['A real estate agent earns 2.5% of each house sold', 'Commission'], ['Paid $17.85 an hour for each shift', 'Hourly wage'], ['A teacher paid the same amount every two weeks all year', 'Salary']];
+function qType() {
+  const [s, k] = pick(TYPES);
+  return mc({ cat: 'income', key: 'ty' + s, prompt: 'What type of income is this?', big: '<div class="scen">' + s + '</div>', fixed: ['Hourly wage', 'Salary', 'Commission', 'Piecework'], correct: k, explain: { 'Hourly wage': '<b>Hourly wage</b>: paid for each hour worked.', Salary: '<b>Salary</b>: a fixed amount per year, split into equal pay periods, no matter the hours.', Commission: '<b>Commission</b>: a percentage of what you sell.', Piecework: '<b>Piecework</b>: paid for each item or task completed.' }[k] });
+}
+const IDEAS = [
+  ['Net pay is…', 'What you take home after deductions', ['Your pay before deductions', 'Only your overtime pay', 'Your pay plus tips'], '<b>Net</b> pay is take-home pay: gross pay minus deductions like income tax, CPP and EI.'],
+  ['Gross pay is…', 'Your total earnings before deductions', ['What you take home', 'Only your income tax', 'Your yearly salary divided by 52'], '<b>Gross</b> pay is the full amount you earned before anything is taken off.'],
+  ['What is CPP for?', 'Saving toward a pension when you retire', ['Paying for health care', 'Insurance if you lose your job', 'Paying for your vacation'], 'The <b>Canada Pension Plan</b> takes a little from each cheque (your employer adds the same amount) to pay you a pension when you retire.'],
+  ['What is EI for?', 'Income if you lose your job or take parental leave', ['Saving toward retirement', 'Paying provincial sales tax', 'Buying work boots'], '<b>Employment Insurance</b> pays part of your income for a while if you lose your job through no fault of your own, or take parental or sick leave.'],
+  ['Which of these is NOT taken off your paycheque?', 'Vacation pay', ['Income tax', 'CPP contributions', 'EI premiums'], '<b>Vacation pay</b> is money you <b>earn</b>, added to your pay. Income tax, CPP and EI are deductions.']];
+function qIdea() {
+  const [q, c, w, ex] = pick(IDEAS);
+  return mc({ cat: 'net', key: 'id' + q, prompt: q, big: '', correct: c, wrong: w, explain: ex });
+}
+function qNet() {
+  const G0 = pick([480, 640, 725.5, 880, 1250, 1480, 1925]); const cpp = r2(G0 * .0595), ei = r2(G0 * .0164), taxR = pick([10, 12, 15]); const tax = r2(G0 * taxR / 100);
+  const net = r2(G0 - cpp - ei - tax);
+  return numMC({ cat: 'net', key: 'nt' + G0 + taxR, prompt: 'Gross pay is ' + money(G0) + '. Use these simplified rates: CPP 5.95%, EI 1.64%, income tax ' + taxR + '%. What is the net pay?', big: stub([['Gross pay', money(G0)], ['CPP (5.95%)', '−' + money(cpp)], ['EI (1.64%)', '−' + money(ei)], ['Income tax (' + taxR + '%)', '?'], ['Net pay', '?', 'tot']]), val: net, fmt: money, wrong: [r2(G0 - tax), r2(G0 - cpp - ei), r2(G0 + cpp + ei + tax), r2(G0 * (1 - taxR / 100))], pos: 1, explain: 'Income tax: ' + taxR + '% of ' + money(G0) + ' = ' + money(tax) + '. Total deductions: ' + money(cpp) + ' + ' + money(ei) + ' + ' + money(tax) + ' = ' + money(cpp + ei + tax) + '. Net pay = ' + money(G0) + ' − ' + money(cpp + ei + tax) + ' = <b>' + money(net) + '</b>. (Real CPP and income tax are a bit more complicated; these rates are simplified.)' });
+}
+function qVacation() {
+  const E = pick([6250, 8400, 9800, 12500, 15200]); const pct = pick([4, 6]); const v = r2(E * pct / 100);
+  return numMC({ cat: 'net', key: 'vp' + E + pct, prompt: 'You earned ' + money(E).replace('.00', '') + ' in gross wages, and your vacation pay is ' + pct + '% of that. How much vacation pay do you get?', big: '', val: v, fmt: money, wrong: [r2(E * pct / 1000), r2(E * pct), r2(E + E * pct / 100), r2(E / pct)], pos: 1, explain: pct + '% = ' + (pct / 100) + '. ' + (pct / 100) + ' × ' + money(E) + ' = <b>' + money(v) + '</b>.' });
+}
+function genPay(t) {
+  const types = [{ w: 3, f: qHourly }, { w: 2, f: qType }, { w: 2, f: qPiece }, { w: 1.5, f: qIdea }];
+  if (t >= 2) types.push({ w: 3, f: qOT }, { w: 2.5, f: qShifts }, { w: 2.5, f: qSalary }, { w: 2, f: qComm });
+  if (t >= 3) types.push({ w: 3.5, f: qNet }, { w: 2, f: qVacation });
+  return wpick(types).f();
+}
+
+const CAT_LABEL = {
+  prime: 'Prime factorization', gcflcm: 'GCF and LCM', exponent: 'Exponent laws', negexp: 'Negative exponents',
+  multiply: 'Multiplying polynomials', factor: 'Factoring',
+  slope: 'Slope', function: 'Functions, domain and range', equation: 'Equations of lines',
+  sequence: 'Arithmetic sequences', system: 'Systems of equations',
+  trigratio: 'Sides and trig ratios', pythag: 'Pythagorean theorem', trigsolve: 'Solving right triangles', trigword: 'Trig word problems',
+  gross: 'Gross pay', income: 'Types of income', net: 'Deductions and net pay'
+};
+const CAT_MOD = { prime: 'pow', gcflcm: 'pow', exponent: 'pow', negexp: 'pow', multiply: 'poly', factor: 'poly', slope: 'line', function: 'line', equation: 'line', sequence: 'seq', system: 'seq', trigratio: 'trig', pythag: 'trig', trigsolve: 'trig', trigword: 'trig', gross: 'pay', income: 'pay', net: 'pay' };
+const API = { pick, shuffle, cap, MINUS, sg, gcd, fr, frT, frH, stack, poly, quad, lin, bin, mulP, money, factStr, factFlat, randFact, areaHTML, gridHTML, lineEq, linePts, SLOPES, std, sysGen, lineOf, pt, triHTML, stub, tn, D2R, R,
+  genPow, genPoly, genLine, genSeq, genTrig, genPay, qTree, qFactorBuild, qLineMatch, qMeet, qLadder, qPrime, qGCF, qExp, qMulBin, qSide, qAngle, qNet, qShifts, qSysSolve, qSeq, qPyth, qTrigWord, qGCFpoly, qFactorTri, qDiffSq, qFactorFull, qMulTri, CAT_LABEL, CAT_MOD };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.CORE = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const C = window.CORE;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const app = $('#app');
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+const KEY = 'mathquest.v1';
+const GOAL = 150;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const sg = C.sg;
+
+const MODS = {
+  pow: { n: 'Powers & Factors', sym: 'x<sup>n</sup>', z: 1, ds: 'Prime factorization, GCF and LCM, exponent laws', col: 'var(--pow)', ink: '#fff', gen: C.genPow, blitz: 1, unlock: 8, levels: ['Factor trees, GCF, LCM, basic exponent laws', 'Coefficients, zero exponents, order of operations', 'Negative exponents and word problems'] },
+  poly: { n: 'Polynomial Lab', sym: 'x<sup>2</sup>', z: 2, ds: 'Multiplying and factoring polynomials', col: 'var(--poly)', ink: '#1d1600', gen: C.genPoly, blitz: 1, unlock: 8, levels: ['Distributing and the area model', 'Factoring trinomials, GCF, difference of squares', 'Trinomial products and factoring completely'] },
+  line: { n: 'Line Lab', sym: 'm', z: 3, ds: 'Functions, slope and equations of lines', col: 'var(--lin)', ink: '#fff', gen: C.genLine, unlock: 8, levels: ['Slope, functions and f(x)', 'Equations from graphs, parallel and perpendicular', 'Point-slope, general form and rates'] },
+  seq: { n: 'Sequences & Systems', sym: 't<sub>n</sub>', z: 4, ds: 'Arithmetic sequences and systems of equations', col: 'var(--seq)', ink: '#fff', gen: C.genSeq, unlock: 8, levels: ['Common difference and solving by graphing', 'General term, elimination, number of solutions', 'Word problems and working backwards'] },
+  trig: { n: 'Trig Tower', sym: 'θ', z: 5, ds: 'Right triangles, SOH CAH TOA and Pythagoras', col: 'var(--trig)', ink: '#1f1100', gen: C.genTrig, unlock: 8, levels: ['Naming sides, ratios and Pythagoras', 'Finding missing sides and angles', 'Ladders, ramps, roofs and elevation'] },
+  pay: { n: 'Paycheque', sym: '$', z: 6, ds: 'Types of income, gross and net pay', col: 'var(--pay)', ink: '#fff', gen: C.genPay, unlock: 8, levels: ['Hourly pay, piecework, income types', 'Overtime, timesheets, salary, commission', 'Deductions, net pay and vacation pay'] },
+  exam: { n: 'Math Exam', sym: 'Ex', z: 7, ds: 'Boss fight: 12 mixed questions', col: 'var(--exam)', ink: '#fff' }
+};
+const STATIONS = ['pow', 'poly', 'line', 'seq', 'trig', 'pay'];
+const RANKS = [[0, 'Math Rookie'], [250, 'Number Cruncher'], [600, 'Factor Finder'], [1200, 'Slope Surfer'], [2000, 'Equation Engineer'], [3200, 'Trig Master'], [5000, 'Math Legend']];
+const TRIGC = ['trigratio', 'pythag', 'trigsolve', 'trigword'], LINEC = ['slope', 'function', 'equation'], PAYC = ['gross', 'income', 'net'];
+const BADGES = [
+  { id: 'first', s: 'Fs', n: 'First Solve', d: 'Get your first answer right', c: '#2f6fde', t: S => S.cnt.right >= 1 },
+  { id: 'chain5', s: 'Or', n: 'On a Roll', d: '5 right in a row', c: '#7b4fd6', t: S => S.bestCombo >= 5 },
+  { id: 'chain10', s: 'Us', n: 'Unstoppable', d: '10 right in a row', c: '#e5382e', t: S => S.bestCombo >= 10 },
+  { id: 'tree', s: 'Ft', n: 'Factor Forester', d: 'Finish 10 factor trees', c: '#2f6fde', t: S => S.cnt.trees >= 10 },
+  { id: 'factor', s: 'Fx', n: 'Factor Fixer', d: '15 factoring questions right', c: '#f5c518', bi: '#1d1600', t: S => S.cnt.factor >= 15 },
+  { id: 'lines', s: 'Ss', n: 'Slope Star', d: '20 line and function questions right', c: '#e5382e', t: S => S.cnt.lines >= 20 },
+  { id: 'sys', s: 'Xs', n: 'X Marks the Spot', d: '10 systems of equations right', c: '#7b4fd6', t: S => S.cnt.sys >= 10 },
+  { id: 'trig', s: 'Tt', n: 'Trig Tamer', d: '15 trig questions right', c: '#f08a24', bi: '#1f1100', t: S => S.cnt.trig >= 15 },
+  { id: 'pay', s: 'Pd', n: 'Payday', d: '15 paycheque questions right', c: '#0f7f74', t: S => S.cnt.pay >= 15 },
+  { id: 'blitz15', s: 'Qd', n: 'Quick Draw', d: 'Score 15 or more in a blitz', c: '#e5382e', t: S => Math.max(S.blitz.pow, S.blitz.poly) >= 15 },
+  { id: 'exam', s: 'Ea', n: 'Exam Ace', d: 'Score 90% or more on the Math Exam', c: '#2b2e36', t: S => S.exam.best >= 90 },
+  { id: 'day3', s: '3d', n: 'Regular', d: 'Practise 3 days in a row', c: '#f5c518', bi: '#1d1600', t: S => S.streak.best >= 3 },
+  { id: 'full', s: 'Al', n: 'All Levels', d: 'Unlock Level 3 in all six stations', c: '#2f6fde', t: S => STATIONS.every(m => S.mods[m].max >= 3) }
+];
+const ICON = {
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.5-5 .2 1.8 1 2.8 2 3.2C11 8.5 11 5 12 2z" fill="#f08a24"/><path d="M12 13c.6 1.6 2.4 2.4 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1.5.9-2.5 2.4-4.3z" fill="#f5c518"/></svg>',
+  sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+/* ---------- state ---------- */
+const DEF = () => ({
+  v: 1, name: 'Player', xp: 0, today: { d: '', xp: 0, hit: false }, streak: { days: 0, last: '', best: 0 }, combo: 0, bestCombo: 0, sound: true,
+  mods: { pow: { tier: 1, max: 1, prog: 0 }, poly: { tier: 1, max: 1, prog: 0 }, line: { tier: 1, max: 1, prog: 0 }, seq: { tier: 1, max: 1, prog: 0 }, trig: { tier: 1, max: 1, prog: 0 }, pay: { tier: 1, max: 1, prog: 0 } },
+  cats: {}, cnt: { right: 0, total: 0, trees: 0, factor: 0, lines: 0, sys: 0, trig: 0, pay: 0 }, badges: {}, blitz: { pow: 0, poly: 0 }, exam: { best: 0, runs: 0 }, seen: {}, flags: {}
+});
+function merge(d, s) {
+  if (!s || typeof s !== 'object') return d;
+  for (const k in d) {
+    if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) d[k] = merge(d[k], s[k]);
+    else if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k];
+  }
+  for (const k in s) if (!(k in d)) d[k] = s[k];
+  return d;
+}
+let S = DEF();
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } };
+const dayStr = (dt = new Date()) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+const yesterday = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayStr(y); };
+function touchDay() {
+  const d = dayStr();
+  if (S.today.d !== d) S.today = { d, xp: 0, hit: false };
+  if (S.streak.last === d) return;
+  S.streak.days = S.streak.last === yesterday() ? S.streak.days + 1 : 1;
+  S.streak.last = d; S.streak.best = Math.max(S.streak.best, S.streak.days);
+}
+const curStreak = () => (S.streak.last === dayStr() || S.streak.last === yesterday()) ? S.streak.days : 0;
+const todayXP = () => S.today.d === dayStr() ? S.today.xp : 0;
+function rankOf(xp) { let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; return { i, n: RANKS[i][1], lo: RANKS[i][0], hi: RANKS[i + 1] ? RANKS[i + 1][0] : null }; }
+
+/* ---------- sound & effects ---------- */
+let AC = null;
+const SND = { ok: [[660, .1, 0], [990, .16, .08]], bad: [[196, .25, 0]], lvl: [[523, .12, 0], [659, .12, .1], [784, .12, .2], [1047, .3, .3]], tick: [[880, .05, 0]] };
+function sfx(n) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime;
+    for (const [f, d, st] of SND[n]) {
+      const o = AC.createOscillator(), gn = AC.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      gn.gain.setValueAtTime(.0001, t0 + st); gn.gain.exponentialRampToValueAtTime(.14, t0 + st + .01); gn.gain.exponentialRampToValueAtTime(.0001, t0 + st + d);
+      o.connect(gn); gn.connect(AC.destination); o.start(t0 + st); o.stop(t0 + st + d + .02);
+    }
+  } catch (e) { /* audio blocked */ }
+}
+const KIT = ['#2f6fde', '#f5c518', '#e5382e', '#7b4fd6', '#f08a24', '#0f7f74', '#f3f4f6'];
+function burst(x, y, n) {
+  if (RM.matches) return;
+  for (let i = 0; i < (n || 16); i++) {
+    const p = document.createElement('i'); p.className = 'pp';
+    p.style.cssText = 'left:' + (x - 7) + 'px;top:' + (y - 7) + 'px;--c:' + KIT[i % KIT.length];
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
+    p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 50) + 'px) scale(.3)', opacity: 0 }], { duration: 700 + Math.random() * 450, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => p.remove();
+  }
+}
+function floatXP(x, y, txt) {
+  if (RM.matches) return;
+  const f = document.createElement('div'); f.className = 'xpf'; f.textContent = txt;
+  f.style.left = Math.max(8, Math.min(window.innerWidth - 120, x)) + 'px'; f.style.top = y + 'px';
+  document.body.appendChild(f);
+  f.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-46px)', opacity: 0 }], { duration: 1000, easing: 'ease-out' }).onfinish = () => f.remove();
+}
+function toast(title, msg, sym, col, ink) {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = '<span class="bt" style="--c:' + (col || '#f5c518') + ';--bi:' + (ink || '#1d1600') + '"><span>' + (sym || '★') + '</span></span><div><b>' + title + '</b><span>' + msg + '</span></div>';
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 3800);
+}
+
+/* ---------- scoring ---------- */
+function checkBadges() { for (const b of BADGES) if (!S.badges[b.id] && b.t(S)) { S.badges[b.id] = dayStr(); toast('Badge earned: ' + b.n, b.d, b.s, b.c, b.bi || '#fff'); } }
+function record(ok, cat, mod, tier, base, o) {
+  o = o || {};
+  touchDay();
+  const c = S.cats[cat] || (S.cats[cat] = [0, 0]); c[1]++; S.cnt.total++;
+  let gain = 0;
+  if (ok) {
+    c[0]++; S.cnt.right++; S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo);
+    if (o.tree) S.cnt.trees++;
+    if (cat === 'factor') S.cnt.factor++;
+    if (LINEC.includes(cat)) S.cnt.lines++;
+    if (cat === 'system') S.cnt.sys++;
+    if (TRIGC.includes(cat)) S.cnt.trig++;
+    if (PAYC.includes(cat)) S.cnt.pay++;
+    gain = Math.round(base * (o.mult == null ? 1 : o.mult)) + (o.noBonus ? 0 : Math.min(S.combo - 1, 5) * 2);
+    addXP(gain);
+    const m = S.mods[mod];
+    if (m && !o.noTier && tier === m.max && m.max < 3) {
+      m.prog++;
+      if (m.prog >= MODS[mod].unlock) {
+        m.max++; m.prog = 0; m.tier = m.max;
+        toast('Level ' + m.max + ' unlocked', MODS[mod].n + ': ' + MODS[mod].levels[m.max - 1], MODS[mod].sym, MODS[mod].col, MODS[mod].ink);
+        sfx('lvl'); setTimeout(updTiers, 30);
+      }
+    }
+  } else S.combo = 0;
+  checkBadges(); save(); updHUD();
+  return gain;
+}
+function addXP(n) {
+  const r0 = rankOf(S.xp).i;
+  S.xp += n; S.today.xp += n;
+  if (rankOf(S.xp).i > r0) { toast('Rank up!', 'You’re now a ' + rankOf(S.xp).n + '.', '↑', '#f5c518'); sfx('lvl'); }
+  if (!S.today.hit && S.today.xp >= GOAL) { S.today.hit = true; toast('Daily goal reached', GOAL + ' XP today. Nice work.', '✓', '#0f7f74', '#fff'); }
+}
+const chainText = () => S.combo >= 2 ? 'Streak ×' + S.combo + ' · +' + Math.min(S.combo, 5) * 2 + ' bonus next' : '2 in a row starts a streak';
+function updHUD() {
+  const r = rankOf(S.xp);
+  $('#rkName').textContent = r.n;
+  $('#rkXP').textContent = S.xp.toLocaleString('en-CA') + ' XP';
+  $('#xpN').textContent = S.xp.toLocaleString('en-CA');
+  $('#rkBar').style.width = (r.hi ? (S.xp - r.lo) / (r.hi - r.lo) * 100 : 100) + '%';
+  $('#rkWrap').title = r.hi ? (r.hi - S.xp) + ' XP to ' + RANKS[r.i + 1][1] : 'Top rank';
+  $('#stN').textContent = curStreak();
+  const sb = $('#sndBtn'); sb.innerHTML = S.sound ? ICON.on : ICON.off; sb.setAttribute('aria-pressed', S.sound); sb.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off');
+  const ch = $('.chain'); if (ch && cur && cur.mode === 'practice') { ch.textContent = chainText(); ch.classList.toggle('hot', S.combo >= 3); }
+}
+
+/* ---------- routing ---------- */
+let view = 'home', cur = null, bl = null, ex = null, timer = 0, recent = [];
+function go() {
+  clearInterval(timer); bl = null; cur = null;
+  const h = location.hash.slice(1);
+  view = (MODS[h] || h === 'report') ? h : 'home';
+  if (view !== 'exam') ex = null;
+  closeOv(true); render(); window.scrollTo(0, 0);
+}
+function render() { if (view === 'home') renderHome(); else if (view === 'report') renderReport(); else if (view === 'exam') renderExam(); else renderMod(); }
+
+/* ---------- home ---------- */
+function tileHTML(k, m) {
+  const st = S.mods[k]; let lv, bar = '', dots = '';
+  if (k === 'exam') lv = S.exam.runs ? 'Best score ' + S.exam.best + '%' : 'Not attempted yet';
+  else {
+    lv = st.max >= 3 ? 'All 3 levels unlocked' : 'Level ' + st.max + ' · ' + st.prog + '/' + m.unlock + ' to unlock ' + (st.max + 1);
+    if (st.max < 3) bar = '<span class="meter"><i style="width:' + st.prog / m.unlock * 100 + '%"></i></span>';
+    dots = '<span class="dots" aria-hidden="true">' + [1, 2, 3].map(i => '<i class="' + (i <= st.max ? 'on' : '') + '"></i>').join('') + '</span>';
+  }
+  return '<a class="tile t-' + k + '" href="#' + k + '" style="--c:' + m.col + ';--ci:' + m.ink + '"><span class="z">' + m.z + '</span>' + dots + '<span class="sym">' + m.sym + '</span><span class="nm">' + m.n + '</span><span class="ds">' + m.ds + '</span><span class="lv">' + lv + '</span>' + bar + '</a>';
+}
+function weakest(n) { return Object.keys(C.CAT_LABEL).filter(k => S.cats[k] && S.cats[k][1] >= 3).map(k => ({ k, a: S.cats[k][0] / S.cats[k][1] })).sort((a, b) => a.a - b.a).slice(0, n); }
+function focusHTML() {
+  const w = weakest(3);
+  if (!w.length) return '<p class="small" style="margin:0">Your weakest skills show up here after a few questions.</p><a class="fitem" href="#pow"><b>Start with Powers & Factors</b><span>Recommended</span><span class="small" style="grid-column:1/-1;white-space:normal">Factoring polynomials uses the same skills as finding factors of numbers, so this makes the Polynomial Lab easier.</span></a>';
+  return '<div class="focus">' + w.map(x => { const p = Math.round(x.a * 100); const m = C.CAT_MOD[x.k]; return '<a class="fitem" href="#' + m + '" style="--acc:' + MODS[m].col + '"><b>' + C.CAT_LABEL[x.k] + '</b><span>' + p + '% right · ' + MODS[m].n + '</span><span class="meter"><i style="width:' + p + '%"></i></span></a>'; }).join('') + '</div>';
+}
+function badgeHTML(b) { const got = S.badges[b.id]; return '<div class="badge ' + (got ? '' : 'locked') + '"><span class="bt" style="--c:' + b.c + ';--bi:' + (b.bi || '#fff') + '">' + b.s + '</span><div><b>' + b.n + '</b><span>' + b.d + '</span></div></div>'; }
+function renderHome() {
+  const tx = todayXP(), earned = BADGES.filter(b => S.badges[b.id]).length;
+  const shown = BADGES.filter(b => S.badges[b.id]).concat(BADGES.filter(b => !S.badges[b.id])).slice(0, 4);
+  app.innerHTML = '<section class="band"><div class="wrap">' +
+    '<div class="hello"><div><h1>Hey ' + esc(S.name) + ', pick a station</h1><p class="lede">Each right answer earns XP. Get several right in a row for a streak bonus. Every station starts easy and unlocks harder levels as you improve. Keep a calculator handy for Trig Tower and Paycheque.</p></div>' +
+    '<div class="goal"><div class="gl"><b>Today’s goal</b><span>' + tx + ' / ' + GOAL + ' XP</span></div><span class="meter"><i style="width:' + Math.min(100, tx / GOAL * 100) + '%"></i></span><div class="gl2"><span>' + curStreak() + '-day streak</span><span>Best streak: ' + S.bestCombo + '</span></div></div></div>' +
+    '<div class="board">' + Object.keys(MODS).map(k => tileHTML(k, MODS[k])).join('') + '</div></div></section>' +
+    '<section class="band band2"><div class="wrap split"><div class="panel"><h2>Focus next</h2>' + focusHTML() + '</div>' +
+    '<div class="panel"><h2>Badges <small>' + earned + ' of ' + BADGES.length + '</small></h2><div class="badges">' + shown.map(badgeHTML).join('') + '</div><a class="btn" href="#report">Full report</a></div></div></section>';
+}
+
+/* ---------- module view ---------- */
+function renderMod() {
+  const m = MODS[view];
+  app.innerHTML = '<section class="band" style="--acc:' + m.col + ';--accink:' + m.ink + '"><div class="wrap">' +
+    '<a class="back" href="#home">' + ICON.back + 'All stations</a>' +
+    '<div class="mhead"><span class="mtile"><span>' + m.sym + '</span></span><div><h1>' + m.n + '</h1><p>' + m.ds + '</p></div><div class="mact"><button class="btn" data-act="lesson">Lesson</button>' + (m.blitz ? '<button class="btn" data-act="blitz">60-second blitz</button>' : '') + '</div></div>' +
+    '<div class="mbar"><div class="tiers" role="group" aria-label="Level" id="tiers"></div><div class="unlock" id="unlock"></div></div>' +
+    '<div class="stage" id="stage"></div></div></section>';
+  updTiers(); nextQ();
+  if (!S.seen[view]) { S.seen[view] = 1; save(); openLesson(view); }
+}
+function updTiers() {
+  if (!MODS[view] || view === 'exam' || !$('#tiers')) return;
+  const st = S.mods[view], m = MODS[view];
+  $('#tiers').innerHTML = [1, 2, 3].map(t => '<button class="tier" data-act="tier" data-t="' + t + '" aria-pressed="' + (t === st.tier) + '"' + (t > st.max ? ' disabled title="Locked"' : '') + '>' + (t > st.max ? ICON.lock : '') + 'Level ' + t + '</button>').join('');
+  $('#unlock').innerHTML = '<span><b>Level ' + st.tier + ':</b> ' + m.levels[st.tier - 1] + '</span>' + (st.max < 3 ? (st.tier === st.max ? '<span class="ul"><span class="meter"><i style="width:' + st.prog / m.unlock * 100 + '%"></i></span>' + st.prog + '/' + m.unlock + ' right to unlock Level ' + (st.max + 1) + '</span>' : '<span class="ul">Play Level ' + st.max + ' to unlock the next one</span>') : '');
+}
+function nextQ() {
+  const m = MODS[view], t = S.mods[view].tier; let q;
+  for (let i = 0; i < 10; i++) { q = m.gen(t); if (!recent.includes(q.key)) break; }
+  recent = [q.key].concat(recent).slice(0, 12);
+  cur = { q, mod: view, t, mode: 'practice', done: false, el: $('#stage') };
+  drawQ(cur);
+}
+function drawQ(ctx) {
+  const k = ctx.q.kind;
+  if (k === 'mc') drawMC(ctx); else if (k === 'tree') drawTree(ctx); else if (k === 'factor') drawFactor(ctx); else if (k === 'line') drawLine(ctx); else if (k === 'meet') drawMeet(ctx); else drawLadder(ctx);
+}
+function qtopHTML(ctx) {
+  if (ctx.mode === 'blitz') return '';
+  const right = ctx.mode === 'exam' ? '<span>Question ' + (ex.i + 1) + ' of ' + ex.n + '</span>' : '<span class="chain' + (S.combo >= 3 ? ' hot' : '') + '">' + chainText() + '</span>';
+  return '<div class="qtop"><span>' + (ctx.mode === 'exam' ? MODS[ctx.mod].n + ' · ' : '') + C.CAT_LABEL[ctx.q.cat] + '</span>' + right + '</div>';
+}
+const BASE = (ctx, inter) => ctx.mode === 'exam' ? 15 : (inter ? [0, 12, 16, 22] : [0, 10, 15, 20])[ctx.t];
+const XOPT = (ctx, extra) => Object.assign(ctx.mode === 'exam' ? { noTier: true } : {}, extra || {});
+
+/* multiple choice */
+function drawMC(ctx) {
+  const q = ctx.q, n = q.options.length, stack = q.wide || !q.big;
+  const cls = q.wide ? 'wide' : (n === 2 ? 'n2' : n === 3 ? 'n3' : '');
+  ctx.el.innerHTML = qtopHTML(ctx) + '<div class="qgrid' + (stack ? ' stack' : '') + '"><div><p class="prompt">' + q.prompt + '</p>' + (q.big ? '<div class="big">' + q.big + '</div>' : '') + '</div>' +
+    '<div><div class="opts ' + cls + '">' + q.options.map((o, i) => '<button class="opt" data-act="ans" data-i="' + i + '"><span class="k">' + (i + 1) + '</span><span class="ot">' + o + '</span></button>').join('') + '</div><div class="fb" hidden></div></div></div>';
+}
+function answerMC(i) {
+  const ctx = cur; if (!ctx || ctx.done || ctx.q.kind !== 'mc') return;
+  ctx.done = true;
+  const q = ctx.q, ok = i === q.answer, btns = $$('.opt', ctx.el);
+  btns.forEach((b, j) => { b.disabled = true; if (j === q.answer) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
+  if (ctx.mode === 'blitz') return blitzAnswer(ok, q);
+  const gain = record(ok, q.cat, ctx.mod, ctx.t, BASE(ctx), XOPT(ctx));
+  const r = btns[i].getBoundingClientRect();
+  if (ok) { sfx('ok'); burst(r.left + r.width / 2, r.top + r.height / 2); floatXP(r.right - 90, r.top - 4, '+' + gain + ' XP'); }
+  else { sfx('bad'); btns[i].classList.add('shake'); }
+  afterAnswer(ctx, ok, q.explain, gain);
+}
+const PRAISE = ['Nailed it', 'Correct', 'Exactly right', 'Yes!', 'Spot on', 'You got it'];
+function afterAnswer(ctx, ok, explain, gain) {
+  if (ctx.mode === 'exam') examHit(ok);
+  const fb = $('.fb', ctx.el); fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  const last = ctx.mode === 'exam' && ex.i + 1 >= ex.n;
+  fb.innerHTML = '<h3>' + (ok ? C.pick(PRAISE) + '<span class="gain">+' + gain + ' XP</span>' : 'Not quite. Here’s how it works:') + '</h3><p>' + explain + '</p><div class="fbrow"><button class="btn pri" data-act="next">' + (last ? 'See results' : 'Next question') + ' <kbd>Enter</kbd></button></div>';
+  const nb = $('[data-act=next]', fb);
+  try { nb.focus({ preventScroll: true }); } catch (e) { nb.focus(); }
+  const r = fb.getBoundingClientRect();
+  if (r.bottom > window.innerHeight) fb.scrollIntoView({ block: 'end', behavior: RM.matches ? 'auto' : 'smooth' });
+}
+function advance() { if (!cur || !cur.done) return; if (cur.mode === 'exam') examNext(); else if (cur.mode === 'practice') nextQ(); }
+function finishInteractive(ctx, ok, cat, explain, anchor, extra) {
+  ctx.done = true;
+  $$('[data-act]', ctx.el).forEach(b => { if (b.dataset.act !== 'next') b.disabled = true; });
+  $$('input[type=range]', ctx.el).forEach(i => i.disabled = true);
+  const gain = record(ok, cat, ctx.mod, ctx.t, BASE(ctx, 1), XOPT(ctx, extra));
+  const r = (anchor || ctx.el).getBoundingClientRect();
+  if (ok) { sfx('ok'); burst(r.left + r.width / 2, r.top + Math.min(r.height / 2, 120), 22); floatXP(r.left + r.width / 2 - 30, r.top, '+' + gain + ' XP'); } else sfx('bad');
+  afterAnswer(ctx, ok, explain, gain);
+}
+function placeLab(svg, lab, x, y) {
+  const m = svg && svg.getScreenCTM(); if (!m) return;
+  const r = svg.parentNode.getBoundingClientRect();
+  lab.style.left = (m.a * x + m.e - r.left) + 'px'; lab.style.top = (m.d * y + m.f - r.top) + 'px';
+}
+const stepBtns = (act, k, lab) => ['<button class="rb" data-act="' + act + '" data-k="' + k + '" data-d="-1" aria-label="Lower ' + lab + '">−</button>', '<button class="rb" data-act="' + act + '" data-k="' + k + '" data-d="1" aria-label="Raise ' + lab + '">+</button>'];
+
+/* factor tree */
+const PRIMES = [2, 3, 5, 7, 11, 13];
+function drawTree(ctx) {
+  const q = ctx.q; ctx.rem = q.n; ctx.steps = []; ctx.mistakes = 0;
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p><p class="small" style="margin:-6px 0 12px">Tap a prime that divides the number in the blue box. Keep going until you reach 1.</p>' +
+    '<div class="treebox" id="tree"></div><div class="primes">' + PRIMES.map(p => '<button class="pbtn" data-act="prime" data-p="' + p + '" aria-label="Divide by ' + p + '">' + p + '</button>').join('') + '</div><div class="tmsg" id="tmsg" aria-live="polite"></div><div class="fb" hidden></div>';
+  updTree(ctx);
+}
+function updTree(ctx) {
+  const rows = ctx.steps.map(([n, p], i) => '<div class="trow" style="margin-left:' + Math.min(i, 6) * 26 + 'px"><span class="tnode">' + n.toLocaleString('en-CA') + '</span><span class="tarr">=</span><span class="leaf">' + p + '</span><span class="tarr">×</span><span class="tnode' + (i === ctx.steps.length - 1 && ctx.rem > 1 ? ' cur' : '') + '">' + (n / p).toLocaleString('en-CA') + '</span></div>').join('');
+  const start = ctx.steps.length ? '' : '<div class="trow"><span class="tnode cur">' + ctx.q.n.toLocaleString('en-CA') + '</span></div>';
+  const fin = ctx.rem === 1 ? '<div class="tfinal">' + ctx.q.n.toLocaleString('en-CA') + ' = ' + C.factStr(ctx.q.e) + '</div>' : '';
+  $('#tree').innerHTML = start + rows + fin;
+}
+function tapPrime(a) {
+  const ctx = cur; if (!ctx || ctx.done || ctx.q.kind !== 'tree') return;
+  const p = +a.dataset.p;
+  if (ctx.rem % p !== 0) { ctx.mistakes++; sfx('bad'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); $('#tmsg').textContent = ctx.rem.toLocaleString('en-CA') + ' ÷ ' + p + ' isn’t a whole number. Try another prime.'; return; }
+  $('#tmsg').textContent = ''; sfx('tick');
+  ctx.steps.push([ctx.rem, p]); ctx.rem /= p; updTree(ctx);
+  if (ctx.rem === 1) {
+    const ok = ctx.mistakes <= 1;
+    finishInteractive(ctx, ok, 'prime', (ctx.mistakes ? '<span class="small">(' + ctx.mistakes + ' wrong tap' + (ctx.mistakes > 1 ? 's' : '') + (ok ? ', still counts' : ': two or more means it doesn’t count this time') + ')</span> ' : '') + ctx.q.explain, $('#tree'), { tree: ok, mult: Math.max(.4, 1 - .3 * ctx.mistakes) });
+  }
+}
+
+/* factor builder */
+function drawFactor(ctx) {
+  const q = ctx.q, exam = ctx.mode === 'exam'; ctx.p = 1; ctx.q2 = 1; if (q.p * q.q === 1 && q.p + q.q === 2) { ctx.p = 0; ctx.q2 = 0; }
+  const par = k => '<span class="fpar">(x ' + stepBtns('fstep', k, 'number')[0] + '<output id="f' + k + '"></output>' + stepBtns('fstep', k, 'number')[1] + ')</span>';
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p><p class="small" style="margin:-6px 0 12px">Set the two numbers. They need to multiply to the last term and add to the middle coefficient.</p>' +
+    '<div class="fbuild"><span>' + C.quad(1, q.b, q.c) + ' =</span>' + par('p') + par('q') + '</div>' +
+    (exam ? '' : '<div class="dcheck"><div class="dck" id="ckM"></div><div class="dck" id="ckS"></div><div class="eqline" id="fexp"></div></div>') +
+    '<div class="fbrow" style="margin-top:14px"><button class="btn acc" data-act="fcheck">Check</button></div><div class="fb" hidden></div>';
+  updFactor(ctx);
+}
+const fnum = v => (v < 0 ? C.MINUS + ' ' + Math.abs(v) : '+ ' + v);
+function updFactor(ctx) {
+  const q = ctx.q, p = ctx.p, r = ctx.q2;
+  $('#fp').textContent = fnum(p); $('#fq').textContent = fnum(r);
+  if (ctx.mode === 'exam') return;
+  const row = (el, lab, v, need) => { const ok = v === need; el.className = 'dck ' + (ok ? 'ok' : 'no'); el.innerHTML = '<span>' + lab + '</span><b>' + sg(v) + '</b><span>' + (ok ? '=' : '≠') + '</span><b>' + sg(need) + '</b><span class="small">' + (ok ? 'matches' : 'not yet') + '</span>'; };
+  row($('#ckM'), 'Multiply: ' + sg(p) + ' × ' + sg(r) + ' =', p * r, q.c);
+  row($('#ckS'), 'Add: ' + sg(p) + ' + ' + sg(r) + ' =', p + r, q.b);
+  $('#fexp').innerHTML = 'Expands to ' + C.quad(1, p + r, p * r);
+}
+function factorCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const ok = ctx.p * ctx.q2 === ctx.q.c && ctx.p + ctx.q2 === ctx.q.b;
+  finishInteractive(ctx, ok, 'factor', ctx.q.explain, $('.fbuild', ctx.el));
+}
+
+/* line matcher */
+function drawLine(ctx) {
+  const q = ctx.q, exam = ctx.mode === 'exam'; ctx.rise = 1; ctx.run = 1; ctx.b = 0;
+  if (C.fr(1, 1).join() === q.m.join() && q.b === 0) ctx.b = 1;
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p>' +
+    '<div class="lab3"><div class="gridwrap">' + C.gridHTML({ lines: [{ m: q.m, b: q.b, cls: 'tgt' }].concat(exam ? [] : [{ m: [1, 1], b: 0, cls: 'me', id: 'pl' }]), pts: q.pts.slice(0, 3) }) + '</div>' +
+    '<div class="readout"><div class="eqline" id="leq"></div><div class="ctlgrid">' +
+    [['rise', 'Rise'], ['run', 'Run'], ['b', 'y-intercept (b)']].map(([k, l]) => '<div class="ctl"><span>' + l + '</span><span class="stp">' + stepBtns('lstep', k, l)[0] + '<output id="lv-' + k + '"></output>' + stepBtns('lstep', k, l)[1] + '</span></div>').join('') +
+    '</div>' + (exam ? '<p class="small" style="margin:0">Exam mode: your line isn’t drawn. Read the slope and intercept from the graph.</p>' : '<p class="small" style="margin:0">The dashed line is the target. Yours is solid red.</p>') + '<button class="btn acc" data-act="lcheck">Check line</button></div></div><div class="fb" hidden></div>';
+  updLine(ctx);
+}
+function updLine(ctx) {
+  const m = C.fr(ctx.rise, ctx.run);
+  $('#lv-rise').textContent = sg(ctx.rise); $('#lv-run').textContent = ctx.run; $('#lv-b').textContent = sg(ctx.b);
+  $('#leq').innerHTML = C.lineEq(m, ctx.b);
+  const l = $('#pl'); if (l) { const R = C.R + 1, k = ctx.rise / ctx.run; l.setAttribute('y1', k * -R + ctx.b); l.setAttribute('y2', k * R + ctx.b); }
+}
+function lineCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const m = C.fr(ctx.rise, ctx.run); const ok = m[0] === ctx.q.m[0] && m[1] === ctx.q.m[1] && ctx.b === ctx.q.b;
+  finishInteractive(ctx, ok, 'equation', (ok ? '' : 'You set ' + C.lineEq(m, ctx.b) + '. ') + ctx.q.explain, $('.gridwrap', ctx.el));
+}
+
+/* intersection finder */
+function drawMeet(ctx) {
+  const s = ctx.q.s, exam = ctx.mode === 'exam'; ctx.x = 0; ctx.y = 0; if (s.x0 === 0 && s.y0 === 0) ctx.x = 1;
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + ctx.q.prompt + '</p>' +
+    '<div class="lab3"><div class="gridwrap">' + C.gridHTML({ lines: [Object.assign(C.lineOf(s.e1), { cls: 'l1' }), Object.assign(C.lineOf(s.e2), { cls: 'l2' })], mover: 1 }) + '</div>' +
+    '<div class="readout"><div class="sys"><span>' + C.std(...s.e1) + '</span><span>' + C.std(...s.e2) + '</span></div><div class="ctlgrid">' +
+    [['x', 'x'], ['y', 'y']].map(([k, l]) => '<div class="ctl"><span>' + l + '</span><span class="stp">' + stepBtns('mstep', k, l)[0] + '<output id="mv-' + k + '"></output>' + stepBtns('mstep', k, l)[1] + '</span></div>').join('') + '</div>' +
+    (exam ? '<p class="small" style="margin:0">Exam mode: no checks. Read the crossing point.</p>' : '<div class="dcheck" style="margin:0"><div class="dck" id="ck1"></div><div class="dck" id="ck2"></div></div>') +
+    '<button class="btn acc" data-act="mcheck">Check point</button></div></div><div class="fb" hidden></div>';
+  updMeet(ctx);
+}
+function updMeet(ctx) {
+  const s = ctx.q.s, x = ctx.x, y = ctx.y;
+  $('#mv-x').textContent = sg(x); $('#mv-y').textContent = sg(y);
+  const mv = $('#mover'); mv.setAttribute('cx', x); mv.setAttribute('cy', y);
+  if (ctx.mode === 'exam') return;
+  const row = (el, e, n) => { const v = e[0] * x + e[1] * y, ok = v === e[2]; el.className = 'dck ' + (ok ? 'ok' : 'no'); el.innerHTML = '<span>Equation ' + n + ':</span><b>' + sg(v) + '</b><span>' + (ok ? '=' : '≠') + '</span><b>' + sg(e[2]) + '</b><span class="small">' + (ok ? 'true at this point' : 'not true here') + '</span>'; };
+  row($('#ck1'), s.e1, 1); row($('#ck2'), s.e2, 2);
+}
+function meetCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const s = ctx.q.s, ok = ctx.x === s.x0 && ctx.y === s.y0;
+  finishInteractive(ctx, ok, 'system', (ok ? '' : 'You chose ' + C.pt(ctx.x, ctx.y) + '. ') + ctx.q.explain, $('.gridwrap', ctx.el));
+}
+
+/* ladder */
+function ladderSVG() {
+  return '<svg viewBox="0 0 320 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="262" y="10" width="40" height="230" class="wall"/><path d="M262 10v230" class="wall-edge"/>' + Array.from({ length: 9 }, (_, i) => '<path d="M262 ' + (30 + i * 24) + 'h40" class="brick"/>').join('') +
+    '<line x1="0" y1="240" x2="320" y2="240" class="ground"/><g id="lad"><line id="r1" class="rail"/><line id="r2" class="rail"/><g id="rungs"></g></g><path id="larc" class="tri-arc"/><line id="hgt" class="hline"/></svg>';
+}
+const LPX = 210;
+function drawLadder(ctx) {
+  const q = ctx.q, exam = ctx.mode === 'exam'; ctx.a = q.a === 45 ? 55 : 45;
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p>' +
+    '<div class="lab2"><div class="fig2">' + ladderSVG() + '<span class="flab" id="alab"></span></div><div class="readout">' +
+    '<div class="ro target"><span>Target height</span><b>' + q.h.toFixed(2) + ' m</b></div><div class="ro"><span>Ladder length</span><b>' + q.L + ' m</b></div><div class="ro"><span>Angle with the ground</span><b id="ro-a"></b></div>' +
+    (exam ? '<p class="small" style="margin:0">Exam mode: no height readout. Use sin θ = height ÷ ladder.</p>' : '<div class="ro" id="ro-hrow"><span>Height = ' + q.L + ' × sin θ</span><b id="ro-h"></b></div><div class="ro"><span>Base from wall = ' + q.L + ' × cos θ</span><b id="ro-b"></b></div>') +
+    '<div class="slider"><button class="rb" data-act="astep" data-d="-1" aria-label="Lower angle">−</button><input type="range" id="asl" min="25" max="80" step="1" value="' + ctx.a + '" aria-label="Ladder angle in degrees"><button class="rb" data-act="astep" data-d="1" aria-label="Raise angle">+</button></div>' +
+    '<button class="btn acc" data-act="acheck">Check angle</button></div></div><div class="fb" hidden></div>';
+  updLadder(ctx);
+}
+function updLadder(ctx) {
+  const q = ctx.q, a = ctx.a, rad = a * C.D2R, topX = 262, topY = 240 - LPX * Math.sin(rad), baseX = topX - LPX * Math.cos(rad);
+  const r1 = $('#r1'), r2 = $('#r2');
+  [[r1, -5], [r2, 5]].forEach(([el, off]) => { const nx = Math.sin(rad) * off, ny = Math.cos(rad) * off; el.setAttribute('x1', baseX + nx); el.setAttribute('y1', 240 + ny); el.setAttribute('x2', topX + nx); el.setAttribute('y2', topY + ny); });
+  let rungs = ''; for (let i = 1; i < 9; i++) { const t = i / 9, x = baseX + (topX - baseX) * t, y = 240 + (topY - 240) * t, nx = Math.sin(rad) * 6, ny = Math.cos(rad) * 6; rungs += '<line x1="' + (x - nx) + '" y1="' + (y - ny) + '" x2="' + (x + nx) + '" y2="' + (y + ny) + '" class="rung"/>'; }
+  $('#rungs').innerHTML = rungs;
+  $('#larc').setAttribute('d', 'M' + (baseX + 34) + ' 240 A34 34 0 0 0 ' + (baseX + 34 * Math.cos(rad)) + ' ' + (240 - 34 * Math.sin(rad)));
+  const h = $('#hgt'); h.setAttribute('x1', 252); h.setAttribute('x2', 252); h.setAttribute('y1', 240); h.setAttribute('y2', topY);
+  $('#alab').textContent = a + '°'; placeLab($('.fig2 svg', ctx.el), $('#alab'), baseX + 40, 222);
+  $('#ro-a').textContent = a + '°'; $('#asl').value = a;
+  if (ctx.mode !== 'exam') { const hv = q.L * Math.sin(rad); $('#ro-h').textContent = hv.toFixed(2) + ' m'; $('#ro-b').textContent = (q.L * Math.cos(rad)).toFixed(2) + ' m'; $('#ro-hrow').classList.toggle('hit', hv.toFixed(2) === q.h.toFixed(2)); }
+}
+function ladderCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const ok = ctx.a === ctx.q.a;
+  finishInteractive(ctx, ok, 'trigsolve', (ok ? '' : 'You set ' + ctx.a + '°. ') + ctx.q.explain + ' Safety tip: the "4-to-1" rule for ladders works out to about 75°.', $('.fig2', ctx.el));
+}
+window.addEventListener('resize', () => { if (cur && cur.q && cur.q.kind === 'ladder') updLadder(cur); });
+
+/* ---------- blitz ---------- */
+function blitzStart() {
+  if (!MODS[view] || !MODS[view].blitz) return;
+  clearInterval(timer);
+  const mod = view, t = S.mods[mod].max;
+  bl = { mod, t, end: performance.now() + 60000, score: 0, miss: [], n: 0 };
+  $('#stage').innerHTML = '<div class="bhead"><span class="bscore" id="bsc">0</span><span>right</span><span class="timer"><i id="btm" style="width:100%"></i></span><span class="bsec" id="bsec">60</span></div><div id="bq"></div>';
+  timer = setInterval(blitzTick, 100); blitzQ();
+}
+function blitzQ() { let q; for (let i = 0; i < 30; i++) { q = MODS[bl.mod].gen(bl.t); if (q.kind === 'mc') break; } cur = { q, mode: 'blitz', mod: bl.mod, t: bl.t, done: false, el: $('#bq') }; drawMC(cur); }
+function blitzAnswer(ok, q) {
+  bl.n++;
+  if (ok) { bl.score++; sfx('ok'); } else { sfx('bad'); bl.miss.push(q); }
+  record(ok, q.cat, bl.mod, bl.t, 5, { noBonus: true });
+  $('#bsc').textContent = bl.score;
+  const b = bl; setTimeout(() => { if (bl === b) blitzQ(); }, ok ? 260 : 1100);
+}
+function blitzTick() {
+  if (!bl) { clearInterval(timer); return; }
+  const left = Math.max(0, bl.end - performance.now());
+  $('#btm').style.width = (left / 600) + '%'; $('#bsec').textContent = Math.ceil(left / 1000);
+  if (left <= 0) blitzEnd();
+}
+function blitzEnd() {
+  clearInterval(timer);
+  const b = bl; bl = null; cur = null;
+  const prev = S.blitz[b.mod]; if (b.score > prev) S.blitz[b.mod] = b.score;
+  checkBadges(); save(); sfx('lvl');
+  $('#stage').innerHTML = '<div class="results"><div><span class="small">Blitz over</span><div class="bigscore">' + b.score + '</div><p style="margin:0">right out of ' + b.n + ' tried. ' + (b.score > prev ? '<b>New personal best!</b>' : 'Your best is ' + prev + '.') + '</p></div>' +
+    (b.miss.length ? '<div class="miss"><h3>Review what you missed</h3>' + b.miss.map(q => '<details><summary>' + q.prompt + '</summary>' + (q.big ? '<div class="big" style="min-height:0;margin:8px 0">' + q.big + '</div>' : '') + '<p><b>Answer: ' + q.options[q.answer] + '</b></p><p>' + q.explain + '</p></details>').join('') + '</div>' : '<p>No misses. Clean run!</p>') +
+    '<div class="fbrow"><button class="btn acc" data-act="blitz">Play again</button><button class="btn" data-act="practice">Back to practice</button></div></div>';
+}
+
+/* ---------- exam ---------- */
+function bossSVG(hp, cls) {
+  const scr = hp > 0 ? String(hp).padStart(2, ' ') : 'ERR';
+  const eyes = hp <= 3 ? '<path d="M50 46l14 12M64 46l-14 12M96 46l14 12M110 46l-14 12" stroke="#15171b" stroke-width="5" stroke-linecap="round"/>'
+    : '<circle cx="57" cy="52" r="11" fill="#fff" stroke="#15171b" stroke-width="3"/><circle cx="103" cy="52" r="11" fill="#fff" stroke="#15171b" stroke-width="3"/><circle cx="60" cy="55" r="5" fill="#15171b"/><circle cx="100" cy="55" r="5" fill="#15171b"/><path d="M42 33l24 9M118 33l-24 9" stroke="#15171b" stroke-width="5" stroke-linecap="round"/>';
+  const keys = Array.from({ length: 12 }, (_, i) => '<rect x="' + (30 + (i % 4) * 26) + '" y="' + (128 + Math.floor(i / 4) * 24) + '" width="20" height="17" rx="4" fill="' + (i % 4 === 3 ? '#f08a24' : '#5a5f6d') + '"/>').join('');
+  return '<svg class="bossv ' + (cls || '') + '" viewBox="0 0 160 210" role="img" aria-label="The Glitchy Calculator"><rect x="14" y="10" width="132" height="192" rx="18" style="fill:light-dark(#d9dde4,#2a2e37)" stroke="currentColor" stroke-width="5"/>' + eyes +
+    '<rect x="28" y="72" width="104" height="40" rx="6" fill="' + (hp > 3 ? '#b9d98a' : '#f2a3a3') + '" stroke="#15171b" stroke-width="3"/><text x="122" y="102" text-anchor="end" font-family="Archivo, sans-serif" font-weight="800" font-size="26" fill="#15171b">' + scr + '</text>' + keys + '</svg>';
+}
+function renderExam() {
+  if (ex && ex.qs) return examDraw();
+  app.innerHTML = '<section class="band" style="--acc:var(--pow);--accink:#fff"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'All stations</a>' +
+    '<div class="boss"><div>' + bossSVG(12) + '</div><div><h1>Math Exam</h1><p class="lede">Twelve mixed questions, two from each station, at the highest level you’ve unlocked. The puzzles hide their helper checks, so you have to do the math. Every right answer knocks a point off the Glitchy Calculator.</p>' +
+    '<div class="fbrow" style="margin-top:18px"><button class="btn acc big" data-act="examStart">Start the exam</button></div>' +
+    '<p class="small">' + (S.exam.runs ? 'Best score: ' + S.exam.best + '% over ' + S.exam.runs + ' attempt' + (S.exam.runs > 1 ? 's' : '') + '.' : 'Score 90% or more for the Exam Ace badge and 100 bonus XP. Have a calculator ready.') + '</p></div></div></div></section>';
+}
+function examStart() {
+  const qs = [];
+  for (const mod of STATIONS) { let tries = 0; const t = S.mods[mod].max; while (qs.filter(x => x.mod === mod).length < 2 && tries++ < 60) { const q = MODS[mod].gen(t); if (!qs.some(x => x.q.key === q.key)) qs.push({ mod, q }); } }
+  ex = { i: 0, n: qs.length, right: 0, qs: C.shuffle(qs) };
+  examDraw();
+}
+function examDraw() {
+  const item = ex.qs[ex.i];
+  app.innerHTML = '<section class="band" style="--acc:var(--pow);--accink:#fff"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'Leave exam</a>' +
+    '<div class="bstrip"><div id="bossmini">' + bossSVG(ex.n - ex.right) + '</div><div><div class="bname"><b>The Glitchy Calculator</b><span>' + (ex.n - ex.right) + ' points left</span></div><div class="hp">' + Array.from({ length: ex.n }, (_, i) => '<i class="' + (i >= ex.n - ex.right ? 'gone' : '') + '"></i>').join('') + '</div></div></div>' +
+    '<div class="stage" id="stage"></div></div></section>';
+  cur = { q: item.q, mod: item.mod, t: S.mods[item.mod].max, mode: 'exam', done: false, el: $('#stage') };
+  drawQ(cur);
+}
+function examHit(ok) {
+  if (ok) ex.right++;
+  const hp = ex.n - ex.right;
+  $('#bossmini').innerHTML = bossSVG(hp, ok ? 'hit' : '');
+  $('.bname span').textContent = hp + ' points left';
+  $$('.hp i').forEach((x, i) => x.classList.toggle('gone', i >= hp));
+}
+function examNext() {
+  ex.i++;
+  if (ex.i < ex.n) { examDraw(); window.scrollTo(0, 0); return; }
+  const pct = Math.round(ex.right / ex.n * 100), prev = S.exam.best;
+  S.exam.runs++; S.exam.best = Math.max(S.exam.best, pct);
+  if (pct >= 90) addXP(100);
+  checkBadges(); save(); updHUD(); sfx('lvl');
+  const hp = ex.n - ex.right, win = ex.right >= 9;
+  const verdict = pct >= 90 ? 'Calculator crashed. You’re exam ready.' : pct >= 75 ? 'Calculator defeated! Solid work.' : pct >= 50 ? 'The calculator survives with ' + hp + ' points. Getting there.' : 'The calculator wins this round. Train a bit more and come back.';
+  app.innerHTML = '<section class="band" style="--acc:var(--pow);--accink:#fff"><div class="wrap"><div class="boss"><div>' + bossSVG(hp, win ? 'hit' : '') + '</div><div><span class="small">Math Exam results</span><div class="results"><div class="bigscore">' + pct + '%</div></div><h2>' + verdict + '</h2><p class="lede">' + ex.right + ' of ' + ex.n + ' right. ' + (pct > prev ? 'New best score!' : 'Best so far: ' + prev + '%.') + (pct >= 90 ? ' +100 bonus XP.' : '') + '</p>' +
+    '<div class="fbrow" style="margin-top:16px"><button class="btn acc" data-act="examStart">Try again</button><a class="btn" href="#home">Back to stations</a><a class="btn" href="#report">Report</a></div></div></div></div></section>';
+  if (win) { const r = $('.bossv').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 30); }
+  ex = null; cur = null;
+}
+
+/* ---------- report ---------- */
+function renderReport() {
+  const acc = S.cnt.total ? Math.round(S.cnt.right / S.cnt.total * 100) : 0, r = rankOf(S.xp);
+  const stats = [[S.xp.toLocaleString('en-CA'), 'XP earned'], [r.n, 'Rank'], [acc + '%', 'Accuracy'], [S.cnt.total, 'Questions tried'], [S.bestCombo, 'Best streak'], [S.cnt.trees, 'Factor trees'], [curStreak(), 'Day streak'], [S.exam.runs ? S.exam.best + '%' : 'None yet', 'Best exam']];
+  const skills = Object.keys(C.CAT_LABEL).map(k => {
+    const c = S.cats[k] || [0, 0], p = c[1] ? Math.round(c[0] / c[1] * 100) : 0, m = C.CAT_MOD[k];
+    const col = !c[1] ? 'var(--line)' : p >= 80 ? 'var(--ok)' : p >= 50 ? '#e3a500' : 'var(--bad)';
+    return '<div class="sk"><b><i style="background:' + MODS[m].col + '"></i>' + C.CAT_LABEL[k] + '</b><span class="meter"><i style="width:' + p + '%;background:' + col + '"></i></span><span>' + (c[1] ? c[0] + '/' + c[1] + ' · ' + p + '%' : 'Not tried') + '</span></div>';
+  }).join('');
+  app.innerHTML = '<section class="band"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'All stations</a><h1>' + esc(S.name) + '’s math report</h1><p class="lede">Progress is saved in this browser on this device.</p>' +
+    '<div class="stats">' + stats.map(s => '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>').join('') + '</div>' +
+    '<h2>Skills</h2><div class="skills">' + skills + '</div>' +
+    '<h2>Badges</h2><div class="badges" style="margin-bottom:28px">' + BADGES.map(badgeHTML).join('') + '</div>' +
+    '<h2>Settings</h2><div class="setrow"><label for="pname">Player name</label><input id="pname" maxlength="24" value="' + esc(S.name) + '"><button class="btn" data-act="saveName">Save</button></div>' +
+    '<div class="setrow" id="resetRow"><button class="btn" data-act="resetAsk">Reset all progress</button></div></div></section>';
+}
+
+/* ---------- overlays ---------- */
+function openOv(html) { $('#ovBody').innerHTML = html; const o = $('#overlay'); o.hidden = false; $('.sheet', o).scrollTop = 0; $('.sheet .x').focus(); }
+function closeOv(silent) { const o = $('#overlay'); if (o.hidden) return; o.hidden = true; if (!silent) { const f = $('.opt:not([disabled]), [data-act=next]', app); if (f) f.focus({ preventScroll: true }); } }
+const sup = n => '<sup>' + n + '</sup>';
+const LAWS = '<table class="tbl"><tr><td>a' + sup('m') + ' · a' + sup('n') + ' = a' + sup('m+n') + '</td><td>product: add exponents</td></tr><tr><td>a' + sup('m') + ' ÷ a' + sup('n') + ' = a' + sup('m−n') + '</td><td>quotient: subtract</td></tr><tr><td>(a' + sup('m') + ')' + sup('n') + ' = a' + sup('mn') + '</td><td>power of a power: multiply</td></tr><tr><td>(ab)' + sup('n') + ' = a' + sup('n') + 'b' + sup('n') + '</td><td>everything inside gets the power</td></tr><tr><td>a' + sup('0') + ' = 1</td><td>zero exponent</td></tr><tr><td>a' + sup('−n') + ' = 1/a' + sup('n') + '</td><td>negative exponent: flip</td></tr></table>';
+const LESSONS = {
+  pow: [
+    ['Prime factorization', '<p>Break a number into primes (2, 3, 5, 7, 11…) with a factor tree: keep dividing by primes until you reach 1. Then write repeats as powers: 360 = 2³ × 3² × 5.</p>', '<div class="tfinal">360 = ' + C.factStr({ 2: 3, 3: 2, 5: 1, 7: 0 }) + '</div>'],
+    ['GCF and LCM', '<p><b>GCF</b>: the biggest number that divides both. Use it for cutting things into equal pieces. <b>LCM</b>: the smallest number both divide into. Use it for schedules that line up. Shortcut: LCM = a × b ÷ GCF.</p>', ''],
+    ['Exponent laws', '<p>Same base? Multiply → add exponents. Divide → subtract. Power of a power → multiply. A power outside brackets applies to everything inside.</p>', LAWS],
+    ['Negative exponents flip', '<p>a<sup>−n</sup> = 1/a<sup>n</sup>. So 2<sup>−3</sup> = 1/8. A negative exponent never makes the answer negative.</p>', ''],
+    ['Order of operations', '<p>Brackets, then exponents, then multiply and divide, then add and subtract. Watch negatives: (−3)² = 9, but −3² = −9.</p>', '']
+  ],
+  poly: [
+    ['Multiply every term by every term', '<p>That’s the distributive property. An area model keeps track: put one factor across the top and the other down the side, multiply into each box, then add like terms.</p>', C.areaHTML(['x', '+3'], ['x', '−5'], [['x<sup>2</sup>', '−5x'], ['3x', '−15']])],
+    ['Watch the middle term', '<p>(x + 5)² = (x + 5)(x + 5) = x² + 10x + 25. Writing x² + 25 is the most common mistake.</p>', ''],
+    ['Factoring is multiplying backwards', '<p>Always look for a <b>greatest common factor</b> first: 6x² + 9x = 3x(2x + 3). Check by expanding.</p>', ''],
+    ['Trinomials x² + bx + c', '<p>Find two numbers that <b>multiply to c</b> and <b>add to b</b>. x² + 7x + 12 = (x + 3)(x + 4). If c is positive, the numbers have the same sign as b. If c is negative, they have opposite signs.</p>', ''],
+    ['Difference of squares', '<p>a² − b² = (a − b)(a + b). So x² − 49 = (x − 7)(x + 7). A <b>sum</b> of squares like x² + 49 doesn’t factor.</p>', '']
+  ],
+  line: [
+    ['Functions', '<p>A relation is a <b>function</b> if every input (x) has exactly one output (y). On a graph, use the <b>vertical line test</b>. f(x) notation: f(3) means "put 3 in for x."</p>', ''],
+    ['Domain and range', '<p><b>Domain</b> = the x-values a graph covers. <b>Range</b> = the y-values. Solid dots include the endpoint (≤); open dots don’t (&lt;).</p>', ''],
+    ['Slope', '<p>Slope m = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁). Up to the right is positive, down is negative, flat is zero, vertical is undefined.</p>', C.gridHTML({ lines: [{ m: [2, 3], b: -1 }], pts: [[0, -1], [3, 1]] })],
+    ['Three forms of a line', '<p><b>Slope-intercept</b>: y = mx + b. <b>Point-slope</b>: y − y₁ = m(x − x₁). <b>General</b>: Ax + By + C = 0, with A positive and whole numbers.</p>', ''],
+    ['Parallel and perpendicular', '<p>Parallel lines have the <b>same slope</b>. Perpendicular slopes are <b>negative reciprocals</b> (2/3 and −3/2). Horizontal lines: y = k. Vertical lines: x = k.</p>', '']
+  ],
+  seq: [
+    ['Arithmetic sequences', '<p>Each term changes by the same <b>common difference</b> d. General term: <b>t<sub>n</sub> = t<sub>1</sub> + (n − 1)d</b>. It’s a linear pattern, and d plays the role of slope.</p>', '<div class="eqline">5, 9, 13, 17, … → t<sub>n</sub> = 4n + 1</div>'],
+    ['Systems of equations', '<p>The solution is the ordered pair that makes <b>both</b> equations true, which is where their graphs cross.</p>', ''],
+    ['Substitution', '<p>Solve one equation for a variable, then put that expression into the other equation. Good when a variable already has a coefficient of 1.</p>', ''],
+    ['Elimination', '<p>Multiply one or both equations so a variable has matching coefficients, then add or subtract to cancel it. Solve, then substitute back.</p>', ''],
+    ['How many solutions?', '<p>Different slopes: <b>one</b> solution. Same slope, different intercept (parallel): <b>none</b>. Same line: <b>infinitely many</b>.</p>', '']
+  ],
+  trig: [
+    ['Name the sides', '<p>The <b>hypotenuse</b> is across from the right angle. The <b>opposite</b> side is across from θ. The <b>adjacent</b> side touches θ but isn’t the hypotenuse.</p>', C.triHTML({ at: 'A', h: 'adj', v: 'opp', c: 'hyp' })],
+    ['SOH CAH TOA', '<p>sin θ = <b>O</b>pposite/<b>H</b>ypotenuse, cos θ = <b>A</b>djacent/<b>H</b>ypotenuse, tan θ = <b>O</b>pposite/<b>A</b>djacent.</p>', ''],
+    ['Finding a side', '<p>Pick the ratio that uses the side you know and the side you want. If the unknown is on top, multiply: x = 10 × sin 35°. If it’s on the bottom, divide: x = 10 ÷ sin 35°.</p>', ''],
+    ['Finding an angle', '<p>Use the inverse key (2nd or shift): θ = tan⁻¹(opposite ÷ adjacent). Make sure your calculator is in <b>degree</b> mode (DEG, not RAD).</p>', ''],
+    ['Pythagorean theorem', '<p>a² + b² = c², where c is the hypotenuse. To find a leg, subtract: a² = c² − b². Don’t forget the square root at the end.</p>', '']
+  ],
+  pay: [
+    ['Types of income', '<p><b>Hourly wage</b>: paid per hour. <b>Salary</b>: a fixed yearly amount. <b>Commission</b>: a percentage of sales. <b>Piecework</b>: paid per item, like tree planting. Plus tips, contract and self-employment income.</p>', ''],
+    ['Gross pay and overtime', '<p>Gross pay = hours × rate, before deductions. Overtime is usually paid at time-and-a-half (1.5×). In BC it generally kicks in after 8 hours in a day or 40 in a week.</p>', ''],
+    ['Pay periods', '<p>Weekly: 52 a year. Biweekly (every two weeks): 26. Semi-monthly (twice a month): 24. Monthly: 12. Salary ÷ number of periods = gross pay per cheque.</p>', ''],
+    ['Deductions and net pay', '<p>Employers take off <b>income tax</b>, <b>CPP</b> (Canada Pension Plan) and <b>EI</b> (Employment Insurance), and sometimes union dues or benefits. <b>Net pay</b> = gross pay − deductions: your take-home pay.</p>', C.stub([['Gross pay', '$612.50'], ['Deductions', '−$98.40'], ['Net pay', '$514.10', 'tot']])],
+    ['Minutes to decimal hours', '<p>15 min = 0.25 h, 30 min = 0.5 h, 45 min = 0.75 h. A 4:00 to 9:30 shift is 5.5 hours, not 5.3.</p>', '']
+  ]
+};
+function openLesson(mod) {
+  const L = LESSONS[mod]; if (!L) return;
+  openOv('<h2 id="ovT" style="font-size:28px">' + MODS[mod].n + ': quick lesson</h2><div class="lesson">' + L.map(([h, p, v]) => '<div class="lcard"><div><h3>' + h + '</h3>' + p + '</div>' + (v ? '<div class="lvis">' + v + '</div>' : '') + '</div>').join('') + '</div><div class="fbrow" style="margin-top:16px"><button class="btn pri" data-act="close">Start practising</button></div>');
+}
+function openSheet() {
+  openOv('<h2 id="ovT" style="font-size:28px">Cheat sheet</h2><div class="cs">' +
+    '<section><h3>Exponent laws</h3>' + LAWS + '</section>' +
+    '<section><h3>Factoring checklist</h3><ol style="margin:0;padding-left:1.3em"><li>Take out the GCF first.</li><li>Two terms with a minus between squares? a² − b² = (a − b)(a + b).</li><li>x² + bx + c: two numbers that multiply to c and add to b.</li><li>Expand to check.</li></ol><p>Prime factorization: factor tree, then write repeats as powers. LCM = a × b ÷ GCF.</p></section>' +
+    '<section><h3>Lines</h3><table class="tbl"><tr><td>m = (y₂ − y₁)/(x₂ − x₁)</td><td>slope</td></tr><tr><td>y = mx + b</td><td>slope-intercept</td></tr><tr><td>y − y₁ = m(x − x₁)</td><td>point-slope</td></tr><tr><td>Ax + By + C = 0</td><td>general (m = −A/B)</td></tr><tr><td>same m</td><td>parallel</td></tr><tr><td>negative reciprocal</td><td>perpendicular</td></tr><tr><td>y = k / x = k</td><td>horizontal / vertical</td></tr></table></section>' +
+    '<section><h3>Functions</h3><p>Function: every x has exactly one y (vertical line test). Domain: x-values. Range: y-values. f(a): put a in for x.</p></section>' +
+    '<section><h3>Sequences and systems</h3><p><b>t<sub>n</sub> = t<sub>1</sub> + (n − 1)d</b>, where d is the common difference.</p><p>Solve a system by graphing (where the lines cross), substitution or elimination. One solution, none (parallel) or infinitely many (same line).</p></section>' +
+    '<section><h3>Right triangles</h3><table class="tbl"><tr><td>sin θ</td><td>opposite ÷ hypotenuse</td></tr><tr><td>cos θ</td><td>adjacent ÷ hypotenuse</td></tr><tr><td>tan θ</td><td>opposite ÷ adjacent</td></tr><tr><td>a² + b² = c²</td><td>Pythagorean theorem</td></tr></table><p>Calculator in <b>DEG</b> mode. Angles: use sin⁻¹, cos⁻¹, tan⁻¹.</p></section>' +
+    '<section><h3>Paycheques</h3><table class="tbl"><tr><td>Gross</td><td>hours × rate (+ overtime at 1.5×)</td></tr><tr><td>Net</td><td>gross − tax − CPP − EI</td></tr><tr><td>Pay periods</td><td>52 weekly, 26 biweekly, 24 semi-monthly, 12 monthly</td></tr><tr><td>Commission</td><td>rate % × sales</td></tr></table></section>' +
+    '<section><h3>Minutes to hours</h3><table class="tbl"><tr><td>15 min</td><td>0.25 h</td></tr><tr><td>30 min</td><td>0.5 h</td></tr><tr><td>45 min</td><td>0.75 h</td></tr><tr><td>20 min</td><td>0.33 h</td></tr></table></section>' +
+    '</div>');
+}
+
+/* ---------- events ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ACT = {
+  ans: a => answerMC(+a.dataset.i),
+  next: () => advance(),
+  tier: a => { const t = +a.dataset.t; if (t <= S.mods[view].max) { S.mods[view].tier = t; save(); updTiers(); nextQ(); } },
+  lesson: () => openLesson(view),
+  blitz: () => blitzStart(),
+  practice: () => { bl = null; clearInterval(timer); nextQ(); },
+  sheet: () => openSheet(),
+  sound: () => { S.sound = !S.sound; save(); updHUD(); if (S.sound) sfx('tick'); },
+  close: () => closeOv(),
+  prime: a => tapPrime(a),
+  fstep: a => { const ctx = cur; if (!ctx || ctx.done) return; const k = a.dataset.k === 'p' ? 'p' : 'q2'; ctx[k] = clamp(ctx[k] + +a.dataset.d, -15, 15); updFactor(ctx); },
+  fcheck: () => factorCheck(),
+  lstep: a => { const ctx = cur; if (!ctx || ctx.done) return; const k = a.dataset.k, d = +a.dataset.d; if (k === 'run') ctx.run = clamp(ctx.run + d, 1, 8); else ctx[k] = clamp(ctx[k] + d, -8, 8); updLine(ctx); },
+  lcheck: () => lineCheck(),
+  mstep: a => { const ctx = cur; if (!ctx || ctx.done) return; const k = a.dataset.k; ctx[k] = clamp(ctx[k] + +a.dataset.d, -8, 8); updMeet(ctx); },
+  mcheck: () => meetCheck(),
+  astep: a => { const ctx = cur; if (!ctx || ctx.done) return; ctx.a = clamp(ctx.a + +a.dataset.d, 25, 80); updLadder(ctx); },
+  acheck: () => ladderCheck(),
+  examStart: () => { examStart(); window.scrollTo(0, 0); },
+  saveName: () => { const v = $('#pname').value.trim().slice(0, 24); if (v) { S.name = v; save(); renderReport(); toast('Saved', 'Name updated.', '✓', '#0f7f74', '#fff'); } },
+  resetAsk: () => { $('#resetRow').innerHTML = '<span>Erase all XP, levels and badges on this device?</span><button class="btn acc" style="--acc:var(--bad)" data-act="resetDo">Yes, erase</button><button class="btn" data-act="resetNo">Cancel</button>'; },
+  resetNo: () => renderReport(),
+  resetDo: () => { const nm = S.name; S = DEF(); S.name = nm; save(); updHUD(); renderReport(); toast('Progress reset', 'Fresh start.', '0', '#2b2e36', '#fff'); }
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a && !a.disabled && ACT[a.dataset.act]) { ACT[a.dataset.act](a, e); return; }
+  if (e.target.id === 'overlay') closeOv();
+});
+document.addEventListener('input', e => { const ctx = cur; if (!ctx || ctx.done) return; if (e.target.id === 'asl') { ctx.a = +e.target.value; updLadder(ctx); } });
+document.addEventListener('keydown', e => {
+  if (!$('#overlay').hidden) { if (e.key === 'Escape') closeOv(); return; }
+  if (e.target.matches && e.target.matches('input:not([type=range]),textarea,select')) return;
+  if (cur && cur.q && cur.q.kind === 'mc' && !cur.done && /^[1-9]$/.test(e.key)) { const i = +e.key - 1; if (i < cur.q.options.length) { e.preventDefault(); answerMC(i); } return; }
+  if (cur && cur.q && cur.q.kind === 'tree' && !cur.done && /^[0-9]$/.test(e.key)) { const b = $('.pbtn[data-p="' + e.key + '"]'); if (b) { e.preventDefault(); tapPrime(b); } return; }
+  if (e.key === 'Enter' && cur && cur.done && !(e.target.closest && e.target.closest('button,a'))) { e.preventDefault(); advance(); }
+});
+window.addEventListener('hashchange', go);
+
+/* ---------- boot ---------- */
+function boot(d) {
+  S = merge(DEF(), (d && d.v) ? d : (load() || {}));
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) { try { window.claude.hot.snapshot(() => S); } catch (e) { /* ignore */ } }
+  $('#flame').innerHTML = ICON.flame; $('#sheetIc').innerHTML = ICON.sheet;
+  updHUD(); go();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+}
+
+</script>
+</body>
+</html>
