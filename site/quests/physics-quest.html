@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Physics Quest</title>
+<style>
+/* Fonts copied from Google Fonts (Latin set only) so the page loads nothing from other sites; licences in fonts/. */
+@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400-latin.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700-latin.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE   everyday learning game for a 15-year-old: lively and clear, a sibling of Chem Quest
+   IDEA    a physics lab bench: each station is a tile named for its key quantity (E, Ek, Q, Ra); puzzles behave like real apparatus
+   PICTURE the live apparatus: coaster track with energy bars, drop-height designer, thermometer and beaker, nucleus builder, half-life grid
+   COLOUR  white ground (deep slate at night), carbon header band; station colours: energy yellow, coaster blue, heat red, nuclear violet
+   TYPE    Archivo (display, tiles, numbers) + Atkinson Hyperlegible (text, built for easy reading)
+   LAYOUT  laptop: header band, title row, five-tile board or two-column question stage; phone: one column, tiles two-up, options stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111317);--ink:light-dark(#15171b,#eef0f4);--mute:light-dark(#585d68,#a8aebb);
+--card:light-dark(#f3f4f7,#1a1d23);--raise:light-dark(#ffffff,#22262e);--line:light-dark(#d9dce3,#323641);
+--band:#17191e;--bandink:#f3f4f6;
+--forms:#f5c518;--coaster:#2f6fde;--heat:#e5382e;--nuke:#7b4fd6;--exam:#2b2e36;--ions:#2f6fde;--naming:#f5c518;--balance:#e5382e;--rx:#7b4fd6;
+--ok:light-dark(#11743f,#4cd894);--okbg:light-dark(#e2f5ea,#123020);--bad:light-dark(#bb2339,#ff8193);--badbg:light-dark(#fde9ec,#3b1820);
+--hint:light-dark(#fff5d1,#352c0b);--hintline:light-dark(#ecd27a,#6b5a12);
+--acc:var(--ions);--accink:#fff;
+--disp:'Archivo','Arial Narrow',Arial,sans-serif;--text:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+sub{font-size:.6em;vertical-align:-.32em;line-height:0}
+sup{font-size:.6em;vertical-align:.62em;line-height:0}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ions);outline-offset:2px}
+h1{font:800 clamp(32px,4.6vw,50px)/1.05 var(--disp);font-stretch:92%;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font:800 22px/1.2 var(--disp);margin:0 0 12px}
+h3{font:800 18px/1.25 var(--disp);margin:0 0 8px}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.band2{background:var(--card);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{margin:0;color:var(--mute);max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+.meter{display:block;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:6px;background:var(--acc);transition:width .4s}
+/* header */
+.top{position:sticky;top:0;z-index:30;background:var(--band);color:var(--bandink);display:flex;align-items:center;gap:12px;padding:8px max(16px,4vw);border-bottom:1px solid #000}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 22px/1 var(--disp);font-stretch:88%;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:34px;height:34px;flex:none}
+.hud{margin-left:auto;display:flex;align-items:center;gap:8px}
+.rank{display:grid;grid-template-columns:auto auto;gap:2px 12px;align-items:center;font-size:14px;padding-right:6px}
+.rank b{font:800 15px var(--disp)}
+.rank span:nth-child(2){text-align:right;color:#c3c7cf;white-space:nowrap}
+.rank .meter{grid-column:1/-1;width:180px;height:7px;background:#363a44}
+.rank .meter i{background:var(--naming)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:20px;background:#262931;font-size:14px;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.chip b{font:800 16px var(--disp)}
+.xpchip{display:none}
+.ib{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:12px;border:1px solid #3b3f49;background:#22252c;color:#f3f4f6;cursor:pointer;font-weight:700;font-size:15px}
+.ib:hover{background:#2e323b}
+.ib svg{width:20px;height:20px;flex:none}
+/* home */
+.hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:24px;align-items:end;margin-bottom:24px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;font-size:15px}
+.goal .gl{display:flex;justify-content:space-between;gap:8px}
+.goal .gl b{font:800 17px var(--disp)}
+.goal .meter i{background:var(--balance)}
+.goal .gl2{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{position:relative;display:flex;flex-direction:column;min-height:262px;padding:14px 16px 16px;border-radius:18px;background:var(--c);color:var(--ci);text-decoration:none;box-shadow:inset 0 -7px 0 rgba(0,0,0,.18);transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile:active{transform:translateY(0)}
+.t-exam{border:1px solid rgba(255,255,255,.1)}
+.tile .z{font:800 17px var(--disp)}
+.tile .dots{position:absolute;top:16px;right:16px;display:flex;gap:5px}
+.tile .dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55}
+.tile .dots i.on{background:currentColor;opacity:1}
+.tile .sym{font:900 clamp(60px,7vw,96px)/.85 var(--disp);font-stretch:95%;letter-spacing:-.04em;margin-top:auto}
+.tile .nm{font:800 20px/1.1 var(--disp);margin-top:10px}
+.tile .ds{font-size:14px;line-height:1.3;margin-top:4px;opacity:.88}
+.tile .lv{font-size:13px;margin-top:10px;font-weight:700}
+.tile .meter{height:6px;margin-top:6px;background:rgba(0,0,0,.22)}
+.tile .meter i{background:currentColor}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.panel h2{display:flex;justify-content:space-between;align-items:baseline;margin:0}
+.panel h2 small{font:400 15px var(--text);color:var(--mute)}
+.panel .btn{align-self:flex-start;margin-top:auto}
+.focus{display:grid;gap:8px}
+.fitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);text-decoration:none}
+.fitem:hover{outline:2px solid var(--line)}
+.fitem b{font-size:16px}
+.fitem span{font-size:14px;color:var(--mute);white-space:nowrap}
+.fitem .meter{grid-column:1/-1;height:7px}
+/* buttons */
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--card)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{opacity:.9}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.acc:hover{filter:brightness(1.06)}
+.btn.big{min-height:56px;font-size:19px;padding:0 26px}
+.btn kbd{font:700 12px var(--text);padding:2px 6px;border-radius:5px;border:1px solid currentColor;opacity:.6}
+.btn svg{width:18px;height:18px}
+/* module */
+.back{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--mute);text-decoration:none;min-height:32px;margin-bottom:6px}
+.back:hover{color:var(--ink)}
+.mhead{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:16px}
+.mtile{flex:none;width:72px;height:72px;border-radius:14px;background:var(--acc);color:var(--accink);display:grid;place-items:center;font:900 36px var(--disp);letter-spacing:-.03em;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.mhead h1{font-size:clamp(30px,4vw,44px);margin:0}
+.mhead p{margin:0;color:var(--mute)}
+.mact{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.mbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.tiers{display:flex;gap:8px;flex-wrap:wrap}
+.tier{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--raise);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.tier[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.tier:disabled{opacity:.5;cursor:not-allowed}
+.tier svg{width:15px;height:15px}
+.unlock{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:15px;color:var(--mute)}
+.unlock b{color:var(--ink)}
+.unlock .ul{display:inline-flex;align-items:center;gap:10px}
+.unlock .meter{width:120px;height:8px}
+/* stage */
+.stage{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,30px)}
+.qtop{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.chain{font-weight:700;text-align:right}
+.chain.hot{color:var(--balance)}
+.prompt{font:700 clamp(21px,2.4vw,27px)/1.25 var(--disp);margin:0 0 14px;text-wrap:balance}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:start}
+.qgrid.stack{grid-template-columns:minmax(0,1fr)}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:210px;background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:22px 16px}
+.stack .big{min-height:130px}
+.bigf{font:700 clamp(46px,7vw,74px)/1.1 var(--disp);text-align:center;overflow-wrap:anywhere}
+.bigname{font:800 clamp(28px,4vw,42px)/1.15 var(--disp);text-align:center;text-wrap:balance}
+.bigeq{font:700 clamp(22px,3.3vw,36px)/1.4 var(--disp);text-align:center}
+.eq{display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.1em .32em}
+.eq i{font-style:normal;color:var(--mute);font-weight:400}
+.eq .co{color:var(--balance);margin-right:.06em}
+.eq .q{color:var(--acc);font-weight:900}
+.scen{font:700 clamp(22px,3vw,30px)/1.25 var(--disp);text-align:center;text-wrap:balance;max-width:24ch}
+.mol{display:block;overflow:visible}
+.molbig{max-width:100%;height:auto}
+.opts{display:grid;gap:10px}
+.opts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--raise);text-align:left;cursor:pointer;font-size:20px;font-weight:700;line-height:1.25;transition:border-color .15s,transform .1s}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt:active:not([disabled]){transform:scale(.985)}
+.opt[disabled]{cursor:default}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);background:var(--card)}
+.opt .ot{display:block}
+.opt .ol,.opt .pat{display:block}
+.opt .pat{font:500 15px var(--disp);color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt.ok .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.no .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.fb{margin-top:16px;border-radius:16px;padding:16px 18px;border:2px solid;display:grid;gap:10px}
+.fb.ok{border-color:var(--ok);background:var(--okbg)}
+.fb.no{border-color:var(--bad);background:var(--badbg)}
+.fb h3{margin:0;font:800 21px var(--disp);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.fb.ok h3{color:var(--ok)}
+.fb.no h3{color:var(--bad)}
+.fb .gain{font-size:16px;color:var(--ink)}
+.fb p{margin:0}
+.rw{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed currentColor;font-size:15px}
+.rw::before{content:'In the real world: ';font-weight:700}
+.tagt{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:6px;background:var(--rx);color:#1f1100;font-size:13px;font-weight:700}
+.fbrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+/* periodic table */
+.pt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;width:100%;max-width:420px;font-family:var(--disp)}
+.pg{font-size:13px;text-align:center;color:var(--mute)}
+.pc{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font-weight:700;font-size:clamp(13px,1.5vw,16px)}
+.pc.metal{background:light-dark(#d9e1fb,#26315a)}
+.pc.nonmetal{background:light-dark(#fde8a8,#4a3c0c)}
+.pc.semi{background:light-dark(#e3e4e8,#363841)}
+.pc.noble{background:light-dark(#d3eee7,#1d3a35)}
+.pc.hi{background:var(--balance);color:#fff;position:relative;z-index:1;transform:scale(1.18);box-shadow:0 0 0 3px var(--raise),0 0 0 5px var(--balance)}
+.pq{font-size:13px;text-align:center;font-weight:800;padding-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px}
+/* pH */
+.phw{width:100%;max-width:540px;position:relative;padding-top:42px}
+.ph{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden}
+.ph span{height:44px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#1a1a1a;background:hsl(calc(var(--i) * 19) 82% 56%)}
+.ph span:nth-child(n+11){color:#fff}
+.phm{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.phm b{background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:8px;font-size:15px;white-space:nowrap}
+.phm::after{content:'';border:7px solid transparent;border-top-color:var(--ink)}
+/* build */
+.build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ioncard{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;justify-items:center;align-content:start}
+.ioncard .lab{font:800 34px/1.1 var(--disp)}
+.ioncard .iname{color:var(--mute);margin-top:-6px}
+.balls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:100px;align-content:center;max-width:260px}
+.ball{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);color:var(--bi,#fff);background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black));animation:pop .25s}
+@keyframes pop{from{transform:scale(.3)}}
+.step{display:flex;align-items:center;gap:10px}
+.step button,.cstep button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--raise);font:800 22px/1 var(--disp);cursor:pointer;display:grid;place-items:center}
+.step button:hover,.cstep button:hover{border-color:var(--acc)}
+.step button:disabled,.cstep button:disabled{opacity:.35;cursor:default}
+.step output{font:800 28px var(--disp);min-width:2ch;text-align:center}
+.netrow{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;margin:16px 0 6px;padding:14px 16px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+.net{font-size:16px}
+.net b{font:800 24px var(--disp);margin:0 6px}
+.net .p{color:var(--bad)}
+.net .z{color:var(--ok)}
+.preview{font-size:16px}
+.preview b{font:800 30px var(--disp)}
+/* balance lab */
+.bl-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 6px;background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px 10px}
+.term{display:grid;justify-items:center;gap:8px;padding:6px 4px;border-radius:12px;transition:background .3s}
+.term.flash{background:var(--hint)}
+.cstep{display:flex;align-items:center;gap:2px}
+.cv{font:800 34px/1 var(--disp);color:var(--balance);min-width:1.5ch;text-align:center}
+.cv.one{color:var(--mute);opacity:.45}
+.tf{font:700 28px/1.2 var(--disp);background:none;border:0;border-bottom:2px dotted var(--line);padding:0 2px;cursor:help}
+.mols{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;max-width:160px;min-height:30px}
+.mols .more{font:700 14px var(--disp);color:var(--mute)}
+.bl-op{font:400 30px var(--disp);color:var(--mute);padding:0 2px}
+.bl-op.ar{color:var(--ink);font-weight:700}
+.bl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.scale-box,.inv{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:14px}
+.inv{display:flex;flex-direction:column}
+.inv .itip{margin:auto 0 0;padding-top:12px;font-size:14px;color:var(--mute)}
+.scale{display:block;width:100%;height:auto;max-height:250px}
+.scale .beam,.scale .pan{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.masses{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:15px;margin-top:4px}
+.masses span:first-child{text-align:left}
+.masses span:last-child{text-align:right}
+.masses b{font:800 17px var(--disp);white-space:nowrap}
+.masses .mid{font-weight:700;color:var(--mute);text-align:center}
+.masses .mid.okc{color:var(--ok)}
+.ihead,.irow{display:grid;grid-template-columns:40px minmax(0,1fr) 30px minmax(0,1fr);gap:8px;align-items:center}
+.ihead{font-size:14px;color:var(--mute);font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ihead span:nth-child(2){text-align:right}
+.irow{padding:7px 0;border-bottom:1px solid var(--line)}
+.irow:last-child{border-bottom:0}
+.esym{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);color:var(--bi,#fff);background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black))}
+.side{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.side.l{justify-content:flex-end}
+.side .n{font:800 20px var(--disp);min-width:2ch;text-align:center}
+.dot{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black));box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.st{font:900 22px var(--disp);text-align:center}
+.is-ok .st{color:var(--ok)}
+.is-no .st{color:var(--bad)}
+.hintbox{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--hint);border:1px solid var(--hintline)}
+.hintbox .hc{font-size:14px;color:var(--mute)}
+.bl-act{margin-top:14px}
+/* blitz */
+.bhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.bscore{font:900 44px/1 var(--disp)}
+.timer{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--acc)}
+.bsec{font:800 22px var(--disp);min-width:3ch;text-align:right}
+.results{display:grid;gap:14px}
+.results .bigscore{font:900 clamp(64px,10vw,110px)/1 var(--disp)}
+.miss{display:grid;gap:8px}
+.miss details{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.miss summary{cursor:pointer;font-weight:700}
+/* exam */
+.boss{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.bossv{width:100%;height:auto;display:block}
+.bossv.hit{animation:shake .4s}
+.bstrip{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}
+.bstrip .bossv{width:72px}
+.bname{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
+.bname b{font:800 17px var(--disp)}
+.hp{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.hp i{height:14px;border-radius:4px;background:var(--balance);transition:background .3s}
+.hp i.gone{background:var(--line)}
+.bub{animation:rise 2.6s ease-in infinite}
+.bub:nth-of-type(2){animation-delay:.9s}
+.bub:nth-of-type(3){animation-delay:1.7s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
+/* report */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin:16px 0 28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:800 clamp(24px,3.4vw,38px)/1.1 var(--disp);overflow-wrap:anywhere}
+.stat span{font-size:14px;color:var(--mute)}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-bottom:28px}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 120px 5.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sk b{font-weight:700;display:flex;align-items:center;gap:8px}
+.sk b i{width:10px;height:10px;border-radius:50%;flex:none}
+.sk span{font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.badge{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--raise)}
+.badge .bt{width:52px;height:52px;border-radius:10px;background:var(--c);color:var(--bi,#fff);font:900 22px var(--disp);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.badge b{display:block;font-size:15px;line-height:1.2}
+.badge span{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.badge.locked .bt{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}
+.badge.locked b{color:var(--mute)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.setrow input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--raise);color:var(--ink);width:min(100%,240px)}
+/* overlay, lesson, cheat sheet */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.6);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.sheet{position:relative;background:var(--bg);color:var(--ink);border-radius:22px;width:100%;max-width:960px;max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(18px,3vw,32px);border:1px solid var(--line)}
+.sheet .x{position:sticky;top:0;float:right;margin:-6px -6px 0 12px;z-index:2;font-size:24px}
+.lesson{display:grid;gap:12px;clear:both}
+.lcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:18px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--card)}
+.lcard p,.lcard ol,.lcard ul{margin:0}
+.lcard ol,.lcard ul{padding-left:1.3em}
+.lcard .lv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font:700 24px var(--disp)}
+.ichip{display:inline-flex;align-items:center;padding:4px 12px;border-radius:10px;background:var(--raise);border:1px solid var(--line);font:700 22px var(--disp);white-space:nowrap}
+.cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;clear:both}
+.cs section{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.cs p{margin:8px 0 0}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:14px;color:var(--mute)}
+.tbl td:first-child{white-space:nowrap;font:700 17px var(--disp)}
+.tbl.pfx td:first-child{font:inherit;text-align:right;width:2em}
+/* toasts & effects */
+#toasts{position:fixed;right:16px;top:72px;z-index:70;display:grid;gap:8px;width:min(340px,calc(100vw - 32px))}
+.toast{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;background:var(--band);color:#fff;border-radius:14px;padding:10px 14px;border:1px solid #33363e;animation:tin .3s}
+.toast .bt{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--c,var(--naming));color:var(--bi,#1d1600);font:900 17px var(--disp)}
+.toast b{display:block;font:800 16px var(--disp)}
+.toast span{font-size:14px;color:#c9ccd3}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+.pp{position:fixed;width:14px;height:14px;border-radius:50%;pointer-events:none;z-index:80;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black))}
+.xpf{position:fixed;z-index:80;pointer-events:none;font:900 22px var(--disp);color:var(--ok);white-space:nowrap}
+@media (hover:none){.opt .k{display:none}.btn kbd{display:none}}
+@media (max-width:1000px){.board{grid-template-columns:repeat(6,minmax(0,1fr))}.board .tile{grid-column:span 2}.board .tile:nth-child(n+4){grid-column:span 3}.tile{min-height:220px}}
+@media (max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}.opts.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.hello{grid-template-columns:minmax(0,1fr)}.skills{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.bl-grid{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.cs{grid-template-columns:minmax(0,1fr)}.rank .meter{width:130px}}
+@media (max-width:640px){.rank{display:none}.xpchip{display:inline-flex}.ib .lbl,.chip .lbl{display:none}.boss{grid-template-columns:minmax(0,1fr)}.boss .bossv{max-width:200px;margin:0 auto}}
+@media (max-width:600px){
+.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.board .tile,.board .tile:nth-child(n+4){grid-column:span 1}.board .tile.t-exam{grid-column:1/-1;min-height:150px}
+.tile{min-height:200px;padding:12px 14px 14px}.tile .sym{font-size:58px}.tile .ds{display:none}
+.opts.n3,.opts.wide{grid-template-columns:minmax(0,1fr)}.opt{font-size:18px;min-height:56px}
+.build{gap:10px}.ioncard{padding:12px 8px}.ball{width:38px;height:38px;font-size:12px}.ioncard .lab{font-size:28px}
+.lcard{grid-template-columns:minmax(0,1fr)}
+.sk{grid-template-columns:minmax(0,1fr) 5em}.sk .meter{grid-column:1/-1;grid-row:2}
+.mact{margin-left:0}.mtile{width:56px;height:56px;font-size:28px}
+.tf{font-size:24px}.cv{font-size:28px}.cstep button{width:40px;height:40px}
+.bhead{flex-wrap:wrap}.bscore{font-size:36px}
+}
+@media (max-width:480px){.brand span{display:none}.opts.n2{grid-template-columns:minmax(0,1fr)}}
+/* physics components */
+.given{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;font:700 19px var(--disp)}
+.given span{white-space:nowrap}
+.given b{color:var(--mute);font-weight:500;margin-right:4px}
+.fx{font:700 clamp(17px,2.1vw,21px)/1.4 var(--disp);text-align:center;padding:8px 14px;border-radius:12px;background:var(--card);border:1px dashed var(--line)}
+.trk{position:relative;width:100%;aspect-ratio:56/26}
+.trk svg{position:absolute;inset:0;width:100%;height:100%}
+.trk-fill{fill:light-dark(#e3ecfd,#1a2436)}
+.trk-rail{fill:none;stroke:var(--coaster);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trk-ground{stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
+.trk-pt{fill:var(--raise);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.trk-pt.on{fill:var(--heat);stroke:var(--heat)}
+.cart{fill:var(--heat)}
+.wheel{fill:var(--ink)}
+.tl{position:absolute;transform:translateX(-50%);font-size:14px;white-space:nowrap;background:var(--raise);padding:1px 7px;border-radius:7px;border:1px solid var(--line);line-height:1.4}
+.tl b{font-family:var(--disp)}
+.tl.on{background:var(--heat);color:#fff;border-color:var(--heat)}
+.bars{display:inline-flex;gap:8px;align-items:flex-end;height:80px;padding-bottom:20px}
+.bars>span{position:relative;width:28px;height:60px;display:flex;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:5px}
+.bars i{display:block;width:100%;border-radius:4px 4px 0 0}
+.bars i.ep{background:var(--coaster)}
+.bars i.ek{background:var(--heat)}
+.bars i.tot{background:var(--ink)}
+.bars em{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font:700 13px var(--text);font-style:normal;color:var(--mute)}
+.opts.chart{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.chart .opt{justify-content:flex-start;min-height:110px}
+.ctab{border-collapse:separate;border-spacing:0;font-size:14px}
+.ctab tr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ctab td{padding:4px 10px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.ctab b{display:block;font-family:var(--disp)}
+.nuc{display:inline-flex;align-items:center;font-family:var(--disp);font-weight:800;white-space:nowrap}
+.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.5em;line-height:1.05;margin-right:.08em}
+.neq{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2em .45em}
+.neq i{font-style:normal;color:var(--mute);font-weight:400}
+.nq{display:inline-grid;place-items:center;min-width:1.7em;height:1.4em;border:3px dashed var(--nuke);border-radius:10px;color:var(--nuke)}
+.star{font-size:.5em}
+.opt .nuc{font-size:1.25em}
+.shield{position:relative;width:100%;max-width:460px;height:150px}
+.shield .src{position:absolute;left:0;top:14px;width:58px;height:96px;border-radius:12px;background:var(--nuke);color:#fff;font:700 13px var(--text);display:grid;place-items:center}
+.shield .w{position:absolute;top:6px;height:112px;border-radius:3px;transform:translateX(-50%)}
+.shield .paper{left:36%;width:4px;background:light-dark(#cdbf9f,#a99c7e)}
+.shield .al{left:60%;width:9px;background:#aab3c0}
+.shield .pb{left:84%;width:20px;background:#5a5f6d}
+.shield .ray{position:absolute;left:62px;height:24px;display:flex;align-items:center;font:800 17px var(--disp);color:var(--rc);background:linear-gradient(var(--rc),var(--rc)) 22px center/calc(100% - 22px) 4px no-repeat}
+.shield .ra{top:22px;width:calc(36% - 64px);--rc:#e5382e}
+.shield .rb{top:50px;width:calc(60% - 66px);--rc:#2f6fde}
+.shield .rg{top:78px;width:calc(84% - 72px);--rc:#7b4fd6}
+.shield .wl{position:absolute;bottom:4px;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.em{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:10px;overflow:hidden;width:100%;max-width:560px}
+.em span{padding:10px 2px;text-align:center;font-size:13px;font-weight:700;line-height:1.15;hyphens:manual;background:color-mix(in srgb,var(--nuke) calc(var(--i) * 15%),light-dark(#eef0f5,#2a2e37))}
+.em span:nth-child(n+5){color:#fff}
+.em span.on{outline:3px solid var(--heat);outline-offset:-3px}
+.emlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);width:100%;max-width:560px}
+.hlg{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;width:100%;max-width:400px}
+.hlg i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.hlg i.on{background:radial-gradient(circle at 36% 30%,#dccdff,var(--nuke) 55%,#3a1d7a)}
+.chainrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:18px 12px;background:var(--raise);border:1px solid var(--line);border-radius:18px;margin-bottom:14px}
+.slot{min-width:150px;min-height:58px;padding:8px 14px;border-radius:14px;border:2px dashed var(--line);display:grid;place-items:center;font-weight:700;color:var(--mute);text-align:center;font-size:16px}
+button.slot{border:0;background:var(--c);color:var(--bi);cursor:pointer;animation:pop .2s}
+.chainrow .arr{font:700 26px var(--disp);color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fchip{min-height:50px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--raise));font-weight:700;cursor:pointer;padding:6px 12px;display:flex;align-items:center;gap:10px;text-align:left}
+.fchip:hover:not([disabled]){background:color-mix(in srgb,var(--c) 28%,var(--raise))}
+.fchip[disabled]{opacity:.5;cursor:default}
+.fchip i{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.mini{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--c);color:var(--bi);font-weight:700;font-size:15px;white-space:nowrap}
+.wrapchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.fig2{position:relative;background:var(--raise);border:1px solid var(--line);border-radius:18px;min-height:280px;overflow:hidden}
+.fig2 svg{position:absolute;inset:0;width:100%;height:100%}
+.flab{position:absolute;transform:translateY(-50%);background:var(--ink);color:var(--bg);font:800 15px var(--disp);padding:3px 9px;border-radius:8px;white-space:nowrap}
+.hline{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
+.harrow{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.tube{fill:var(--card);stroke:var(--ink);stroke-width:3}
+.bulb{fill:var(--card);stroke:var(--ink);stroke-width:3}
+.tfill{fill:var(--heat)}
+.tick{stroke:var(--mute);stroke-width:2}
+.beaker{fill:light-dark(rgba(220,235,255,.5),rgba(80,100,130,.25));stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.beaker-rim{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+#liq{transition:fill .3s}
+.readout{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+.ro{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:15px}
+.ro b{font:800 21px var(--disp);white-space:nowrap}
+.ro.target b{color:var(--acc)}
+.ro.hit b{color:var(--ok)}
+.slider{display:flex;align-items:center;gap:8px}
+.slider input[type=range]{flex:1;accent-color:var(--acc);height:44px;min-width:0}
+.rb{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--raise);font:800 22px/1 var(--disp);cursor:pointer;display:grid;place-items:center}
+.rb:hover:not([disabled]){border-color:var(--acc)}
+.rb[disabled]{opacity:.35;cursor:default}
+.dlab{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;font:800 clamp(36px,5vw,54px) var(--disp);background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:18px 12px}
+.dlab>i{font-style:normal;color:var(--mute);font-weight:400}
+.dbox{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 12px;border:3px dashed var(--nuke);border-radius:16px;padding:8px 14px}
+.dnums{display:grid;gap:6px}
+.dnum{display:flex;align-items:center;gap:6px;font-size:22px}
+.dnum output{min-width:2.6ch;text-align:center}
+.dsym{font-size:1.15em;min-width:1.3ch;text-align:center;color:var(--nuke)}
+.dname{grid-column:1/-1;text-align:center;font:400 15px var(--text);color:var(--mute)}
+.dcheck{display:grid;gap:8px;margin-top:14px}
+.dck{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;border-radius:12px;background:var(--raise);border:2px solid var(--line);font-size:16px}
+.dck b{font:800 20px var(--disp)}
+.dck.ok{border-color:var(--ok)}
+.dck.no{border-color:var(--bad)}
+.lvis{display:grid;justify-items:center;gap:8px}
+@media (max-width:860px){.lab2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{min-width:0;flex:1 1 120px}.chainrow .arr{transform:rotate(90deg)}.opts.chart{grid-template-columns:repeat(2,minmax(0,1fr))}.fig2{min-height:220px}.dnum{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home" aria-label="Physics Quest home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#f3f4f6" stroke-width="2.2"><ellipse cx="20" cy="20" rx="17" ry="6.5"/><ellipse cx="20" cy="20" rx="17" ry="6.5" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="6.5" transform="rotate(-60 20 20)"/></g><circle cx="20" cy="20" r="4.5" fill="#e5382e"/><circle cx="35.5" cy="17" r="2.4" fill="#f5c518"/><circle cx="11" cy="6.5" r="2.4" fill="#2f6fde"/></svg>
+    <span>Physics Quest</span>
+  </a>
+  <div class="hud">
+    <div class="rank" id="rkWrap"><b id="rkName">Lab Rookie</b><span id="rkXP">0 XP</span><span class="meter"><i id="rkBar"></i></span></div>
+    <span class="chip xpchip"><b id="xpN">0</b> XP</span>
+    <span class="chip" title="Days in a row"><span id="flame"></span><b id="stN">0</b><span class="lbl">day streak</span></span>
+    <button class="ib" data-act="sheet"><span id="sheetIc"></span><span class="lbl">Cheat sheet</span></button>
+    <button class="ib" data-act="sound" id="sndBtn" aria-label="Sound on" aria-pressed="true"></button>
+  </div>
+</header>
+<main id="app"><section class="band"><div class="wrap"><p>Setting up the lab…</p></div></section></main>
+<div id="overlay" class="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovT"><button class="ib x" data-act="close" aria-label="Close">×</button><div id="ovBody"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+(function (G) {
+'use strict';
+/* ---------- helpers ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wpick = list => { let r = Math.random() * list.reduce((s, x) => s + x.w, 0); for (const x of list) { if ((r -= x.w) < 0) return x; } return list[list.length - 1]; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const MINUS = '−';
+const g = 9.8;
+function sig(x, n) { if (x === 0) return 0; const d = Math.ceil(Math.log10(Math.abs(x))); const p = Math.pow(10, n - d); return Math.round(x * p) / p; }
+function num(x, n) {
+  const v = sig(x, n || 3);
+  const s = Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-CA') : String(+v.toPrecision(n || 3));
+  return s.replace('-', MINUS);
+}
+const sq = '<sup>2</sup>';
+const U = { J: 'J', kJ: 'kJ', ms: 'm/s', m: 'm', kg: 'kg', C: '°C', g: 'g' };
+
+/* multiple choice builder */
+function mc(o) {
+  let options;
+  if (o.fixed) options = o.fixed.slice();
+  else {
+    const seen = new Set([o.correct]); const w = [];
+    for (const x of o.wrong) if (x && !seen.has(x)) { seen.add(x); w.push(x); }
+    options = shuffle([o.correct].concat(w.slice(0, (o.n || 4) - 1)));
+  }
+  return { kind: 'mc', cat: o.cat, prompt: o.prompt, big: o.big || '', options, answer: options.indexOf(o.correct), explain: o.explain, key: o.key || (o.prompt + '|' + o.correct), wide: o.wide, chart: o.chart };
+}
+/* numeric multiple choice: mistakes first, then fallbacks */
+function numMC(o) {
+  const f = v => num(v, o.sf || 3) + (o.unit ? (o.unit === '%' ? '%' : ' ' + o.unit) : '');
+  const correct = f(o.val); const seen = new Set([correct]); const w = [];
+  const add = v => { if (!isFinite(v) || v <= 0) return; const s = f(v); if (!seen.has(s)) { seen.add(s); w.push(s); } };
+  shuffle(o.wrong).forEach(add);
+  const mist = w.slice(0, 3);
+  if (mist.length < 3) [o.val * 2, o.val / 2, o.val * 10, o.val / 10, o.val * 4, o.val * 1.5].forEach(v => { if (w.length < 8) add(v); });
+  const wrong = mist.concat(w.filter(x => !mist.includes(x))).slice(0, 3);
+  return mc({ cat: o.cat, key: o.key, prompt: o.prompt, big: o.big, correct, wrong, explain: o.explain, n: 4 });
+}
+const art = x => /^(8|11|18)/.test(String(x)) ? 'An' : 'A';
+const given = rows => '<div class="given">' + rows.map(([k, v]) => '<span><b>' + k + '</b> ' + v + '</span>').join('') + '</div>';
+const formula = f => '<div class="fx">' + f + '</div>';
+
+/* ================= ENERGY FORMS ================= */
+const FORMS = {
+  kin: ['Kinetic', '#2f6fde'], grav: ['Gravitational potential', '#56657a'], elas: ['Elastic potential', '#14a098'],
+  chem: ['Chemical potential', '#f08a24'], therm: ['Thermal', '#e5382e'], elec: ['Electrical', '#f5c518'],
+  rad: ['Radiant (light)', '#29b6e8'], sound: ['Sound', '#d6478f'], nuc: ['Nuclear', '#7b4fd6']
+};
+const FORM_ORDER = ['kin', 'grav', 'elas', 'chem', 'therm', 'elec', 'rad', 'sound', 'nuc'];
+const KIND = { kin: 'kinetic', therm: 'kinetic', elec: 'kinetic', rad: 'kinetic', sound: 'kinetic', grav: 'potential', elas: 'potential', chem: 'potential', nuc: 'potential' };
+const CHAINS = [
+  { d: 'Wind turbine', c: ['kin', 'elec'] }, { d: 'Solar panel', c: ['rad', 'elec'] }, { d: 'Toaster', c: ['elec', 'therm'] },
+  { d: 'Electric kettle', c: ['elec', 'therm'] }, { d: 'Bow launching an arrow', c: ['elas', 'kin'] }, { d: 'Bike coasting down a hill', c: ['grav', 'kin'] },
+  { d: 'Plant doing photosynthesis', c: ['rad', 'chem'] }, { d: 'Charging a phone battery', c: ['elec', 'chem'] }, { d: 'Speaker playing music', c: ['elec', 'sound'] },
+  { d: 'E-bike motor', c: ['elec', 'kin'] }, { d: 'Natural gas furnace', c: ['chem', 'therm'] }, { d: 'Microphone', c: ['sound', 'elec'] },
+  { d: 'Rubbing your hands together', c: ['kin', 'therm'] }, { d: 'Glow stick', c: ['chem', 'rad'] },
+  { d: 'Hydroelectric dam', c: ['grav', 'kin', 'elec'], n: 'Most of BC’s electricity comes from hydroelectric dams.' },
+  { d: 'Flashlight', c: ['chem', 'elec', 'rad'] }, { d: 'Gasoline car engine', c: ['chem', 'therm', 'kin'], n: 'Most of the fuel’s energy ends up as waste heat, not motion.' },
+  { d: 'Bike dynamo headlight', c: ['kin', 'elec', 'rad'] }, { d: 'Phone playing music on battery', c: ['chem', 'elec', 'sound'] },
+  { d: 'Battery-powered fan', c: ['chem', 'elec', 'kin'] }, { d: 'Slingshot firing a stone straight up', c: ['elas', 'kin', 'grav'] },
+  { d: 'Cyclist eats breakfast, then rides up a hill', c: ['chem', 'kin', 'grav'] }, { d: 'Wind turbine charging an e-bike battery', c: ['kin', 'elec', 'chem'] },
+  { d: 'Geothermal power plant', c: ['therm', 'kin', 'elec'], n: 'Heat from deep underground boils water to spin turbines.' },
+  { d: 'Nuclear power plant', c: ['nuc', 'therm', 'kin', 'elec'], n: 'Canada’s CANDU reactors split uranium to boil water that spins turbines.' },
+  { d: 'Coal-fired power plant', c: ['chem', 'therm', 'kin', 'elec'] },
+  { d: 'Hydro dam powering a toaster', c: ['grav', 'kin', 'elec', 'therm'] },
+  { d: 'Pole vaulter: run-up, bending pole, rising, falling', c: ['kin', 'elas', 'grav', 'kin'] },
+  { d: 'Cyclist eats, climbs a hill, then coasts down', c: ['chem', 'kin', 'grav', 'kin'] }
+];
+CHAINS.forEach(c => c.T = c.c.length - 1);
+function qChain(t) {
+  const ch = pick(CHAINS.filter(c => c.T === t));
+  return { kind: 'chain', cat: 'chain', key: 'ch' + ch.d, ch, prompt: 'Build the energy chain: <b>' + ch.d + '</b>', explain: 'Energy is never created or destroyed, only changed from one form to another: ' + ch.c.map(k => FORMS[k][0].toLowerCase()).join(' → ') + '.' + (ch.n ? '<span class="rw">' + ch.n + '</span>' : '') + ' Some energy is always "lost" as heat and sound along the way, but it still exists.' };
+}
+const SPOT = [
+  ['A stretched slingshot', 'elas'], ['A compressed spring in a pogo stick', 'elas'], ['A drawn bow', 'elas'],
+  ['Gasoline in a tank', 'chem'], ['A granola bar', 'chem'], ['A charged battery', 'chem'], ['Firewood', 'chem'],
+  ['Water held behind a dam', 'grav'], ['A rock perched on a cliff edge', 'grav'], ['A skier at the top of a run', 'grav'],
+  ['A puck sliding across the ice', 'kin'], ['A moving logging truck', 'kin'], ['A spinning bike wheel', 'kin'],
+  ['A hot cup of cocoa', 'therm'], ['Lava from a volcano', 'therm'], ['Sunlight', 'rad'], ['Light from an LED bulb', 'rad'],
+  ['Current flowing through a wire', 'elec'], ['Lightning', 'elec'], ['A vibrating guitar string’s note', 'sound'], ['Thunder', 'sound'],
+  ['The nucleus of a uranium atom', 'nuc'], ['Energy that powers the Sun', 'nuc']];
+function qSpot(t) {
+  const kp = t >= 2 && Math.random() < .4;
+  const [s, k] = pick(kp ? SPOT.filter(x => ['kin', 'grav', 'elas', 'chem', 'nuc', 'therm'].includes(x[1])) : SPOT);
+  const others = shuffle(FORM_ORDER.filter(x => x !== k)).slice(0, 3);
+  const ex = '<b>' + FORMS[k][0] + '</b> energy. ' + ({
+    kin: 'Anything moving has kinetic energy.', grav: 'Height gives stored (potential) energy: the higher and heavier, the more.', elas: 'Stretching or squishing something stores elastic potential energy.',
+    chem: 'Energy is stored in the bonds between atoms; it’s released by burning, digesting or a battery reaction.', therm: 'Thermal energy comes from the motion of particles; hotter means faster particles.',
+    elec: 'Moving electric charges carry electrical energy.', rad: 'Light and other electromagnetic waves carry radiant energy.', sound: 'Sound is energy carried by vibrations through air or other materials.',
+    nuc: 'Energy is stored in the nucleus of atoms and released by fission or fusion.'
+  })[k];
+  if (kp) {
+    const kk = KIND[k];
+    return mc({ cat: 'forms', key: 'kp' + s, prompt: 'Is this mainly kinetic or potential energy?', big: '<div class="scen">' + s + '</div>', fixed: ['Kinetic (energy of motion)', 'Potential (stored energy)'], correct: kk === 'kinetic' ? 'Kinetic (energy of motion)' : 'Potential (stored energy)', explain: ex + ' ' + cap(FORMS[k][0]) + ' counts as <b>' + kk + '</b> energy.' });
+  }
+  return mc({ cat: 'forms', key: 'sp' + s, prompt: 'What form of energy is this mainly?', big: '<div class="scen">' + s + '</div>', correct: FORMS[k][0], wrong: others.map(x => FORMS[x][0]), explain: ex });
+}
+const SOURCES = [['Hydroelectric', 1], ['Solar', 1], ['Wind', 1], ['Geothermal', 1], ['Biomass (wood waste)', 1], ['Tidal', 1], ['Coal', 0], ['Oil', 0], ['Natural gas', 0], ['Uranium (nuclear)', 0]];
+function qSource() {
+  const [s, r] = pick(SOURCES);
+  return mc({ cat: 'impacts', key: 'src' + s, prompt: 'Renewable or non-renewable?', big: '<div class="scen">' + s + '</div>', fixed: ['Renewable', 'Non-renewable'], correct: r ? 'Renewable' : 'Non-renewable', explain: r ? s + ' is <b>renewable</b>: it’s replaced naturally as fast as we use it.' : s + ' is <b>non-renewable</b>: there’s a limited supply that took millions of years to form' + (s.startsWith('Uranium') ? ' (uranium is mined, and nuclear fission doesn’t emit CO₂ but leaves radioactive waste).' : ', and burning it releases CO₂.') });
+}
+const IMPACTS = [
+  ['Burning fossil fuels in cars and power plants', 'Adds CO₂ that drives climate change', ['Produces long-lived radioactive waste', 'Floods river valleys', 'Only works when the wind blows']],
+  ['A large hydroelectric dam', 'Floods land and changes fish habitat', ['Releases CO₂ with every kWh', 'Produces long-lived radioactive waste', 'Only works in daylight']],
+  ['A nuclear power plant', 'Produces radioactive waste that must be stored for a very long time', ['Releases large amounts of CO₂', 'Floods river valleys', 'Only works when the wind blows']],
+  ['A solar farm', 'Only produces power in daylight, so it needs storage or backup', ['Releases large amounts of CO₂', 'Produces radioactive waste', 'Floods river valleys']],
+  ['A wind farm', 'Output changes with the wind and turbines can harm birds and bats', ['Produces radioactive waste', 'Floods river valleys', 'Releases large amounts of CO₂']]];
+function qImpact() {
+  const [s, c, w] = pick(IMPACTS);
+  return mc({ cat: 'impacts', key: 'imp' + s, prompt: 'Which is a real downside of this energy technology?', big: '<div class="scen">' + s + '</div>', correct: c, wrong: w, explain: 'Every energy source has trade-offs. ' + s + ': ' + c.charAt(0).toLowerCase() + c.slice(1) + '.' });
+}
+function qConserve() {
+  const items = [
+    ['The law of conservation of energy says energy…', 'can change form but is never created or destroyed', ['is used up when a machine runs', 'is created when fuel burns', 'disappears as friction']],
+    ['A ball rolls to a stop on carpet. Where did its kinetic energy go?', 'It changed into thermal energy and sound', ['It was destroyed by friction', 'It became gravitational potential energy', 'It went back into the ball’s chemical energy']],
+    ['A light bulb takes in 60 J of electrical energy each second. How much total energy comes out?', 'Exactly 60 J, as light plus heat', ['Less than 60 J, because some is destroyed', 'More than 60 J, because light adds energy', 'Exactly 60 J, all as light']],
+    ['Why can’t any machine be 100% efficient?', 'Some energy always changes into forms we can’t use, mostly heat', ['Energy gets destroyed inside the machine', 'Machines create a little extra energy', 'Electricity always leaks out of wires']]];
+  const [q, c, w] = pick(items);
+  return mc({ cat: 'forms', key: 'cons' + q, prompt: q, big: '', correct: c, wrong: w, explain: '<b>Conservation of energy:</b> the total amount never changes. "Lost" or "wasted" energy just turns into forms we can’t easily use, usually thermal energy and sound.' });
+}
+function qEfficiency() {
+  const dev = pick([['LED bulb', 'light', [.4, .45, .5]], ['incandescent bulb', 'light', [.05, .1]], ['electric motor', 'motion', [.8, .85, .9]], ['car engine', 'motion', [.25, .3]], ['solar panel', 'electrical energy', [.2, .15]], ['kettle', 'heat in the water', [.8, .9]]]);
+  const e = pick(dev[2]); const input = pick([200, 400, 500, 800, 1000, 1200, 2000]); const out = Math.round(input * e);
+  const pct = out / input * 100;
+  return numMC({ cat: 'efficiency', key: 'eff' + dev[0] + input, prompt: (/^[aeiou]/i.test(dev[0]) ? 'An ' : 'A ') + dev[0] + ' uses ' + input.toLocaleString('en-CA') + ' J of energy and gives ' + out.toLocaleString('en-CA') + ' J of useful ' + dev[1] + '. What is its efficiency?', big: formula('efficiency = useful output ÷ total input × 100%'), val: pct, unit: '%', wrong: [input / out * 100, 100 - pct, out / input], explain: 'efficiency = ' + out.toLocaleString('en-CA') + ' J ÷ ' + input.toLocaleString('en-CA') + ' J × 100% = <b>' + num(pct) + '%</b>. The other ' + num(100 - pct) + '% still exists, mostly as waste heat.' });
+}
+function genForms(t) {
+  const types = [{ w: t === 1 ? 3 : 1, f: () => qSpot(t) }, { w: 3, f: () => qChain(Math.min(t, 3)) }, { w: 1.2, f: qConserve }];
+  if (t >= 2) types.push({ w: 2, f: qSource }, { w: 1, f: () => qChain(1) });
+  if (t >= 3) types.push({ w: 2, f: qEfficiency }, { w: 2, f: qImpact }, { w: 1, f: () => qChain(2) });
+  return wpick(types).f();
+}
+
+/* ================= ENERGY COASTER ================= */
+const TRACKS = [[30, 5, 20, 0, 15], [40, 20, 30, 10, 0], [24, 0, 12, 18, 6], [20, 10, 15, 0, 5], [36, 12, 27, 0, 18]];
+const LET = ['A', 'B', 'C', 'D', 'E'];
+function trackHTML(hs, mark) {
+  const W = 560, H = 260, top = 40, bot = 222, hm = Math.max(...hs);
+  const xs = hs.map((_, i) => 50 + i * (W - 100) / (hs.length - 1)); const ys = hs.map(h => bot - h / hm * (bot - top));
+  const P = xs.map((x, i) => [x, ys[i]]); P.unshift([10, ys[0]]); P.push([W - 10, ys[ys.length - 1]]);
+  let d = 'M' + P[0][0] + ' ' + P[0][1];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ' ' + p2[1];
+  }
+  const fill = d + ' L' + (W - 10) + ' ' + H + ' L10 ' + H + 'Z';
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + fill + '" class="trk-fill"/><path d="' + d + '" class="trk-rail"/><line x1="0" x2="' + W + '" y1="' + (bot + 1) + '" y2="' + (bot + 1) + '" class="trk-ground"/>';
+  svg += xs.map((x, i) => '<circle cx="' + x + '" cy="' + ys[i] + '" r="7" class="trk-pt' + (mark === i ? ' on' : '') + '"/>').join('');
+  svg += '<g transform="translate(' + xs[0] + ' ' + (ys[0] - 9) + ')"><rect x="-16" y="-14" width="32" height="16" rx="5" class="cart"/><circle cx="-8" cy="3" r="4" class="wheel"/><circle cx="8" cy="3" r="4" class="wheel"/></g></svg>';
+  const labels = xs.map((x, i) => '<span class="tl' + (mark === i ? ' on' : '') + '" style="left:' + (x / W * 100).toFixed(2) + '%;top:' + ((i === 0 ? ys[i] + 16 : ys[i] - 40) / H * 100).toFixed(2) + '%"><b>' + LET[i] + '</b> ' + hs[i] + ' m</span>').join('');
+  return '<div class="trk">' + svg + labels + '</div>';
+}
+const barsHTML = (ep, ek, tot) => '<span class="bars" aria-label="Ep ' + Math.round(ep * 100) + '%, Ek ' + Math.round(ek * 100) + '%, total ' + Math.round(tot * 100) + '%">' + [['Ep', ep, 'ep'], ['Ek', ek, 'ek'], ['Total', tot, 'tot']].map(([l, v, c]) => '<span><i class="' + c + '" style="height:' + Math.round(v * 100) + '%"></i><em>' + l + '</em></span>').join('') + '</span>';
+function qPoint(t) {
+  const hs = pick(TRACKS); const hA = hs[0];
+  const sorted = hs.map((h, i) => [h, i]).sort((a, b) => b[0] - a[0]);
+  const lo = sorted[sorted.length - 1][1], second = sorted[1][1], half = hs.findIndex(h => h === hA / 2);
+  const opts = LET.slice(1).map(l => 'Point ' + l);
+  const types = [
+    ['Where is the cart’s kinetic energy greatest?', lo, 'Kinetic energy is greatest where the track is <b>lowest</b>: the most potential energy has been turned into motion.'],
+    ['Where is the cart moving fastest?', lo, 'Speed is greatest at the <b>lowest point</b>, where the most potential energy has become kinetic.'],
+    ['After point A, where is the cart moving slowest?', second, 'The cart is slowest where it’s <b>highest</b> (after the start), because the most energy is stored as potential energy there.'],
+    ['After point A, where is the potential energy greatest?', second, 'Potential energy depends on height (E<sub>p</sub> = mgh), so it’s greatest at the <b>highest point</b> after the start.']];
+  if (t >= 2 && half > 0) types.push(['Where is E<sub>k</sub> equal to E<sub>p</sub>?', half, 'The cart starts with all potential energy at ' + hA + ' m. At half that height (' + hA / 2 + ' m), half has turned into kinetic energy, so <b>E<sub>k</sub> = E<sub>p</sub></b>.']);
+  const [q, i, ex] = pick(types);
+  return mc({ cat: 'coaster', key: 'pt' + q + hs, prompt: 'The cart starts at rest at A. No friction. ' + q, big: trackHTML(hs), fixed: opts, correct: 'Point ' + LET[i], explain: ex });
+}
+function qBars() {
+  const hs = pick(TRACKS); const hA = hs[0];
+  const cands = [1, 2, 3, 4].filter(i => hs[i] !== hA / 2);
+  const i = pick(cands); const ep = hs[i] / hA, ek = 1 - ep;
+  const correct = barsHTML(ep, ek, 1);
+  const wrong = [barsHTML(ek, ep, 1), barsHTML(ep, ek * .5, ep + ek * .5), barsHTML(ep, 1, 1 + ep > 1 ? 1 : ep + 1), barsHTML(ep, ep, ep * 2 > 1 ? 1 : ep * 2), barsHTML(1, ek, 1)];
+  return mc({ cat: 'coaster', key: 'bar' + hs + i, prompt: 'Which bar graph shows the energy at point ' + LET[i] + '? (Starts at rest at A, no friction.)', big: trackHTML(hs, i), correct, wrong, chart: 1, explain: 'At ' + LET[i] + ' the height is ' + hs[i] + ' m out of ' + hA + ' m, so E<sub>p</sub> is ' + Math.round(ep * 100) + '% of the starting energy and E<sub>k</sub> is the other ' + Math.round(ek * 100) + '%. The <b>total never changes</b> without friction.' });
+}
+const MASSES = [45, 50, 55, 60, 65, 70, 75, 80];
+function qEp(t) {
+  const grams = t >= 2 && Math.random() < .4;
+  const m = grams ? pick([0.25, 0.5, 0.75, 1.2, 2.5]) : pick(MASSES.concat([2, 5, 10, 20])), h = pick([2, 3, 5, 8, 10, 12, 15, 20, 25, 30]);
+  const val = m * g * h; const mg = Math.round(m * 1000);
+  const person = !grams && m >= 40;
+  const what = grams ? art(mg) + ' ' + mg + ' g ball' : (person ? art(m) + ' ' + m + ' kg mountain biker' : art(m) + ' ' + m + ' kg box');
+  return numMC({
+    cat: 'potential', key: 'ep' + m + h, prompt: what + ' is ' + h + ' m above the ground. How much gravitational potential energy does ' + (person ? 'the rider' : 'it') + ' have?',
+    big: (t === 1 ? formula('E<sub>p</sub> = mgh, with g = 9.8 m/s' + sq) : '') + given([['m =', grams ? (t >= 3 ? mg + ' g' : mg + ' g = ' + m + ' kg') : m + ' kg'], ['h =', h + ' m'], ['g =', '9.8 m/s' + sq]]),
+    val, unit: 'J', wrong: [m * h, m * g, val / 2, grams ? val * 1000 : val * 2, m * g * h * h],
+    explain: (grams ? 'First convert: ' + mg + ' g = ' + m + ' kg. ' : '') + 'E<sub>p</sub> = mgh = ' + m + ' kg × 9.8 m/s' + sq + ' × ' + h + ' m = <b>' + num(val) + ' J</b>.'
+  });
+}
+function qEk(t) {
+  const kmh = t >= 2 && Math.random() < .45;
+  const m = pick(MASSES.concat([0.5, 2, 1000, 1500])), v = kmh ? pick([18, 36, 54, 72, 90]) / 3.6 : pick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20]);
+  const vs = kmh ? Math.round(v * 3.6) + ' km/h' : v + ' m/s';
+  const val = .5 * m * v * v;
+  const what = m >= 1000 ? art(m) + ' ' + m.toLocaleString('en-CA') + ' kg car' : m >= 40 ? art(m) + ' ' + m + ' kg cyclist' : art(m) + ' ' + m + ' kg ball';
+  return numMC({
+    cat: 'kinetic', key: 'ek' + m + vs, prompt: what + ' is moving at ' + vs + '. What is ' + (m >= 40 && m < 1000 ? 'the cyclist\u2019s' : 'its') + ' kinetic energy?',
+    big: (t === 1 ? formula('E<sub>k</sub> = ½mv' + sq) : '') + given([['m =', m.toLocaleString('en-CA') + ' kg'], ['v =', vs + (kmh ? ' = ' + num(v) + ' m/s' : '')]]),
+    val, unit: 'J', wrong: [m * v * v, .5 * m * v, kmh ? .5 * m * (v * 3.6) * (v * 3.6) : .25 * m * v * v, Math.pow(.5 * m * v, 2)],
+    explain: (kmh ? 'Convert first: ' + Math.round(v * 3.6) + ' km/h ÷ 3.6 = ' + num(v) + ' m/s. ' : '') + 'E<sub>k</sub> = ½mv' + sq + ' = ½ × ' + m.toLocaleString('en-CA') + ' kg × (' + num(v) + ' m/s)' + sq + ' = <b>' + num(val) + ' J</b>. Square the speed first, then multiply.'
+  });
+}
+function qSpeed() {
+  const h = pick([5, 10, 15, 20, 25, 30, 40, 45]); const v = Math.sqrt(2 * g * h);
+  return numMC({
+    cat: 'conservation', key: 'vs' + h, prompt: 'A cart starts at rest at the top of a ' + h + ' m drop. Ignoring friction, how fast is it going at the bottom?',
+    big: formula('E<sub>p</sub> at top = E<sub>k</sub> at bottom → mgh = ½mv' + sq + ' → v = √(2gh)'), val: v, unit: 'm/s', wrong: [2 * g * h, Math.sqrt(g * h), Math.sqrt(2 * h), g * h / 2],
+    explain: 'All the potential energy becomes kinetic energy, and the mass cancels: v = √(2gh) = √(2 × 9.8 × ' + h + ') = √' + num(2 * g * h, 4) + ' = <b>' + num(v) + ' m/s</b>.'
+  });
+}
+function qHeight() {
+  const v = pick([5, 8, 10, 12, 14, 15, 20]); const h = v * v / (2 * g);
+  return numMC({
+    cat: 'conservation', key: 'hv' + v, prompt: 'A skateboarder rolls up a ramp at ' + v + ' m/s. Ignoring friction, how high can they go before stopping?',
+    big: formula('½mv' + sq + ' = mgh → h = v' + sq + ' ÷ 2g'), val: h, unit: 'm', wrong: [v / (2 * g), v * v / g, v * v * 2 / g, v / g],
+    explain: 'All the kinetic energy becomes potential energy: h = v' + sq + ' ÷ (2g) = ' + v + sq + ' ÷ (2 × 9.8) = ' + v * v + ' ÷ 19.6 = <b>' + num(h) + ' m</b>.'
+  });
+}
+function qEkAt() {
+  const hs = pick(TRACKS); const i = pick([1, 2, 3, 4]); const m = pick([200, 300, 400, 500]); const hA = hs[0];
+  const val = m * g * (hA - hs[i]);
+  return numMC({
+    cat: 'conservation', key: 'eka' + hs + i + m, prompt: art(m) + ' ' + m + ' kg coaster car starts at rest at A. Ignoring friction, what is its kinetic energy at point ' + LET[i] + '?',
+    big: trackHTML(hs, i) + formula('E<sub>k</sub> at ' + LET[i] + ' = E<sub>p</sub> lost = mg(h<sub>A</sub> − h<sub>' + LET[i] + '</sub>)'), val, unit: 'J', wrong: [m * g * hs[i], m * g * hA, .5 * m * g * (hA - hs[i]), m * (hA - hs[i])],
+    explain: 'It started with E<sub>p</sub> = mgh<sub>A</sub>. Going down ' + hA + ' − ' + hs[i] + ' = ' + (hA - hs[i]) + ' m turns that much potential energy into kinetic: ' + m + ' × 9.8 × ' + (hA - hs[i]) + ' = <b>' + num(val) + ' J</b>.'
+  });
+}
+function qFriction() {
+  const m = pick([50, 60, 70, 80]), h = pick([10, 15, 20, 25, 30]); const vmax = Math.sqrt(2 * g * h); const v = Math.round(vmax * pick([.6, .7, .8]));
+  const ep = m * g * h, ek = .5 * m * v * v, lost = ep - ek;
+  return numMC({
+    cat: 'conservation', key: 'fr' + m + h + v, prompt: art(m) + ' ' + m + ' kg rider starts at rest at the top of a ' + h + ' m hill and reaches ' + v + ' m/s at the bottom. How much energy changed into heat and sound from friction?',
+    big: formula('energy lost = E<sub>p</sub> at top − E<sub>k</sub> at bottom'), val: lost, unit: 'J', wrong: [ep + ek, ep, ek, m * h - .5 * m * v],
+    explain: 'E<sub>p</sub> = ' + m + ' × 9.8 × ' + h + ' = ' + num(ep) + ' J. E<sub>k</sub> = ½ × ' + m + ' × ' + v + sq + ' = ' + num(ek) + ' J. The difference, <b>' + num(lost) + ' J</b>, became thermal energy and sound. It wasn’t destroyed.'
+  });
+}
+function qMass() {
+  const m = pick(MASSES), h = pick([5, 10, 20]); const ep = m * g * h;
+  return numMC({ cat: 'potential', key: 'ms' + m + h, prompt: 'Climbing ' + h + ' m gave a hiker ' + num(ep, 4) + ' J of potential energy. What is the hiker’s mass?', big: formula('m = E<sub>p</sub> ÷ (gh)'), val: m, unit: 'kg', wrong: [ep / h, ep / g, ep * g * h / 1000, ep / (g * h * 2)], explain: 'Rearrange E<sub>p</sub> = mgh: m = ' + num(ep, 4) + ' ÷ (9.8 × ' + h + ') = <b>' + m + ' kg</b>.' });
+}
+function qCoasterIdea() {
+  const items = [
+    ['At the highest point of a pendulum’s swing, its energy is mostly…', 'Gravitational potential', ['Kinetic', 'Thermal', 'Elastic potential'], 'At the top of the swing it stops for an instant, so E<sub>k</sub> is zero and the energy is all <b>potential</b>.'],
+    ['At the lowest point of a pendulum’s swing, its energy is mostly…', 'Kinetic', ['Gravitational potential', 'Chemical potential', 'Elastic potential'], 'At the bottom it’s moving fastest, so the energy is mostly <b>kinetic</b>.'],
+    ['Why does each swing of a real pendulum get a little lower?', 'Friction and air resistance turn some energy into heat', ['Gravity gets weaker', 'Energy is destroyed each swing', 'The mass gets smaller']],
+    ['Why is a roller coaster’s first hill always the tallest?', 'Its starting potential energy is the most the car will ever have', ['Taller hills later would make it go faster', 'Gravity is strongest at the start', 'The car gains energy as it rolls']],
+    ['If you double a cyclist’s speed, their kinetic energy…', 'Becomes 4 times as big', ['Doubles', 'Stays the same', 'Halves'], 'E<sub>k</sub> = ½mv' + sq + ': speed is squared, so 2× the speed gives 2' + sq + ' = <b>4×</b> the energy. That’s why fast crashes do so much damage.'],
+    ['If you double the height of a shelf, a book’s potential energy…', 'Doubles', ['Becomes 4 times as big', 'Stays the same', 'Halves'], 'E<sub>p</sub> = mgh: height isn’t squared, so double the height gives <b>double</b> the energy.']];
+  const [q, c, w, ex] = pick(items);
+  return mc({ cat: 'coaster', key: 'ci' + q, prompt: q, big: '', correct: c, wrong: w, explain: ex || 'Energy is conserved, but friction and air resistance keep changing some of it into thermal energy and sound. A moving object can never climb higher than where it started.' });
+}
+function qDrop() {
+  const m = pick([60, 70, 80, 400, 500]); const h = pick([3, 4, 5, 6, 8, 10, 12, 15, 18, 20, 24, 30, 35]); const v = Math.round(Math.sqrt(2 * g * h) * 10) / 10;
+  return { kind: 'drop', cat: 'conservation', key: 'drop' + h, m, h, v, prompt: 'Coaster designer: set the drop height so the car reaches <b>' + v.toFixed(1) + ' m/s</b> at the bottom.', explain: 'All the potential energy turns into kinetic energy: mgh = ½mv' + sq + ', so h = v' + sq + ' ÷ (2g) = ' + v.toFixed(1) + sq + ' ÷ 19.6 ≈ <b>' + h + ' m</b>. The mass cancels out, so a heavy car and a light car reach the same speed.' };
+}
+function genCoaster(t) {
+  const types = [{ w: 3, f: () => qPoint(t) }, { w: t === 1 ? 3 : 1.5, f: () => qEp(t) }, { w: t === 1 ? 3 : 1.5, f: () => qEk(t) }, { w: 1.5, f: qCoasterIdea }, { w: t === 1 ? 2 : 1, f: qDrop }];
+  if (t >= 2) types.push({ w: 2.5, f: qBars }, { w: 2.5, f: qSpeed }, { w: 2, f: qHeight }, { w: 2, f: qEkAt });
+  if (t >= 3) types.push({ w: 3, f: qFriction }, { w: 2, f: qMass });
+  return wpick(types).f();
+}
+
+/* ================= HEAT LAB ================= */
+const SUBS = [['water', 4180], ['aluminum', 900], ['copper', 385], ['iron', 450], ['glass', 840], ['sand', 830], ['ethanol', 2440], ['lead', 130]];
+const cTable = () => '<table class="ctab"><tr>' + SUBS.slice(0, 6).map(s => '<td>' + s[0] + '<b>' + s[1].toLocaleString('en-CA') + '</b></td>').join('') + '</tr></table>';
+function qQ(t) {
+  const [sn, c] = pick(t === 1 ? SUBS.slice(0, 4) : SUBS); const grams = t >= 2 && Math.random() < .45;
+  const m = pick([0.2, 0.25, 0.4, 0.5, 0.75, 1, 1.5, 2]); const Ti = pick([5, 10, 15, 20, 22, 25]); const dT = pick([10, 15, 20, 25, 30, 40, 50, 60]); const Tf = Ti + dT;
+  const val = m * c * dT; const mg = Math.round(m * 1000);
+  const kj = t >= 3 && Math.random() < .5;
+  return numMC({
+    cat: 'heatcalc', key: 'q' + sn + m + dT, prompt: 'How much heat does it take to warm ' + (grams ? mg + ' g' : m + ' kg') + ' of ' + sn + ' from ' + Ti + ' °C to ' + Tf + ' °C?' + (kj ? ' Answer in kJ.' : ''),
+    big: (t === 1 ? formula('Q = mcΔT, where ΔT = T<sub>final</sub> − T<sub>initial</sub>') : '') + given([['m =', grams ? mg + ' g = ' + m + ' kg' : m + ' kg'], ['c =', c.toLocaleString('en-CA') + ' J/kg·°C'], ['ΔT =', Tf + ' − ' + Ti + ' = ' + dT + ' °C']].map((r, i) => (t >= 2 && i === 2) ? ['ΔT =', '?'] : (grams && t >= 3 && i === 0) ? ['m =', mg + ' g'] : r)),
+    val: kj ? val / 1000 : val, unit: kj ? 'kJ' : 'J', wrong: (kj ? [val, m * c * Tf / 1000, val / 100] : [m * c * Tf, m * dT, grams ? val * 1000 : m * c * (Tf + Ti), val / 2]),
+    explain: (grams ? 'Convert: ' + mg + ' g = ' + m + ' kg. ' : '') + 'ΔT = ' + Tf + ' − ' + Ti + ' = ' + dT + ' °C. Q = mcΔT = ' + m + ' kg × ' + c.toLocaleString('en-CA') + ' J/kg·°C × ' + dT + ' °C = <b>' + num(val) + ' J</b>' + (kj ? ' = <b>' + num(val / 1000) + ' kJ</b> (÷ 1000)' : '') + '.'
+  });
+}
+function qTf() {
+  const [sn, c] = pick(SUBS.slice(0, 6)); const m = pick([0.5, 1, 2]); const Ti = pick([10, 15, 20, 25]); const dT = pick([10, 12, 20, 25, 30, 40]); const Q = m * c * dT;
+  return numMC({ cat: 'heatcalc', key: 'tf' + sn + m + dT, prompt: 'You add ' + Q.toLocaleString('en-CA') + ' J of heat to ' + m + ' kg of ' + sn + ' at ' + Ti + ' °C. What is its final temperature?', big: formula('ΔT = Q ÷ (mc), then T<sub>final</sub> = T<sub>initial</sub> + ΔT') + given([['c =', c.toLocaleString('en-CA') + ' J/kg·°C']]), val: Ti + dT, unit: '°C', wrong: [dT, Ti + dT * 2, Ti - dT > 0 ? Ti - dT : Ti + dT / 2, Ti + Q / c], explain: 'ΔT = ' + Q.toLocaleString('en-CA') + ' ÷ (' + m + ' × ' + c.toLocaleString('en-CA') + ') = ' + dT + ' °C. That’s the <b>change</b>, so add it to the start: ' + Ti + ' + ' + dT + ' = <b>' + (Ti + dT) + ' °C</b>.' });
+}
+function qWhich() {
+  const four = shuffle(SUBS.slice(0, 6)).slice(0, 4); const [sn, c] = pick(four); const m = pick([0.5, 1, 2]); const dT = pick([10, 20, 25]); const Q = m * c * dT;
+  return mc({ cat: 'heatcalc', key: 'wh' + sn + m + dT, prompt: art(m) + ' ' + m + ' kg sample warms by ' + dT + ' °C when it absorbs ' + Q.toLocaleString('en-CA') + ' J. Which substance is it?', big: formula('c = Q ÷ (mΔT)') + cTable(), correct: cap(sn), wrong: four.filter(x => x[0] !== sn).map(x => cap(x[0])), explain: 'c = ' + Q.toLocaleString('en-CA') + ' ÷ (' + m + ' × ' + dT + ') = <b>' + c.toLocaleString('en-CA') + ' J/kg·°C</b>, which matches ' + sn + '.' });
+}
+function qMassQ() {
+  const [sn, c] = pick(SUBS.slice(0, 4)); const m = pick([0.5, 1.5, 2, 3, 4]); const dT = pick([10, 20, 30]); const Q = m * c * dT;
+  return numMC({ cat: 'heatcalc', key: 'mq' + sn + m + dT, prompt: 'It took ' + Q.toLocaleString('en-CA') + ' J to warm some ' + sn + ' by ' + dT + ' °C. What was its mass?', big: formula('m = Q ÷ (cΔT)') + given([['c =', c.toLocaleString('en-CA') + ' J/kg·°C']]), val: m, unit: 'kg', wrong: [Q / c, Q / dT, m * 1000, Q / (c * dT * 2)], explain: 'm = ' + Q.toLocaleString('en-CA') + ' ÷ (' + c.toLocaleString('en-CA') + ' × ' + dT + ') = <b>' + m + ' kg</b>.' });
+}
+const TRANSFER = [
+  ['Burning your hand on a hot pan handle', 'Conduction'], ['An ice cube melting in your palm', 'Conduction'], ['Ironing a shirt', 'Conduction'], ['A spoon getting hot in soup', 'Conduction'],
+  ['Warm air rising from a baseboard heater and circling the room', 'Convection'], ['Water swirling up and down in a boiling pot', 'Convection'], ['A sea breeze blowing toward shore on a hot day', 'Convection'], ['A hot-air balloon rising', 'Convection'],
+  ['Feeling the sun on your face', 'Radiation'], ['Warming your hands near a campfire from a metre away', 'Radiation'], ['A heat lamp keeping food warm', 'Radiation'], ['Heat reaching Earth through empty space', 'Radiation']];
+function qTransfer() {
+  const [s, k] = pick(TRANSFER);
+  const ex = { Conduction: '<b>Conduction</b>: heat passes by direct contact, particle to particle.', Convection: '<b>Convection</b>: a warm fluid (liquid or gas) rises and carries heat with it, making a current.', Radiation: '<b>Radiation</b>: heat travels as infrared waves. It needs no contact and can even cross empty space.' }[k];
+  return mc({ cat: 'transfer', key: 'tr' + s, prompt: 'How is the heat moving?', big: '<div class="scen">' + s + '</div>', fixed: ['Conduction', 'Convection', 'Radiation'], correct: k, explain: ex });
+}
+const HEATIDEAS = [
+  ['When a substance is heated, its particles…', 'Move faster', ['Get bigger', 'Move slower', 'Stop moving'], 'Temperature measures the <b>average kinetic energy</b> of particles. Heating makes them move faster.'],
+  ['Heat always flows…', 'From the hotter object to the colder one', ['From the colder object to the hotter one', 'From the bigger object to the smaller one', 'Only upward'], 'Heat flows from <b>hot to cold</b> until both reach the same temperature (thermal equilibrium).'],
+  ['Sand and water sit in the same sun. Which warms up faster?', 'Sand, because its specific heat is lower', ['Water, because its specific heat is higher', 'Sand, because its specific heat is higher', 'They warm up equally'], 'Sand’s c is about 830 J/kg·°C; water’s is 4,180. Less energy is needed per degree, so <b>sand</b> heats (and cools) faster. That’s why the beach burns your feet but the lake feels cool.'],
+  ['Which has more thermal energy: a bathtub of warm water or a cup of boiling water?', 'The bathtub', ['The cup', 'They’re equal', 'Can’t have thermal energy'], 'Temperature is the <b>average</b> energy per particle, but thermal energy is the <b>total</b>. The tub has far more particles, so far more total thermal energy.'],
+  ['A metal bench feels colder than a wooden one at the same temperature because…', 'Metal conducts heat away from your skin faster', ['Metal is actually colder', 'Wood makes its own heat', 'Metal has more cold in it'], 'Both are the same temperature. Metal is a good <b>conductor</b>, so it pulls heat out of your skin quickly, and that feels cold.'],
+  ['Why does water make a good coolant in a car engine?', 'It has a high specific heat, so it absorbs lots of heat', ['It has a low specific heat', 'It’s a good insulator', 'It doesn’t conduct heat'], 'Water’s high specific heat (4,180 J/kg·°C) means it can soak up a lot of energy for each degree it warms.']];
+function qHeatIdea() {
+  const [q, c, w, ex] = pick(HEATIDEAS);
+  return mc({ cat: 'heatidea', key: 'hi' + q, prompt: q, big: '', correct: c, wrong: w, explain: ex });
+}
+const SYSTEMS = [
+  ['A pot of soup boiling with no lid', 'Open'], ['A campfire', 'Open'], ['Your body', 'Open'], ['A car engine burning fuel', 'Open'], ['An open cup of hot coffee cooling', 'Open'],
+  ['A sealed can of pop warming up in the sun', 'Closed'], ['A sealed hot pack warming your hands', 'Closed'], ['A sealed jar of water in the fridge', 'Closed'], ['A sealed bag of microwave popcorn before it pops', 'Closed']];
+function qSystem() {
+  const [s, k] = pick(SYSTEMS);
+  return mc({ cat: 'heatidea', key: 'sys' + s, prompt: 'Open system or closed system?', big: '<div class="scen">' + s + '</div>', fixed: ['Open', 'Closed'], correct: k, explain: k === 'Open' ? 'An <b>open system</b> exchanges both energy <b>and matter</b> with its surroundings. Here, matter (steam, gases, food, exhaust) gets in or out.' : 'A <b>closed system</b> exchanges energy (heat) with its surroundings, but <b>no matter</b> gets in or out because it’s sealed.' });
+}
+function qThermo(t) {
+  const [sn, c] = pick(SUBS.slice(0, t === 1 ? 2 : 6)); const m = pick([0.5, 1, 2]); const Ti = pick([10, 15, 20, 25]); const dT = pick([10, 15, 20, 25, 30, 40, 50]); const Q = m * c * dT;
+  return { kind: 'thermo', cat: 'heatcalc', key: 'th' + sn + m + dT, sn, c, m, Ti, dT, Q, prompt: 'Heat <b>' + m + ' kg of ' + sn + '</b> starting at ' + Ti + ' °C with <b>' + Q.toLocaleString('en-CA') + ' J</b>. Drag to its final temperature.', explain: 'ΔT = Q ÷ (mc) = ' + Q.toLocaleString('en-CA') + ' ÷ (' + m + ' × ' + c.toLocaleString('en-CA') + ') = ' + dT + ' °C, so it ends at ' + Ti + ' + ' + dT + ' = <b>' + (Ti + dT) + ' °C</b>.' };
+}
+function genHeat(t) {
+  const types = [{ w: 2.5, f: qTransfer }, { w: t === 1 ? 3 : 1.5, f: () => qQ(t) }, { w: 2, f: () => qThermo(t) }, { w: 2, f: qHeatIdea }];
+  if (t >= 2) types.push({ w: 2.5, f: qTf }, { w: 2, f: qWhich }, { w: 2, f: qSystem });
+  if (t >= 3) types.push({ w: 2.5, f: qMassQ }, { w: 1.5, f: () => qQ(3) });
+  return wpick(types).f();
+}
+
+/* ================= NUCLEAR LAB ================= */
+const SYM = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am'.split(' ');
+const NAME = 'hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminum silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon cesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium'.split(' ');
+const symOf = z => SYM[z - 1] || '?';
+const nameOf = z => NAME[z - 1] || '';
+const nuc = (A, Z, s) => '<span class="nuc"><span class="az"><span>' + A + '</span><span>' + (Z < 0 ? MINUS + Math.abs(Z) : Z) + '</span></span>' + (s || symOf(Z)) + '</span>';
+const PART = { a: nuc(4, 2, 'He'), b: nuc(0, -1, 'e'), g: nuc(0, 0, 'γ') };
+const PNAME = { a: 'alpha', b: 'beta', g: 'gamma' };
+const DECAYS = [
+  { A: 238, Z: 92, t: 'a', n: 'Uranium-238 makes up most natural uranium. Its half-life is about 4.5 billion years, about the age of Earth.' },
+  { A: 226, Z: 88, t: 'a', n: 'Radium in rocks and soil decays into radon gas, which can build up in basements.' },
+  { A: 210, Z: 84, t: 'a' }, { A: 241, Z: 95, t: 'a', n: 'Many household smoke detectors contain a tiny amount of americium-241.' },
+  { A: 232, Z: 90, t: 'a' }, { A: 222, Z: 86, t: 'a', n: 'Radon-222 is a radioactive gas from the ground and a major source of natural background radiation.' },
+  { A: 239, Z: 94, t: 'a' }, { A: 234, Z: 92, t: 'a' }, { A: 218, Z: 84, t: 'a' }, { A: 212, Z: 83, t: 'a' },
+  { A: 14, Z: 6, t: 'b', n: 'Carbon-14 decay is the basis of carbon dating. Its half-life is about 5,730 years.' },
+  { A: 60, Z: 27, t: 'b', n: 'Cobalt-60 gives off gamma rays used to treat cancer and sterilize medical equipment.' },
+  { A: 90, Z: 38, t: 'b' }, { A: 131, Z: 53, t: 'b', n: 'Iodine-131 is used in medicine to treat thyroid problems.' },
+  { A: 137, Z: 55, t: 'b' }, { A: 3, Z: 1, t: 'b', n: 'Tritium (hydrogen-3) makes glow-in-the-dark exit signs light up without electricity.' },
+  { A: 40, Z: 19, t: 'b', n: 'Bananas contain a little potassium-40, so they’re very slightly radioactive.' },
+  { A: 234, Z: 90, t: 'b' }, { A: 32, Z: 15, t: 'b' }, { A: 214, Z: 82, t: 'b' }];
+DECAYS.forEach(d => { d.dA = d.t === 'a' ? d.A - 4 : d.A; d.dZ = d.t === 'a' ? d.Z - 2 : d.Z + 1; });
+function decayEq(d, showDaughter) { return '<span class="neq">' + nuc(d.A, d.Z) + '<i>→</i>' + (showDaughter ? nuc(d.dA, d.dZ) : '<span class="nq">?</span>') + '<i>+</i>' + PART[d.t] + '</span>'; }
+const decayRule = t => t === 'a' ? 'In <b>alpha decay</b> the nucleus throws out a helium nucleus (' + PART.a + '): the mass number drops by 4 and the atomic number drops by 2.' : 'In <b>beta decay</b> a neutron turns into a proton and shoots out an electron (' + PART.b + '): the mass number stays the same and the atomic number goes <b>up</b> by 1.';
+function qDecay(t) {
+  const pool = DECAYS.filter(d => t === 1 ? d.t === 'a' : true); const d = pick(pool);
+  return { kind: 'decay', cat: 'decay', key: 'dc' + d.A + d.Z, d, prompt: 'Complete the ' + PNAME[d.t] + ' decay of <b>' + nameOf(d.Z) + '-' + d.A + '</b>', explain: decayRule(d.t) + ' So ' + nameOf(d.Z) + '-' + d.A + ' becomes <b>' + nameOf(d.dZ) + '-' + d.dA + '</b>: ' + decayEq(d, true) + '. Top numbers and bottom numbers each add up the same on both sides.' + (d.n ? '<span class="rw">' + d.n + '</span>' : '') };
+}
+function qDecayMC() {
+  const d = pick(DECAYS);
+  const wrong = d.t === 'a' ? [nuc(d.A - 4, d.Z), nuc(d.A - 2, d.Z - 2), nuc(d.A - 4, d.Z + 2), nuc(d.A, d.Z - 2)] : [nuc(d.A, d.Z - 1), nuc(d.A - 1, d.Z + 1), nuc(d.A + 1, d.Z), nuc(d.A - 4, d.Z - 2)];
+  return mc({ cat: 'decay', key: 'dm' + d.A + d.Z, prompt: 'What nucleus is left after this ' + PNAME[d.t] + ' decay?', big: '<div class="bigeq">' + decayEq(d) + '</div>', correct: nuc(d.dA, d.dZ), wrong, explain: decayRule(d.t) + ' Result: ' + decayEq(d, true) + '. The element changes because the atomic number changed.' });
+}
+function qDecayType() {
+  const r = Math.random();
+  if (r < .25) {
+    const iso = pick([[99, 43, 'Technetium-99m is used in medical imaging and gives off only a gamma ray.'], [137, 56, 'Barium-137m releases a gamma ray to get rid of extra energy.'], [60, 28, '']]);
+    return mc({ cat: 'decaytype', key: 'gt' + iso[0], prompt: 'What type of decay is this?', big: '<div class="bigeq"><span class="neq">' + nuc(iso[0], iso[1]) + '<sup class="star">*</sup><i>→</i>' + nuc(iso[0], iso[1]) + '<i>+</i>' + PART.g + '</span></div>', fixed: ['Alpha', 'Beta', 'Gamma'], correct: 'Gamma', explain: 'Nothing changes in the numbers: the nucleus just releases extra energy as a <b>gamma ray</b>, with no mass and no charge. (The * means the nucleus started out with extra energy.) ' + iso[2] });
+  }
+  const d = pick(DECAYS);
+  return mc({ cat: 'decaytype', key: 'dt' + d.A + d.Z, prompt: 'What type of decay is this?', big: '<div class="bigeq">' + decayEq(d, true) + '</div>', fixed: ['Alpha', 'Beta', 'Gamma'], correct: cap(PNAME[d.t]), explain: decayRule(d.t) });
+}
+const ISOS = [[12, 6], [14, 6], [1, 1], [2, 1], [3, 1], [16, 8], [35, 17], [37, 17], [235, 92], [238, 92], [40, 19], [60, 27], [131, 53], [226, 88], [56, 26], [27, 13], [23, 11], [39, 19]];
+function qNotation() {
+  const [A, Z] = pick(ISOS); const N = A - Z; const s = symOf(Z);
+  const ask = pick(['protons', 'neutrons', 'mass']);
+  const val = ask === 'protons' ? Z : ask === 'neutrons' ? N : A;
+  const wrong = [A, Z, N, A + Z, Math.abs(N - Z), val + 1, val + 2, val * 2 || 3].filter(x => x !== val).map(String);
+  return mc({
+    cat: 'atom', key: 'nt' + A + Z + ask, prompt: ask === 'mass' ? 'What is the mass number of this isotope?' : 'How many ' + ask + ' are in this nucleus?', big: '<div class="bigeq">' + nuc(A, Z, s) + '</div><p class="small" style="margin:0">' + nameOf(Z) + '-' + A + '</p>', correct: String(val), wrong,
+    explain: 'Top number = <b>mass number</b> (protons + neutrons) = ' + A + '. Bottom number = <b>atomic number</b> (protons) = ' + Z + '. Neutrons = ' + A + ' − ' + Z + ' = ' + N + '.'
+  });
+}
+function qIsotope() {
+  const base = pick([[12, 6], [16, 8], [35, 17], [238, 92], [1, 1], [40, 20]]); const [A, Z] = base;
+  const correct = nuc(A + pick([1, 2]), Z); const wrong = [nuc(A, Z + 1), nuc(A, Z - 1 || Z + 2), nuc(A + 1, Z + 1), nuc(A + 2, Z - 1 || Z + 3)];
+  return mc({ cat: 'atom', key: 'is' + A + Z, prompt: 'Which one is an isotope of ' + nameOf(Z) + '-' + A + '?', big: '<div class="bigeq">' + nuc(A, Z) + '</div>', correct, wrong, explain: '<b>Isotopes</b> are atoms of the same element (same atomic number, same number of protons) with different numbers of neutrons, so a different mass number. The bottom number must stay ' + Z + '.' });
+}
+const RADQ = [
+  ['Which radiation is stopped by a sheet of paper or your skin?', 'a'], ['Which radiation is a helium nucleus (2 protons + 2 neutrons)?', 'a'], ['Which radiation has a charge of +2?', 'a'], ['Which radiation is the most ionizing but the least penetrating?', 'a'],
+  ['Which radiation is a fast electron?', 'b'], ['Which radiation gets through paper but is stopped by a few millimetres of aluminum?', 'b'], ['Which radiation has a charge of −1?', 'b'],
+  ['Which radiation has no mass and no charge?', 'g'], ['Which radiation needs thick lead or concrete to block it?', 'g'], ['Which radiation is a high-energy electromagnetic wave?', 'g'], ['Which radiation is the most penetrating?', 'g']];
+const RADX = { a: '<b>Alpha</b> (' + PART.a + '): a heavy helium nucleus with a +2 charge. It’s the most ionizing, but paper or skin stops it.', b: '<b>Beta</b> (' + PART.b + '): a fast electron with a −1 charge. It passes through paper but a few mm of aluminum stops it.', g: '<b>Gamma</b> (' + PART.g + '): a high-energy electromagnetic wave with no mass or charge. It’s the most penetrating and needs thick lead or concrete.' };
+function qRad() {
+  const [q, k] = pick(RADQ);
+  return mc({ cat: 'radiation', key: 'rq' + q, prompt: q, big: shieldHTML(), fixed: ['Alpha', 'Beta', 'Gamma'], correct: cap(PNAME[k]), explain: RADX[k] });
+}
+function shieldHTML() { return '<div class="shield" aria-hidden="true"><span class="src">Source</span><span class="w paper"></span><span class="w al"></span><span class="w pb"></span><span class="ray ra">\u03b1</span><span class="ray rb">\u03b2</span><span class="ray rg">\u03b3</span><span class="wl" style="left:36%">Paper</span><span class="wl" style="left:60%">Aluminum</span><span class="wl" style="left:84%">Lead</span></div>'; }
+const EM = ['Radio waves', 'Microwaves', 'Infrared', 'Visible light', 'Ultraviolet', 'X-rays', 'Gamma rays'];
+function qIonizing() {
+  const r = Math.random();
+  if (r < .55) {
+    const items = [['Radio waves', 0], ['Microwaves', 0], ['Infrared (heat)', 0], ['Visible light', 0], ['X-rays', 1], ['Gamma rays', 1], ['Alpha particles', 1], ['Beta particles', 1]];
+    const [s, k] = pick(items);
+    return mc({ cat: 'radiation', key: 'ion' + s, prompt: 'Ionizing or non-ionizing radiation?', big: emHTML(s) + '<div class="scen">' + s + '</div>', fixed: ['Ionizing', 'Non-ionizing'], correct: k ? 'Ionizing' : 'Non-ionizing', explain: (k ? s + ' are <b>ionizing</b>: they carry enough energy to knock electrons off atoms, which can damage cells and DNA.' : s + ' are <b>non-ionizing</b>: they don’t carry enough energy to knock electrons off atoms. They can still heat things.') + ' Along the spectrum, energy rises from radio waves to gamma rays; high-energy UV is where it starts to become ionizing.' });
+  }
+  const set = shuffle(EM).slice(0, 4); const best = set.slice().sort((a, b) => EM.indexOf(b) - EM.indexOf(a))[0];
+  return mc({ cat: 'radiation', key: 'em' + set, prompt: 'Which of these carries the most energy?', big: emHTML(), correct: best, wrong: set.filter(x => x !== best), explain: 'From lowest to highest energy: radio, microwaves, infrared, visible light, ultraviolet, X-rays, gamma rays. Higher energy also means higher frequency and shorter wavelength. <b>' + best + '</b> is highest of these.' });
+}
+const EMS = ['Radio', 'Micro\u00adwave', 'Infra\u00adred', 'Visible', 'UV', 'X-ray', 'Gamma'];
+function emHTML(hi) { return '<div class="em">' + EM.map((e, i) => '<span class="' + (hi && hi.startsWith(e.split(' ')[0]) ? 'on' : '') + '" style="--i:' + i + '" title="' + e + '">' + EMS[i] + '</span>').join('') + '</div><div class="emlab"><span>Lower energy</span><span>Higher energy</span></div>'; }
+const HL = [['iodine-131', 8, 'days'], ['radon-222', 3.8, 'days'], ['technetium-99m', 6, 'hours'], ['cobalt-60', 5.3, 'years'], ['strontium-90', 29, 'years'], ['cesium-137', 30, 'years'], ['carbon-14', 5730, 'years'], ['polonium-210', 138, 'days'], ['tritium', 12.3, 'years']];
+const gridHTML = n => { const keep = 64 / Math.pow(2, n); return '<div class="hlg" aria-label="' + keep + ' of 64 atoms left">' + Array.from({ length: 64 }, (_, i) => '<i class="' + (i < keep ? 'on' : '') + '"></i>').join('') + '</div>'; };
+function qHalf(t) {
+  const [s, T, u] = pick(HL); const n = pick(t === 2 ? [1, 2, 3] : [2, 3, 4]); const m0 = pick([64, 80, 96, 160, 200, 320, 400, 800]); const left = m0 / Math.pow(2, n); const el = Math.round(n * T * 10) / 10;
+  const Ts = T.toLocaleString('en-CA') + ' ' + u, els = el.toLocaleString('en-CA') + ' ' + u;
+  const r = Math.random();
+  if (t === 2 && r < .4) {
+    const frac = '1/' + Math.pow(2, n);
+    return mc({ cat: 'halflife', key: 'hf' + n, prompt: 'What fraction of a radioactive sample is left after ' + n + ' half-li' + (n > 1 ? 'ves' : 'fe') + '?', big: gridHTML(n), correct: frac, wrong: ['1/' + (2 * n), '1/' + Math.pow(2, n + 1), '1/' + (n + 1), '1/' + Math.pow(2, n - 1 || 3), '1/' + (3 * n), '1/16'], explain: 'Each half-life cuts what’s left in half: ' + Array.from({ length: n }, () => '½').join(' × ') + ' = <b>' + frac + '</b>.' });
+  }
+  if (t === 2 || r < .45) return numMC({ cat: 'halflife', key: 'hm' + s + m0 + n, prompt: 'The half-life of ' + s + ' is ' + Ts + '. How much of a ' + m0 + ' g sample is left after ' + els + '?', big: gridHTML(n), val: left, unit: 'g', wrong: [m0 / (2 * n), m0 / Math.pow(2, n + 1), m0 - m0 / (2 * n), m0 / Math.pow(2, n - 1)], explain: els + ' ÷ ' + Ts + ' = ' + n + ' half-lives. Halve ' + n + ' times: ' + m0 + Array.from({ length: n }, (_, i) => ' → ' + m0 / Math.pow(2, i + 1)).join('') + ' g. <b>' + left + ' g</b> left.' });
+  if (r < .75) return numMC({ cat: 'halflife', key: 'ht' + s + m0 + n, prompt: 'The half-life of ' + s + ' is ' + Ts + '. How long until a ' + m0 + ' g sample drops to ' + left + ' g?', big: gridHTML(n), val: el, unit: u, wrong: [T * (n + 1), T * Math.pow(2, n), n > 1 ? T * (n - 1) : T * 3, T * n / 2], explain: m0 + ' → ' + left + ' g means halving ' + n + ' times (' + Array.from({ length: n }, (_, i) => m0 / Math.pow(2, i + 1)).join(' → ') + '). ' + n + ' × ' + Ts + ' = <b>' + els + '</b>.' });
+  return numMC({ cat: 'halflife', key: 'hh' + s + m0 + n, prompt: art(m0) + ' ' + m0 + ' g sample drops to ' + left + ' g in ' + els + '. What is its half-life?', big: gridHTML(n), val: T, unit: u, wrong: [el / (2 * n), el * n, el / (n + 1), el / Math.pow(2, n)], explain: m0 + ' → ' + left + ' g is ' + n + ' halvings, so ' + n + ' half-lives took ' + els + '. Half-life = ' + els + ' ÷ ' + n + ' = <b>' + Ts + '</b>. (That’s ' + s + '.)' });
+}
+const FF = [
+  ['Splitting a heavy nucleus like uranium-235 into smaller ones', 'Fission'], ['Joining two light nuclei like hydrogen into a heavier one', 'Fusion'], ['What powers the Sun and other stars', 'Fusion'],
+  ['What happens inside Canada’s CANDU nuclear reactors', 'Fission'], ['Can set off a chain reaction when released neutrons split more nuclei', 'Fission'], ['Needs temperatures of millions of degrees to happen', 'Fusion'], ['Leaves long-lived radioactive waste from used fuel', 'Fission']];
+function qFF() {
+  const [s, k] = pick(FF);
+  return mc({ cat: 'fission', key: 'ff' + s, prompt: 'Fission or fusion?', big: '<div class="scen">' + s + '</div>', fixed: ['Fission', 'Fusion'], correct: k, explain: k === 'Fission' ? '<b>Fission</b> = splitting. A neutron hits a big, unstable nucleus (like U-235), which splits into smaller nuclei, extra neutrons and a lot of energy. That’s how nuclear power plants work.' : '<b>Fusion</b> = joining. Light nuclei (like hydrogen) smash together to form heavier ones, releasing huge energy. It needs extreme heat and pressure, like inside the Sun.' });
+}
+function genNuke(t) {
+  const types = [{ w: 3, f: qRad }, { w: 2.5, f: qNotation }, { w: 2, f: qIonizing }];
+  if (t === 1) types.push({ w: 2, f: () => qDecay(1) });
+  if (t >= 2) types.push({ w: 3, f: () => qDecay(2) }, { w: 2, f: qDecayType }, { w: 3, f: () => qHalf(2) }, { w: 1.5, f: qIsotope }, { w: 1.5, f: qFF });
+  if (t >= 3) types.push({ w: 3, f: () => qHalf(3) }, { w: 2.5, f: qDecayMC });
+  return wpick(types).f();
+}
+
+const CAT_LABEL = {
+  forms: 'Energy forms', chain: 'Energy chains', impacts: 'Energy sources & impacts', efficiency: 'Efficiency',
+  coaster: 'Coaster & pendulum energy', potential: 'Potential energy (mgh)', kinetic: 'Kinetic energy (½mv²)', conservation: 'Conservation of energy',
+  heatcalc: 'Heat calculations (Q = mcΔT)', transfer: 'Conduction, convection, radiation', heatidea: 'Heat & temperature ideas',
+  atom: 'Isotopes & atomic notation', radiation: 'Alpha, beta, gamma & ionizing', decay: 'Decay equations', decaytype: 'Identifying decay', halflife: 'Half-life', fission: 'Fission & fusion'
+};
+const CAT_MOD = { forms: 'forms', chain: 'forms', impacts: 'forms', efficiency: 'forms', coaster: 'coaster', potential: 'coaster', kinetic: 'coaster', conservation: 'coaster', heatcalc: 'heat', transfer: 'heat', heatidea: 'heat', atom: 'nuke', radiation: 'nuke', decay: 'nuke', decaytype: 'nuke', halflife: 'nuke', fission: 'nuke' };
+const API = { pick, shuffle, cap, MINUS, g, num, sig, FORMS, FORM_ORDER, CHAINS, TRACKS, trackHTML, barsHTML, SUBS, symOf, nameOf, nuc, PART, PNAME, DECAYS, decayEq, HL, gridHTML, emHTML, shieldHTML, EM, genForms, genCoaster, genHeat, genNuke, qChain, qDrop, qThermo, qDecay, qHalf, qEp, qEk, qQ, CAT_LABEL, CAT_MOD };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.CORE = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const C = window.CORE;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const app = $('#app');
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+const KEY = 'physquest.v1';
+const GOAL = 150;
+const g = C.g;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const inkFor = hex => lum(hex) > .5 ? '#1a1a1a' : '#ffffff';
+const n0 = x => Math.round(x).toLocaleString('en-CA');
+
+const MODS = {
+  forms: { n: 'Energy Forms', sym: 'E', z: 1, ds: 'Forms of energy, transformations and sources', col: 'var(--forms)', ink: '#1d1600', gen: C.genForms, blitz: 1, unlock: 8, levels: ['Energy forms and two-step chains', 'Three-step chains and energy sources', 'Power plants, efficiency and impacts'] },
+  coaster: { n: 'Energy Coaster', sym: 'Eₖ', z: 2, ds: 'Potential and kinetic energy, conservation', col: 'var(--coaster)', ink: '#fff', gen: C.genCoaster, unlock: 8, levels: ['Eₚ = mgh, Eₖ = ½mv² and coaster points', 'Speed, height and unit conversions', 'Friction losses and rearranging'] },
+  heat: { n: 'Heat Lab', sym: 'Q', z: 3, ds: 'Heat, temperature and Q = mcΔT', col: 'var(--heat)', ink: '#fff', gen: C.genHeat, unlock: 8, levels: ['Q = mcΔT and heat transfer', 'Final temperature, specific heat, systems', 'Mass, kJ and grams'] },
+  nuke: { n: 'Nuclear Lab', sym: 'Ra', z: 4, ds: 'Radiation, decay, half-life, fission and fusion', col: 'var(--nuke)', ink: '#fff', gen: C.genNuke, blitz: 1, unlock: 8, levels: ['Alpha, beta, gamma and atomic notation', 'Decay equations, half-life, fission and fusion', 'Half-life problems and tougher decays'] },
+  exam: { n: 'Physics Exam', sym: 'Ex', z: 5, ds: 'Boss fight: 12 mixed questions', col: 'var(--exam)', ink: '#fff' }
+};
+const RANKS = [[0, 'Physics Rookie'], [250, 'Lab Assistant'], [600, 'Energy Technician'], [1200, 'Coaster Engineer'], [2000, 'Reactor Operator'], [3200, 'Senior Physicist'], [5000, 'Nobel Material']];
+const BADGES = [
+  { id: 'first', s: 'Sp', n: 'First Spark', d: 'Get your first answer right', c: '#2f6fde', t: S => S.cnt.right >= 1 },
+  { id: 'chain5', s: 'Cr', n: 'Chain Reaction', d: '5 right in a row', c: '#7b4fd6', t: S => S.bestCombo >= 5 },
+  { id: 'chain10', s: 'Cm', n: 'Critical Mass', d: '10 right in a row', c: '#e5382e', t: S => S.bestCombo >= 10 },
+  { id: 'chains', s: 'Em', n: 'Energy Mapper', d: 'Build 10 energy chains correctly', c: '#f5c518', bi: '#1d1600', t: S => S.cnt.chains >= 10 },
+  { id: 'coaster', s: 'Ce', n: 'Coaster Engineer', d: '20 energy and coaster questions right', c: '#2f6fde', t: S => S.cnt.coaster >= 20 },
+  { id: 'heat', s: 'Hs', n: 'Heat Seeker', d: '20 heat questions right', c: '#e5382e', t: S => S.cnt.heat >= 20 },
+  { id: 'decay', s: 'Dd', n: 'Decay Detective', d: 'Complete 10 decay equations', c: '#7b4fd6', t: S => S.cnt.decay >= 10 },
+  { id: 'half', s: 'Hl', n: 'Half-Life Hero', d: '10 half-life questions right', c: '#7b4fd6', t: S => S.cnt.half >= 10 },
+  { id: 'blitz15', s: 'Fp', n: 'Flash Point', d: 'Score 15 or more in a blitz', c: '#e5382e', t: S => Math.max(S.blitz.forms, S.blitz.nuke) >= 15 },
+  { id: 'exam', s: 'Ea', n: 'Exam Ace', d: 'Score 90% or more on the Physics Exam', c: '#2b2e36', t: S => S.exam.best >= 90 },
+  { id: 'day3', s: '3d', n: 'Regular', d: 'Practise 3 days in a row', c: '#f5c518', bi: '#1d1600', t: S => S.streak.best >= 3 },
+  { id: 'full', s: 'Fs', n: 'Full Spectrum', d: 'Unlock Level 3 in all four stations', c: '#2f6fde', t: S => ['forms', 'coaster', 'heat', 'nuke'].every(m => S.mods[m].max >= 3) }
+];
+const ICON = {
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.5-5 .2 1.8 1 2.8 2 3.2C11 8.5 11 5 12 2z" fill="#f08a24"/><path d="M12 13c.6 1.6 2.4 2.4 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1.5.9-2.5 2.4-4.3z" fill="#f5c518"/></svg>',
+  sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+/* ---------- state ---------- */
+const DEF = () => ({
+  v: 1, name: 'Player', xp: 0, today: { d: '', xp: 0, hit: false }, streak: { days: 0, last: '', best: 0 }, combo: 0, bestCombo: 0, sound: true,
+  mods: { forms: { tier: 1, max: 1, prog: 0 }, coaster: { tier: 1, max: 1, prog: 0 }, heat: { tier: 1, max: 1, prog: 0 }, nuke: { tier: 1, max: 1, prog: 0 } },
+  cats: {}, cnt: { right: 0, total: 0, chains: 0, coaster: 0, heat: 0, decay: 0, half: 0 }, badges: {}, blitz: { forms: 0, nuke: 0 }, exam: { best: 0, runs: 0 }, seen: {}, flags: {}
+});
+function merge(d, s) {
+  if (!s || typeof s !== 'object') return d;
+  for (const k in d) {
+    if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) d[k] = merge(d[k], s[k]);
+    else if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k];
+  }
+  for (const k in s) if (!(k in d)) d[k] = s[k];
+  return d;
+}
+let S = DEF();
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } };
+const dayStr = (dt = new Date()) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+const yesterday = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayStr(y); };
+function touchDay() {
+  const d = dayStr();
+  if (S.today.d !== d) S.today = { d, xp: 0, hit: false };
+  if (S.streak.last === d) return;
+  S.streak.days = S.streak.last === yesterday() ? S.streak.days + 1 : 1;
+  S.streak.last = d; S.streak.best = Math.max(S.streak.best, S.streak.days);
+}
+const curStreak = () => (S.streak.last === dayStr() || S.streak.last === yesterday()) ? S.streak.days : 0;
+const todayXP = () => S.today.d === dayStr() ? S.today.xp : 0;
+function rankOf(xp) { let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; return { i, n: RANKS[i][1], lo: RANKS[i][0], hi: RANKS[i + 1] ? RANKS[i + 1][0] : null }; }
+
+/* ---------- sound & effects ---------- */
+let AC = null;
+const SND = { ok: [[660, .1, 0], [990, .16, .08]], bad: [[196, .25, 0]], lvl: [[523, .12, 0], [659, .12, .1], [784, .12, .2], [1047, .3, .3]], tick: [[880, .05, 0]] };
+function sfx(n) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime;
+    for (const [f, d, st] of SND[n]) {
+      const o = AC.createOscillator(), gn = AC.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      gn.gain.setValueAtTime(.0001, t0 + st); gn.gain.exponentialRampToValueAtTime(.14, t0 + st + .01); gn.gain.exponentialRampToValueAtTime(.0001, t0 + st + d);
+      o.connect(gn); gn.connect(AC.destination); o.start(t0 + st); o.stop(t0 + st + d + .02);
+    }
+  } catch (e) { /* audio blocked */ }
+}
+const KIT = ['#2f6fde', '#f5c518', '#e5382e', '#7b4fd6', '#29b6e8', '#f3f4f6', '#f08a24'];
+function burst(x, y, n) {
+  if (RM.matches) return;
+  for (let i = 0; i < (n || 16); i++) {
+    const p = document.createElement('i'); p.className = 'pp';
+    p.style.cssText = 'left:' + (x - 7) + 'px;top:' + (y - 7) + 'px;--c:' + KIT[i % KIT.length];
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
+    p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 50) + 'px) scale(.3)', opacity: 0 }], { duration: 700 + Math.random() * 450, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => p.remove();
+  }
+}
+function floatXP(x, y, txt) {
+  if (RM.matches) return;
+  const f = document.createElement('div'); f.className = 'xpf'; f.textContent = txt;
+  f.style.left = Math.max(8, Math.min(window.innerWidth - 120, x)) + 'px'; f.style.top = y + 'px';
+  document.body.appendChild(f);
+  f.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-46px)', opacity: 0 }], { duration: 1000, easing: 'ease-out' }).onfinish = () => f.remove();
+}
+function toast(title, msg, sym, col, ink) {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = '<span class="bt" style="--c:' + (col || '#f5c518') + ';--bi:' + (ink || '#1d1600') + '">' + (sym || '★') + '</span><div><b>' + title + '</b><span>' + msg + '</span></div>';
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 3800);
+}
+
+/* ---------- scoring ---------- */
+function checkBadges() {
+  for (const b of BADGES) if (!S.badges[b.id] && b.t(S)) { S.badges[b.id] = dayStr(); toast('Badge earned: ' + b.n, b.d, b.s, b.c, b.bi || '#fff'); }
+}
+const COASTERCATS = ['coaster', 'potential', 'kinetic', 'conservation'], HEATCATS = ['heatcalc', 'transfer', 'heatidea'];
+function record(ok, cat, mod, tier, base, o) {
+  o = o || {};
+  touchDay();
+  const c = S.cats[cat] || (S.cats[cat] = [0, 0]); c[1]++; S.cnt.total++;
+  let gain = 0;
+  if (ok) {
+    c[0]++; S.cnt.right++; S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo);
+    if (cat === 'chain') S.cnt.chains++;
+    if (COASTERCATS.includes(cat)) S.cnt.coaster++;
+    if (HEATCATS.includes(cat)) S.cnt.heat++;
+    if (cat === 'decay') S.cnt.decay++;
+    if (cat === 'halflife') S.cnt.half++;
+    gain = Math.round(base) + (o.noBonus ? 0 : Math.min(S.combo - 1, 5) * 2);
+    addXP(gain);
+    const m = S.mods[mod];
+    if (m && !o.noTier && tier === m.max && m.max < 3) {
+      m.prog++;
+      if (m.prog >= MODS[mod].unlock) {
+        m.max++; m.prog = 0; m.tier = m.max;
+        toast('Level ' + m.max + ' unlocked', MODS[mod].n + ': ' + MODS[mod].levels[m.max - 1], MODS[mod].sym, MODS[mod].col, MODS[mod].ink);
+        sfx('lvl'); setTimeout(updTiers, 30);
+      }
+    }
+  } else S.combo = 0;
+  checkBadges(); save(); updHUD();
+  return gain;
+}
+function addXP(n) {
+  const r0 = rankOf(S.xp).i;
+  S.xp += n; S.today.xp += n;
+  if (rankOf(S.xp).i > r0) { toast('Rank up!', 'You’re now a ' + rankOf(S.xp).n + '.', '↑', '#f5c518'); sfx('lvl'); }
+  if (!S.today.hit && S.today.xp >= GOAL) { S.today.hit = true; toast('Daily goal reached', GOAL + ' XP today. Nice work.', '✓', '#2f6fde', '#fff'); }
+}
+const chainText = () => S.combo >= 2 ? 'Chain reaction ×' + S.combo + ' · +' + Math.min(S.combo, 5) * 2 + ' bonus next' : '2 in a row starts a chain';
+function updHUD() {
+  const r = rankOf(S.xp);
+  $('#rkName').textContent = r.n;
+  $('#rkXP').textContent = S.xp.toLocaleString('en-CA') + ' XP';
+  $('#xpN').textContent = S.xp.toLocaleString('en-CA');
+  $('#rkBar').style.width = (r.hi ? (S.xp - r.lo) / (r.hi - r.lo) * 100 : 100) + '%';
+  $('#rkWrap').title = r.hi ? (r.hi - S.xp) + ' XP to ' + RANKS[r.i + 1][1] : 'Top rank';
+  $('#stN').textContent = curStreak();
+  const sb = $('#sndBtn'); sb.innerHTML = S.sound ? ICON.on : ICON.off; sb.setAttribute('aria-pressed', S.sound); sb.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off');
+  const ch = $('.chain'); if (ch && cur && cur.mode === 'practice') { ch.textContent = chainText(); ch.classList.toggle('hot', S.combo >= 3); }
+}
+
+/* ---------- routing ---------- */
+let view = 'home', cur = null, bl = null, ex = null, timer = 0, recent = [];
+function go() {
+  clearInterval(timer); bl = null; cur = null;
+  const h = location.hash.slice(1);
+  view = (MODS[h] || h === 'report') ? h : 'home';
+  if (view !== 'exam') ex = null;
+  closeOv(true);
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  if (view === 'home') renderHome();
+  else if (view === 'report') renderReport();
+  else if (view === 'exam') renderExam();
+  else renderMod();
+}
+
+/* ---------- home ---------- */
+function tileHTML(k, m) {
+  const st = S.mods[k]; let lv, bar = '', dots = '';
+  if (k === 'exam') lv = S.exam.runs ? 'Best score ' + S.exam.best + '%' : 'Not attempted yet';
+  else {
+    lv = st.max >= 3 ? 'All 3 levels unlocked' : 'Level ' + st.max + ' · ' + st.prog + '/' + m.unlock + ' to unlock ' + (st.max + 1);
+    if (st.max < 3) bar = '<span class="meter"><i style="width:' + st.prog / m.unlock * 100 + '%"></i></span>';
+    dots = '<span class="dots" aria-hidden="true">' + [1, 2, 3].map(i => '<i class="' + (i <= st.max ? 'on' : '') + '"></i>').join('') + '</span>';
+  }
+  return '<a class="tile t-' + k + '" href="#' + k + '" style="--c:' + m.col + ';--ci:' + m.ink + '"><span class="z">' + m.z + '</span>' + dots + '<span class="sym">' + m.sym + '</span><span class="nm">' + m.n + '</span><span class="ds">' + m.ds + '</span><span class="lv">' + lv + '</span>' + bar + '</a>';
+}
+function weakest(n) { return Object.keys(C.CAT_LABEL).filter(k => S.cats[k] && S.cats[k][1] >= 3).map(k => ({ k, a: S.cats[k][0] / S.cats[k][1] })).sort((a, b) => a.a - b.a).slice(0, n); }
+function focusHTML() {
+  const w = weakest(3);
+  if (!w.length) return '<p class="small" style="margin:0">Your weakest skills show up here after a few questions.</p><a class="fitem" href="#forms"><b>Start with Energy Forms</b><span>Recommended</span><span class="small" style="grid-column:1/-1;white-space:normal">Knowing the forms of energy and how they change makes the calculations in the other stations make sense.</span></a>';
+  return '<div class="focus">' + w.map(x => { const p = Math.round(x.a * 100); const m = C.CAT_MOD[x.k]; return '<a class="fitem" href="#' + m + '" style="--acc:' + MODS[m].col + '"><b>' + C.CAT_LABEL[x.k] + '</b><span>' + p + '% right · ' + MODS[m].n + '</span><span class="meter"><i style="width:' + p + '%"></i></span></a>'; }).join('') + '</div>';
+}
+function badgeHTML(b) { const got = S.badges[b.id]; return '<div class="badge ' + (got ? '' : 'locked') + '"><span class="bt" style="--c:' + b.c + ';--bi:' + (b.bi || '#fff') + '">' + b.s + '</span><div><b>' + b.n + '</b><span>' + b.d + '</span></div></div>'; }
+function renderHome() {
+  const tx = todayXP(), earned = BADGES.filter(b => S.badges[b.id]).length;
+  const shown = BADGES.filter(b => S.badges[b.id]).concat(BADGES.filter(b => !S.badges[b.id])).slice(0, 4);
+  app.innerHTML = '<section class="band"><div class="wrap">' +
+    '<div class="hello"><div><h1>Hey ' + esc(S.name) + ', pick a station</h1><p class="lede">Each right answer earns XP. Get several right in a row for a chain-reaction bonus. Every station starts easy and unlocks harder levels as you improve.</p></div>' +
+    '<div class="goal"><div class="gl"><b>Today’s goal</b><span>' + tx + ' / ' + GOAL + ' XP</span></div><span class="meter"><i style="width:' + Math.min(100, tx / GOAL * 100) + '%"></i></span><div class="gl2"><span>' + curStreak() + '-day streak</span><span>Best chain: ' + S.bestCombo + '</span></div></div></div>' +
+    '<div class="board">' + Object.keys(MODS).map(k => tileHTML(k, MODS[k])).join('') + '</div></div></section>' +
+    '<section class="band band2"><div class="wrap split"><div class="panel"><h2>Focus next</h2>' + focusHTML() + '</div>' +
+    '<div class="panel"><h2>Badges <small>' + earned + ' of ' + BADGES.length + '</small></h2><div class="badges">' + shown.map(badgeHTML).join('') + '</div><a class="btn" href="#report">Full lab report</a></div></div></section>';
+}
+
+/* ---------- module view ---------- */
+function renderMod() {
+  const m = MODS[view];
+  app.innerHTML = '<section class="band" style="--acc:' + m.col + ';--accink:' + m.ink + '"><div class="wrap">' +
+    '<a class="back" href="#home">' + ICON.back + 'All stations</a>' +
+    '<div class="mhead"><span class="mtile">' + m.sym + '</span><div><h1>' + m.n + '</h1><p>' + m.ds + '</p></div><div class="mact"><button class="btn" data-act="lesson">Lesson</button>' + (m.blitz ? '<button class="btn" data-act="blitz">60-second blitz</button>' : '') + '</div></div>' +
+    '<div class="mbar"><div class="tiers" role="group" aria-label="Level" id="tiers"></div><div class="unlock" id="unlock"></div></div>' +
+    '<div class="stage" id="stage"></div></div></section>';
+  updTiers();
+  nextQ();
+  if (!S.seen[view]) { S.seen[view] = 1; save(); openLesson(view); }
+}
+function updTiers() {
+  if (!MODS[view] || view === 'exam' || !$('#tiers')) return;
+  const st = S.mods[view], m = MODS[view];
+  $('#tiers').innerHTML = [1, 2, 3].map(t => '<button class="tier" data-act="tier" data-t="' + t + '" aria-pressed="' + (t === st.tier) + '"' + (t > st.max ? ' disabled title="Locked"' : '') + '>' + (t > st.max ? ICON.lock : '') + 'Level ' + t + '</button>').join('');
+  $('#unlock').innerHTML = '<span><b>Level ' + st.tier + ':</b> ' + m.levels[st.tier - 1] + '</span>' + (st.max < 3 ? (st.tier === st.max ? '<span class="ul"><span class="meter"><i style="width:' + st.prog / m.unlock * 100 + '%"></i></span>' + st.prog + '/' + m.unlock + ' right to unlock Level ' + (st.max + 1) + '</span>' : '<span class="ul">Play Level ' + st.max + ' to unlock the next one</span>') : '');
+}
+function nextQ() {
+  const m = MODS[view], t = S.mods[view].tier; let q;
+  for (let i = 0; i < 10; i++) { q = m.gen(t); if (!recent.includes(q.key)) break; }
+  recent = [q.key].concat(recent).slice(0, 12);
+  cur = { q, mod: view, t, mode: 'practice', done: false, el: $('#stage') };
+  drawQ(cur);
+}
+function drawQ(ctx) {
+  const k = ctx.q.kind;
+  if (k === 'mc') drawMC(ctx);
+  else if (k === 'chain') drawChain(ctx);
+  else if (k === 'drop') drawDrop(ctx);
+  else if (k === 'thermo') drawThermo(ctx);
+  else drawDecay(ctx);
+}
+function qtopHTML(ctx) {
+  if (ctx.mode === 'blitz') return '';
+  const right = ctx.mode === 'exam' ? '<span>Question ' + (ex.i + 1) + ' of ' + ex.n + '</span>' : '<span class="chain' + (S.combo >= 3 ? ' hot' : '') + '">' + chainText() + '</span>';
+  return '<div class="qtop"><span>' + (ctx.mode === 'exam' ? MODS[ctx.mod].n + ' · ' : '') + C.CAT_LABEL[ctx.q.cat] + '</span>' + right + '</div>';
+}
+const BASE = (ctx, interactive) => ctx.mode === 'exam' ? 15 : (interactive ? [0, 12, 16, 22] : [0, 10, 15, 20])[ctx.t];
+const XOPT = ctx => ctx.mode === 'exam' ? { noTier: true } : null;
+
+/* multiple choice */
+function drawMC(ctx) {
+  const q = ctx.q, n = q.options.length;
+  const stack = q.wide || !q.big;
+  const cls = q.chart ? 'chart' : q.wide ? 'wide' : (n === 2 ? 'n2' : n === 3 ? 'n3' : '');
+  ctx.el.innerHTML = qtopHTML(ctx) + '<div class="qgrid' + (stack ? ' stack' : '') + '"><div><p class="prompt">' + q.prompt + '</p>' + (q.big ? '<div class="big">' + q.big + '</div>' : '') + '</div>' +
+    '<div><div class="opts ' + cls + '">' + q.options.map((o, i) => '<button class="opt" data-act="ans" data-i="' + i + '"><span class="k">' + (i + 1) + '</span><span class="ot">' + o + '</span></button>').join('') + '</div><div class="fb" hidden></div></div></div>';
+}
+function answerMC(i) {
+  const ctx = cur; if (!ctx || ctx.done || ctx.q.kind !== 'mc') return;
+  ctx.done = true;
+  const q = ctx.q, ok = i === q.answer, btns = $$('.opt', ctx.el);
+  btns.forEach((b, j) => { b.disabled = true; if (j === q.answer) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
+  if (ctx.mode === 'blitz') return blitzAnswer(ok, q);
+  const gain = record(ok, q.cat, ctx.mod, ctx.t, BASE(ctx), XOPT(ctx));
+  const r = btns[i].getBoundingClientRect();
+  if (ok) { sfx('ok'); burst(r.left + r.width / 2, r.top + r.height / 2); floatXP(r.right - 90, r.top - 4, '+' + gain + ' XP'); }
+  else { sfx('bad'); btns[i].classList.add('shake'); }
+  afterAnswer(ctx, ok, q.explain, gain);
+}
+const PRAISE = ['Nailed it', 'Correct', 'Exactly right', 'Yes!', 'Spot on', 'You got it'];
+function afterAnswer(ctx, ok, explain, gain) {
+  if (ctx.mode === 'exam') examHit(ok);
+  const fb = $('.fb', ctx.el); fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  const last = ctx.mode === 'exam' && ex.i + 1 >= ex.n;
+  fb.innerHTML = '<h3>' + (ok ? C.pick(PRAISE) + '<span class="gain">+' + gain + ' XP</span>' : 'Not quite. Here’s how it works:') + '</h3><p>' + explain + '</p><div class="fbrow"><button class="btn pri" data-act="next">' + (last ? 'See results' : 'Next question') + ' <kbd>Enter</kbd></button></div>';
+  const nb = $('[data-act=next]', fb);
+  try { nb.focus({ preventScroll: true }); } catch (e) { nb.focus(); }
+  const r = fb.getBoundingClientRect();
+  if (r.bottom > window.innerHeight) fb.scrollIntoView({ block: 'end', behavior: RM.matches ? 'auto' : 'smooth' });
+}
+function advance() {
+  if (!cur || !cur.done) return;
+  if (cur.mode === 'exam') examNext();
+  else if (cur.mode === 'practice') nextQ();
+}
+function finishInteractive(ctx, ok, cat, explain, anchor) {
+  ctx.done = true;
+  $$('.stage [data-act]:not([data-act=next])', document).forEach(b => { if (b.closest('.stage') === ctx.el) b.disabled = true; });
+  $$('input[type=range]', ctx.el).forEach(i => i.disabled = true);
+  const gain = record(ok, cat, ctx.mod, ctx.t, BASE(ctx, 1), XOPT(ctx));
+  const r = (anchor || ctx.el).getBoundingClientRect();
+  if (ok) { sfx('ok'); burst(r.left + r.width / 2, r.top + Math.min(r.height / 2, 120), 22); floatXP(r.left + r.width / 2 - 30, r.top, '+' + gain + ' XP'); } else sfx('bad');
+  afterAnswer(ctx, ok, explain, gain);
+}
+
+/* energy chain builder */
+function drawChain(ctx) {
+  const q = ctx.q; ctx.sel = [];
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p><p class="small" style="margin:-6px 0 12px">Tap the energy forms in order, from where the energy starts to where it ends up. Tap a filled box to clear it.</p>' +
+    '<div class="chainrow" id="slots"></div><div class="chips">' + C.FORM_ORDER.map(k => '<button class="fchip" data-act="pickf" data-k="' + k + '" style="--c:' + C.FORMS[k][1] + '"><i></i>' + C.FORMS[k][0] + '</button>').join('') + '</div>' +
+    '<div class="fbrow" style="margin-top:14px"><button class="btn acc" data-act="ccheck" disabled>Check chain</button></div><div class="fb" hidden></div>';
+  updChain(ctx);
+}
+function updChain(ctx) {
+  const n = ctx.q.ch.c.length;
+  $('#slots').innerHTML = Array.from({ length: n }, (_, i) => {
+    const k = ctx.sel[i];
+    const box = k ? '<button class="slot full" data-act="unslot" data-i="' + i + '" style="--c:' + C.FORMS[k][1] + ';--bi:' + inkFor(C.FORMS[k][1]) + '" aria-label="Remove ' + C.FORMS[k][0] + '">' + C.FORMS[k][0] + '</button>' : '<span class="slot">' + (i === 0 ? 'Starts as…' : i === n - 1 ? 'Ends as…' : 'Then…') + '</span>';
+    return (i ? '<span class="arr">→</span>' : '') + box;
+  }).join('');
+  const b = $('[data-act=ccheck]', ctx.el); if (b) b.disabled = ctx.done || ctx.sel.length < n;
+}
+function chainCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const ch = ctx.q.ch, ok = ctx.sel.join() === ch.c.join();
+  const right = ch.c.map(k => '<span class="mini" style="--c:' + C.FORMS[k][1] + ';--bi:' + inkFor(C.FORMS[k][1]) + '">' + C.FORMS[k][0] + '</span>').join(' → ');
+  finishInteractive(ctx, ok, 'chain', (ok ? '' : 'The chain is ' + right + '. ') + ctx.q.explain, $('#slots'));
+}
+
+function placeLab(svg, lab, x, y) {
+  const m = svg && svg.getScreenCTM(); if (!m) return;
+  const r = svg.parentNode.getBoundingClientRect();
+  lab.style.left = (m.a * x + m.e - r.left) + 'px'; lab.style.top = (m.d * y + m.f - r.top) + 'px';
+}
+window.addEventListener('resize', () => { if (!cur || !cur.q) return; if (cur.q.kind === 'drop') updDrop(cur); else if (cur.q.kind === 'thermo') updThermo(cur); });
+/* coaster designer */
+function dropSVG() {
+  return '<svg viewBox="0 0 480 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:light-dark(#dbe8ff,#16213a)"/><stop offset="1" style="stop-color:light-dark(#f4f8ff,#1c2433)"/></linearGradient></defs>' +
+    '<rect width="480" height="260" style="fill:url(#sky)"/><path id="hill" class="trk-fill"/><path id="rail" class="trk-rail"/><line x1="0" x2="480" y1="236" y2="236" class="trk-ground"/>' +
+    '<line id="hline" x1="26" x2="26" y1="236" y2="60" class="hline"/><path id="harrow" class="harrow"/>' +
+    '<g id="dcart"><rect x="-18" y="-16" width="36" height="18" rx="5" class="cart"/><circle cx="-9" cy="3" r="5" class="wheel"/><circle cx="9" cy="3" r="5" class="wheel"/></g></svg>';
+}
+const HMAX = 40;
+function drawDrop(ctx) {
+  const q = ctx.q, exam = ctx.mode === 'exam'; ctx.h = q.h === 10 ? 20 : 10;
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p>' +
+    '<div class="lab2"><div class="fig2">' + dropSVG() + '<span class="flab" id="hlab"></span></div><div class="readout">' +
+    '<div class="ro target"><span>Target speed at the bottom</span><b>' + q.v.toFixed(1) + ' m/s</b></div>' +
+    '<div class="ro"><span>Car mass</span><b>' + q.m + ' kg</b></div>' +
+    '<div class="ro"><span>Drop height</span><b id="ro-h"></b></div>' +
+    (exam ? '<p class="small" style="margin:0">Exam mode: no speed readout. Use h = v² ÷ 2g.</p>' : '<div class="ro"><span>E<sub>p</sub> at the top = mgh</span><b id="ro-ep"></b></div><div class="ro" id="ro-vrow"><span>Speed at the bottom = √(2gh)</span><b id="ro-v"></b></div>') +
+    '<div class="slider"><button class="rb" data-act="hstep" data-d="-1" aria-label="Lower">−</button><input type="range" id="hsl" min="1" max="' + HMAX + '" step="1" value="' + ctx.h + '" aria-label="Drop height in metres"><button class="rb" data-act="hstep" data-d="1" aria-label="Higher">+</button></div>' +
+    '<button class="btn acc" data-act="dcheck">Check height</button></div></div><div class="fb" hidden></div>';
+  updDrop(ctx);
+}
+function updDrop(ctx) {
+  const h = ctx.h, y = 236 - h / HMAX * 176, xTop = 70;
+  $('#hill').setAttribute('d', 'M0 ' + y + ' L' + xTop + ' ' + y + ' C' + (xTop + 120) + ' ' + y + ' ' + 250 + ' 236 ' + 400 + ' 236 L480 236 L480 260 L0 260Z');
+  $('#rail').setAttribute('d', 'M0 ' + y + ' L' + xTop + ' ' + y + ' C' + (xTop + 120) + ' ' + y + ' ' + 250 + ' 236 ' + 400 + ' 236 L480 236');
+  $('#dcart').setAttribute('transform', 'translate(' + (xTop - 22) + ' ' + (y - 6) + ')');
+  $('#hline').setAttribute('y2', y); $('#harrow').setAttribute('d', 'M20 ' + (y + 10) + 'L26 ' + y + 'L32 ' + (y + 10));
+  $('#hlab').textContent = 'h = ' + h + ' m'; placeLab($('.fig2 svg', ctx.el), $('#hlab'), 34, y);
+  $('#ro-h').textContent = h + ' m'; $('#hsl').value = h;
+  if (ctx.mode !== 'exam') {
+    const v = Math.sqrt(2 * g * h);
+    $('#ro-ep').textContent = n0(ctx.q.m * g * h) + ' J'; $('#ro-v').textContent = v.toFixed(1) + ' m/s';
+    $('#ro-vrow').classList.toggle('hit', v.toFixed(1) === ctx.q.v.toFixed(1));
+  }
+}
+function dropCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const ok = ctx.h === ctx.q.h;
+  finishInteractive(ctx, ok, 'conservation', (ok ? '' : 'You set ' + ctx.h + ' m. ') + ctx.q.explain, $('.fig2', ctx.el));
+}
+
+/* thermometer */
+function thermoSVG() {
+  return '<svg viewBox="0 0 300 280" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="60" y="18" width="28" height="226" rx="14" class="tube"/><circle cx="74" cy="248" r="24" class="bulb"/><rect id="tfill" x="66" width="16" rx="8" class="tfill"/><circle cx="74" cy="248" r="17" class="tfill"/>' +
+    Array.from({ length: 13 }, (_, i) => '<line x1="92" x2="' + (i % 5 === 0 ? 108 : 100) + '" y1="' + (232 - i * 16.5) + '" y2="' + (232 - i * 16.5) + '" class="tick"/>').join('') +
+    '<path d="M160 90h110l-8 160a12 12 0 0 1-12 11h-70a12 12 0 0 1-12-11z" class="beaker"/><path id="liq" d="M166 140h98l-6 108a8 8 0 0 1-8 7h-70a8 8 0 0 1-8-7z"/><path d="M156 86h118" class="beaker-rim"/></svg>';
+}
+const TMAX = 120;
+function drawThermo(ctx) {
+  const q = ctx.q, exam = ctx.mode === 'exam'; ctx.T = q.Ti;
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p>' +
+    '<div class="lab2"><div class="fig2 thermo">' + thermoSVG() + '<span class="flab tl2" id="tlab"></span></div><div class="readout">' +
+    '<div class="ro target"><span>Heat added</span><b>' + q.Q.toLocaleString('en-CA') + ' J</b></div>' +
+    '<div class="ro"><span>m · c</span><b>' + q.m + ' kg · ' + q.c.toLocaleString('en-CA') + ' J/kg·°C</b></div>' +
+    '<div class="ro"><span>Final temperature</span><b id="ro-t"></b></div>' +
+    (exam ? '<p class="small" style="margin:0">Exam mode: no heat readout. Use ΔT = Q ÷ mc.</p>' : '<div class="ro"><span>ΔT</span><b id="ro-dt"></b></div><div class="ro" id="ro-qrow"><span>Q = mcΔT</span><b id="ro-q"></b></div>') +
+    '<div class="slider"><button class="rb" data-act="tstep" data-d="-1" aria-label="Colder">−</button><input type="range" id="tsl" min="' + q.Ti + '" max="' + Math.min(TMAX, q.Ti + 80) + '" step="1" value="' + q.Ti + '" aria-label="Final temperature"><button class="rb" data-act="tstep" data-d="1" aria-label="Hotter">+</button></div>' +
+    '<button class="btn acc" data-act="tcheck">Check temperature</button></div></div><div class="fb" hidden></div>';
+  updThermo(ctx);
+}
+function updThermo(ctx) {
+  const q = ctx.q, T = ctx.T, top = 232 - T / TMAX * 198;
+  const f = $('#tfill'); f.setAttribute('y', top); f.setAttribute('height', 248 - top);
+  $('#liq').style.fill = 'color-mix(in srgb, #e5382e ' + Math.max(0, Math.min(100, T)) + '%, #2f6fde)';
+  $('#tlab').textContent = T + ' °C'; placeLab($('.fig2 svg', ctx.el), $('#tlab'), 114, top);
+  $('#ro-t').textContent = T + ' °C'; $('#tsl').value = T;
+  if (ctx.mode !== 'exam') {
+    const dT = T - q.Ti, Q = q.m * q.c * dT;
+    $('#ro-dt').textContent = T + ' − ' + q.Ti + ' = ' + dT + ' °C'; $('#ro-q').textContent = n0(Q) + ' J';
+    $('#ro-qrow').classList.toggle('hit', dT === q.dT);
+  }
+}
+function thermoCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const ok = ctx.T === ctx.q.Ti + ctx.q.dT;
+  finishInteractive(ctx, ok, 'heatcalc', (ok ? '' : 'You set ' + ctx.T + ' °C. ') + ctx.q.explain, $('.fig2', ctx.el));
+}
+
+/* decay builder */
+function drawDecay(ctx) {
+  const d = ctx.q.d, exam = ctx.mode === 'exam'; ctx.A = d.A; ctx.Z = d.Z;
+  const step = (k, dlt, lab) => '<button class="rb" data-act="dstep" data-k="' + k + '" data-d="' + dlt + '" aria-label="' + lab + '">' + (dlt > 0 ? '+' : '−') + '</button>';
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + ctx.q.prompt + '</p><p class="small" style="margin:-6px 0 12px">Set the mass number (top) and atomic number (bottom) of the new nucleus. The element comes from the atomic number.</p>' +
+    '<div class="dlab">' + C.nuc(d.A, d.Z) + '<i>→</i><div class="dbox"><div class="dnums"><div class="dnum">' + step('A', -1, 'Lower mass number') + '<output id="dA"></output>' + step('A', 1, 'Raise mass number') + '</div><div class="dnum">' + step('Z', -1, 'Lower atomic number') + '<output id="dZ"></output>' + step('Z', 1, 'Raise atomic number') + '</div></div><span class="dsym" id="dS"></span><span class="dname" id="dN"></span></div><i>+</i>' + C.PART[d.t] + '</div>' +
+    (exam ? '' : '<div class="dcheck"><div class="dck" id="ckA"></div><div class="dck" id="ckZ"></div></div>') +
+    '<div class="fbrow" style="margin-top:14px"><button class="btn acc" data-act="dcheck">Check nucleus</button></div><div class="fb" hidden></div>';
+  updDecay(ctx);
+}
+function updDecay(ctx) {
+  const d = ctx.q.d, pA = d.t === 'a' ? 4 : 0, pZ = d.t === 'a' ? 2 : -1;
+  $('#dA').textContent = ctx.A; $('#dZ').textContent = ctx.Z;
+  $('#dS').textContent = C.symOf(ctx.Z); $('#dN').textContent = C.nameOf(ctx.Z) ? C.nameOf(ctx.Z) + '-' + ctx.A : '';
+  if (ctx.mode === 'exam') return;
+  const row = (el, lab, P, D, X) => { const ok = P === D + X; el.className = 'dck ' + (ok ? 'ok' : 'no'); el.innerHTML = '<span>' + lab + '</span><b>' + P + '</b><span>' + (ok ? '=' : '≠') + '</span><b>' + D + ' + ' + (X < 0 ? '(' + C.MINUS + Math.abs(X) + ')' : X) + '</b><span class="small">' + (ok ? 'balanced' : 'not balanced yet') + '</span>'; };
+  row($('#ckA'), 'Mass numbers (top):', d.A, ctx.A, pA);
+  row($('#ckZ'), 'Atomic numbers (bottom):', d.Z, ctx.Z, pZ);
+}
+function decayCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const d = ctx.q.d, ok = ctx.A === d.dA && ctx.Z === d.dZ;
+  finishInteractive(ctx, ok, 'decay', ctx.q.explain, $('.dlab', ctx.el));
+}
+
+/* ---------- blitz ---------- */
+function blitzStart() {
+  if (!MODS[view] || !MODS[view].blitz) return;
+  clearInterval(timer);
+  const mod = view, t = S.mods[mod].max;
+  bl = { mod, t, end: performance.now() + 60000, score: 0, miss: [], n: 0 };
+  $('#stage').innerHTML = '<div class="bhead"><span class="bscore" id="bsc">0</span><span>right</span><span class="timer"><i id="btm" style="width:100%"></i></span><span class="bsec" id="bsec">60</span></div><div id="bq"></div>';
+  timer = setInterval(blitzTick, 100);
+  blitzQ();
+}
+function blitzQ() {
+  let q; for (let i = 0; i < 30; i++) { q = MODS[bl.mod].gen(bl.t); if (q.kind === 'mc') break; }
+  cur = { q, mode: 'blitz', mod: bl.mod, t: bl.t, done: false, el: $('#bq') };
+  drawMC(cur);
+}
+function blitzAnswer(ok, q) {
+  bl.n++;
+  if (ok) { bl.score++; sfx('ok'); } else { sfx('bad'); bl.miss.push(q); }
+  record(ok, q.cat, bl.mod, bl.t, 5, { noBonus: true });
+  $('#bsc').textContent = bl.score;
+  const b = bl; setTimeout(() => { if (bl === b) blitzQ(); }, ok ? 260 : 1100);
+}
+function blitzTick() {
+  if (!bl) { clearInterval(timer); return; }
+  const left = Math.max(0, bl.end - performance.now());
+  $('#btm').style.width = (left / 600) + '%'; $('#bsec').textContent = Math.ceil(left / 1000);
+  if (left <= 0) blitzEnd();
+}
+function blitzEnd() {
+  clearInterval(timer);
+  const b = bl; bl = null; cur = null;
+  const prev = S.blitz[b.mod]; if (b.score > prev) S.blitz[b.mod] = b.score;
+  checkBadges(); save(); sfx('lvl');
+  $('#stage').innerHTML = '<div class="results"><div><span class="small">Blitz over</span><div class="bigscore">' + b.score + '</div><p style="margin:0">right out of ' + b.n + ' tried. ' + (b.score > prev ? '<b>New personal best!</b>' : 'Your best is ' + prev + '.') + '</p></div>' +
+    (b.miss.length ? '<div class="miss"><h3>Review what you missed</h3>' + b.miss.map(q => '<details><summary>' + q.prompt + '</summary>' + (q.big && q.big.length < 1200 ? '<div class="big" style="min-height:0;margin:8px 0">' + q.big + '</div>' : '') + '<p><b>Answer: ' + q.options[q.answer] + '</b></p><p>' + q.explain + '</p></details>').join('') + '</div>' : '<p>No misses. Clean run!</p>') +
+    '<div class="fbrow"><button class="btn acc" data-act="blitz">Play again</button><button class="btn" data-act="practice">Back to practice</button></div></div>';
+}
+
+/* ---------- exam ---------- */
+function bossSVG(hp, cls) {
+  const col = hp > 4 ? '#f5c518' : '#e5382e';
+  const cells = Array.from({ length: 12 }, (_, i) => '<rect x="' + (24 + i * 13.5) + '" y="34" width="10" height="72" rx="3" fill="' + (i < hp ? col : 'none') + '" stroke="' + (i < hp ? 'none' : 'currentColor') + '" stroke-opacity=".25"/>').join('');
+  const face = hp <= 3 ? '<path d="M66 52l14 12M80 52l-14 12M124 52l14 12M138 52l-14 12" stroke="#15171b" stroke-width="5" stroke-linecap="round"/>'
+    : '<circle cx="74" cy="60" r="12" fill="#fff" stroke="#15171b" stroke-width="3"/><circle cx="130" cy="60" r="12" fill="#fff" stroke="#15171b" stroke-width="3"/><circle cx="77" cy="63" r="5" fill="#15171b"/><circle cx="127" cy="63" r="5" fill="#15171b"/><path d="M58 40l26 10M146 40l-26 10" stroke="#15171b" stroke-width="5" stroke-linecap="round"/>';
+  return '<svg class="bossv ' + (cls || '') + '" viewBox="0 0 220 140" role="img" aria-label="The Overcharged Battery"><rect x="12" y="22" width="180" height="96" rx="16" style="fill:light-dark(#eef1f6,#22262e)" stroke="currentColor" stroke-width="5"/><rect x="192" y="50" width="16" height="40" rx="5" fill="currentColor"/>' + cells + face + '<path d="M80 96l8-8 8 8 8-8 8 8 8-8 8 8" fill="none" stroke="#15171b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M102 2l-10 16h10l-8 14 18-20h-10l8-10z" fill="#f5c518" stroke="#15171b" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+function renderExam() {
+  if (ex && ex.qs) return examDraw();
+  app.innerHTML = '<section class="band" style="--acc:var(--coaster);--accink:#fff"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'All stations</a>' +
+    '<div class="boss"><div>' + bossSVG(12) + '</div><div><h1>Physics Exam</h1><p class="lede">Twelve mixed questions from all four stations, at the highest level you’ve unlocked in each. The interactive puzzles hide their live readouts, so you have to do the math. Every right answer drains one cell from the Overcharged Battery.</p>' +
+    '<div class="fbrow" style="margin-top:18px"><button class="btn acc big" data-act="examStart">Start the exam</button></div>' +
+    '<p class="small">' + (S.exam.runs ? 'Best score: ' + S.exam.best + '% over ' + S.exam.runs + ' attempt' + (S.exam.runs > 1 ? 's' : '') + '.' : 'Score 90% or more for the Exam Ace badge and 100 bonus XP.') + '</p></div></div></div></section>';
+}
+function examStart() {
+  const qs = [];
+  const add = (mod, gen, n) => { let tries = 0; const t = S.mods[mod].max; while (qs.filter(x => x.mod === mod).length < n && tries++ < 60) { const q = gen(t); if (!qs.some(x => x.q.key === q.key)) qs.push({ mod, q }); } };
+  add('forms', C.genForms, 3); add('coaster', C.genCoaster, 3); add('heat', C.genHeat, 3); add('nuke', C.genNuke, 3);
+  ex = { i: 0, n: qs.length, right: 0, qs: C.shuffle(qs) };
+  examDraw();
+}
+function examDraw() {
+  const item = ex.qs[ex.i];
+  app.innerHTML = '<section class="band" style="--acc:var(--coaster);--accink:#fff"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'Leave exam</a>' +
+    '<div class="bstrip"><div id="bossmini">' + bossSVG(ex.n - ex.right) + '</div><div><div class="bname"><b>The Overcharged Battery</b><span>' + (ex.n - ex.right) + ' cells left</span></div><div class="hp">' + Array.from({ length: ex.n }, (_, i) => '<i class="' + (i >= ex.n - ex.right ? 'gone' : '') + '"></i>').join('') + '</div></div></div>' +
+    '<div class="stage" id="stage"></div></div></section>';
+  cur = { q: item.q, mod: item.mod, t: S.mods[item.mod].max, mode: 'exam', done: false, el: $('#stage') };
+  drawQ(cur);
+}
+function examHit(ok) {
+  if (ok) ex.right++;
+  const hp = ex.n - ex.right;
+  $('#bossmini').innerHTML = bossSVG(hp, ok ? 'hit' : '');
+  $('.bname span').textContent = hp + ' cells left';
+  $$('.hp i').forEach((x, i) => x.classList.toggle('gone', i >= hp));
+}
+function examNext() {
+  ex.i++;
+  if (ex.i < ex.n) { examDraw(); window.scrollTo(0, 0); return; }
+  const pct = Math.round(ex.right / ex.n * 100), prev = S.exam.best;
+  S.exam.runs++; S.exam.best = Math.max(S.exam.best, pct);
+  if (pct >= 90) addXP(100);
+  checkBadges(); save(); updHUD(); sfx('lvl');
+  const hp = ex.n - ex.right, win = ex.right >= 9;
+  const verdict = pct >= 90 ? 'Battery fully drained. You’re exam ready.' : pct >= 75 ? 'Battery defeated! Solid work.' : pct >= 50 ? 'The battery survives with ' + hp + ' cells. Getting there.' : 'The battery wins this round. Train a bit more and come back.';
+  app.innerHTML = '<section class="band" style="--acc:var(--coaster);--accink:#fff"><div class="wrap"><div class="boss"><div>' + bossSVG(hp, win ? 'hit' : '') + '</div><div><span class="small">Physics Exam results</span><div class="results"><div class="bigscore">' + pct + '%</div></div><h2>' + verdict + '</h2><p class="lede">' + ex.right + ' of ' + ex.n + ' right. ' + (pct > prev ? 'New best score!' : 'Best so far: ' + prev + '%.') + (pct >= 90 ? ' +100 bonus XP.' : '') + '</p>' +
+    '<div class="fbrow" style="margin-top:16px"><button class="btn acc" data-act="examStart">Try again</button><a class="btn" href="#home">Back to stations</a><a class="btn" href="#report">Lab report</a></div></div></div></div></section>';
+  if (win) { const r = $('.bossv').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 30); }
+  ex = null; cur = null;
+}
+
+/* ---------- report ---------- */
+function renderReport() {
+  const acc = S.cnt.total ? Math.round(S.cnt.right / S.cnt.total * 100) : 0, r = rankOf(S.xp);
+  const stats = [[S.xp.toLocaleString('en-CA'), 'XP earned'], [r.n, 'Rank'], [acc + '%', 'Accuracy'], [S.cnt.total, 'Questions tried'], [S.bestCombo, 'Best chain'], [S.cnt.decay, 'Decays completed'], [curStreak(), 'Day streak'], [S.exam.runs ? S.exam.best + '%' : 'None yet', 'Best exam']];
+  const skills = Object.keys(C.CAT_LABEL).map(k => {
+    const c = S.cats[k] || [0, 0], p = c[1] ? Math.round(c[0] / c[1] * 100) : 0, m = C.CAT_MOD[k];
+    const col = !c[1] ? 'var(--line)' : p >= 80 ? 'var(--ok)' : p >= 50 ? '#e3a500' : 'var(--bad)';
+    return '<div class="sk"><b><i style="background:' + MODS[m].col + '"></i>' + C.CAT_LABEL[k] + '</b><span class="meter"><i style="width:' + p + '%;background:' + col + '"></i></span><span>' + (c[1] ? c[0] + '/' + c[1] + ' · ' + p + '%' : 'Not tried') + '</span></div>';
+  }).join('');
+  app.innerHTML = '<section class="band"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'All stations</a><h1>' + esc(S.name) + '’s lab report</h1><p class="lede">Progress is saved in this browser on this device.</p>' +
+    '<div class="stats">' + stats.map(s => '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>').join('') + '</div>' +
+    '<h2>Skills</h2><div class="skills">' + skills + '</div>' +
+    '<h2>Badges</h2><div class="badges" style="margin-bottom:28px">' + BADGES.map(badgeHTML).join('') + '</div>' +
+    '<h2>Settings</h2><div class="setrow"><label for="pname">Player name</label><input id="pname" maxlength="24" value="' + esc(S.name) + '"><button class="btn" data-act="saveName">Save</button></div>' +
+    '<div class="setrow" id="resetRow"><button class="btn" data-act="resetAsk">Reset all progress</button></div></div></section>';
+}
+
+/* ---------- overlays ---------- */
+function openOv(html) { $('#ovBody').innerHTML = html; const o = $('#overlay'); o.hidden = false; $('.sheet', o).scrollTop = 0; $('.sheet .x').focus(); }
+function closeOv(silent) { const o = $('#overlay'); if (o.hidden) return; o.hidden = true; if (!silent) { const f = $('.opt:not([disabled]), [data-act=next]', app); if (f) f.focus({ preventScroll: true }); } }
+const formChip = k => '<span class="mini" style="--c:' + C.FORMS[k][1] + ';--bi:' + inkFor(C.FORMS[k][1]) + '">' + C.FORMS[k][0] + '</span>';
+const EX_TRACK = C.trackHTML([30, 5, 20, 0, 15]);
+const LESSONS = {
+  forms: [
+    ['Energy is the ability to do work', '<p>Energy comes in many forms. <b>Kinetic</b> energy is energy of motion (including thermal, sound and electrical). <b>Potential</b> energy is stored: gravitational, elastic, chemical and nuclear.</p>', '<div class="lv wrapchips">' + C.FORM_ORDER.map(formChip).join('') + '</div>'],
+    ['Energy changes form, it never disappears', '<p>The <b>law of conservation of energy</b>: energy can’t be created or destroyed, only transformed. A toaster turns electrical energy into thermal energy. When energy seems "lost", it has usually turned into heat and sound.</p>', '<div class="lv wrapchips">' + formChip('elec') + ' → ' + formChip('therm') + '</div>'],
+    ['Reading an energy chain', '<p>Follow the energy from start to finish. A hydroelectric dam: water stored high up (gravitational potential) falls and moves (kinetic), spinning a generator (electrical).</p>', '<div class="lv wrapchips">' + formChip('grav') + ' → ' + formChip('kin') + ' → ' + formChip('elec') + '</div>'],
+    ['Efficiency', '<p>No machine turns 100% of its input into useful output. <b>Efficiency = useful output ÷ total input × 100%</b>. An LED is far more efficient than an old incandescent bulb, which wastes most of its energy as heat.</p>', ''],
+    ['Sources and impacts', '<p><b>Renewable</b> sources (hydro, solar, wind, geothermal, biomass) are replaced naturally. <b>Non-renewable</b> ones (coal, oil, natural gas, uranium) run out. Every source has trade-offs for the environment and communities.</p>', '']
+  ],
+  coaster: [
+    ['Two formulas to know', '<p><b>Gravitational potential energy</b>: E<sub>p</sub> = mgh. <b>Kinetic energy</b>: E<sub>k</sub> = ½mv². Mass in kg, height in m, speed in m/s, g = 9.8 m/s², energy in joules (J).</p>', '<div class="fx">E<sub>p</sub> = mgh</div><div class="fx" style="margin-top:8px">E<sub>k</sub> = ½mv<sup>2</sup></div>'],
+    ['Energy trades places', '<p>As a coaster drops, potential energy turns into kinetic energy; as it climbs, the reverse. Without friction the <b>total stays the same</b>: E<sub>p</sub> + E<sub>k</sub> at the start = E<sub>p</sub> + E<sub>k</sub> later.</p>', EX_TRACK],
+    ['Speed from a drop', '<p>If something starts at rest and falls height h with no friction, mgh = ½mv². The mass cancels, so v = √(2gh). A 20 m drop gives about 19.8 m/s, whatever the mass.</p>', ''],
+    ['Watch your units', '<p>Convert first: grams ÷ 1000 = kg. km/h ÷ 3.6 = m/s. kJ × 1000 = J. Most wrong answers come from skipping this step.</p>', ''],
+    ['Friction turns energy into heat', '<p>On a real track, some energy turns into heat and sound. Energy "lost" = E<sub>p</sub> at the top − E<sub>k</sub> at the bottom. It isn’t destroyed; it just isn’t motion any more.</p>', '']
+  ],
+  heat: [
+    ['Temperature vs heat', '<p><b>Temperature</b> measures the average kinetic energy of particles. <b>Heat</b> is energy that flows from a hotter object to a colder one until they reach the same temperature.</p>', ''],
+    ['Q = mcΔT', '<p>Heat needed = mass (kg) × specific heat capacity (J/kg·°C) × change in temperature (°C). ΔT = T<sub>final</sub> − T<sub>initial</sub>. Some teachers write the heat as E<sub>h</sub> instead of Q.</p>', '<div class="fx">Q = mcΔT</div>'],
+    ['Specific heat capacity', '<p>How much energy it takes to warm 1 kg by 1 °C. Water’s is very high (4,180), so lakes warm slowly. Metals are low, so they heat up quickly.</p>', '<table class="ctab"><tr>' + C.SUBS.slice(0, 6).map(s => '<td>' + s[0] + '<b>' + s[1].toLocaleString('en-CA') + '</b></td>').join('') + '</tr></table>'],
+    ['Three ways heat moves', '<p><b>Conduction</b>: by direct contact. <b>Convection</b>: a warm liquid or gas rises and carries heat in a current. <b>Radiation</b>: infrared waves, no contact needed, even through space.</p>', ''],
+    ['Open and closed systems', '<p>An <b>open system</b> exchanges energy and matter with its surroundings (a pot with no lid). A <b>closed system</b> exchanges energy but not matter (a sealed can warming in the sun).</p>', '']
+  ],
+  nuke: [
+    ['Reading nuclear notation', '<p>The top number is the <b>mass number</b> (protons + neutrons). The bottom number is the <b>atomic number</b> (protons). Neutrons = top − bottom. <b>Isotopes</b> have the same atomic number but different mass numbers.</p>', '<div class="lv">' + C.nuc(14, 6) + '</div>'],
+    ['Three kinds of radiation', '<p><b>Alpha</b>: a helium nucleus, +2, stopped by paper. <b>Beta</b>: an electron, −1, stopped by aluminum. <b>Gamma</b>: an energy wave, no mass or charge, needs thick lead or concrete.</p>', C.shieldHTML()],
+    ['Balancing decay equations', '<p>Top numbers add up the same on both sides; so do bottom numbers. Alpha decay: mass −4, atomic number −2. Beta decay: mass the same, atomic number +1. Gamma: nothing changes.</p>', '<div class="lv">' + C.decayEq(C.DECAYS[0], true) + '</div>'],
+    ['Half-life', '<p>The time for <b>half</b> of a radioactive sample to decay. After 1 half-life, 1/2 is left; after 2, 1/4; after 3, 1/8. Carbon-14’s half-life is about 5,730 years.</p>', C.gridHTML(2)],
+    ['Ionizing radiation and nuclear energy', '<p>Ionizing radiation (alpha, beta, gamma, X-rays) can knock electrons off atoms and damage cells. <b>Fission</b> splits heavy nuclei (nuclear reactors). <b>Fusion</b> joins light nuclei (the Sun).</p>', C.emHTML()]
+  ]
+};
+function openLesson(mod) {
+  const L = LESSONS[mod]; if (!L) return;
+  openOv('<h2 id="ovT" style="font-size:28px">' + MODS[mod].n + ': quick lesson</h2><div class="lesson">' + L.map(([h, p, v]) => '<div class="lcard"><div><h3>' + h + '</h3>' + p + '</div>' + (v ? '<div class="lvis">' + v + '</div>' : '') + '</div>').join('') + '</div><div class="fbrow" style="margin-top:16px"><button class="btn pri" data-act="close">Start practising</button></div>');
+}
+function openSheet() {
+  openOv('<h2 id="ovT" style="font-size:28px">Cheat sheet</h2><div class="cs">' +
+    '<section><h3>Formulas</h3><table class="tbl"><tr><td>E<sub>p</sub> = mgh</td><td>gravitational potential energy (J)</td></tr><tr><td>E<sub>k</sub> = ½mv<sup>2</sup></td><td>kinetic energy (J)</td></tr><tr><td>E<sub>p</sub> + E<sub>k</sub></td><td>stays the same with no friction</td></tr><tr><td>v = √(2gh)</td><td>speed after a drop from rest</td></tr><tr><td>Q = mcΔT</td><td>heat (J); some teachers write E<sub>h</sub></td></tr><tr><td>Efficiency</td><td>useful output ÷ total input × 100%</td></tr></table><p>g = 9.8 m/s<sup>2</sup></p></section>' +
+    '<section><h3>Unit conversions</h3><table class="tbl"><tr><td>g → kg</td><td>÷ 1000</td></tr><tr><td>km/h → m/s</td><td>÷ 3.6</td></tr><tr><td>kJ → J</td><td>× 1000</td></tr><tr><td>cm → m</td><td>÷ 100</td></tr></table></section>' +
+    '<section><h3>Forms of energy</h3><div class="wrapchips">' + C.FORM_ORDER.map(formChip).join('') + '</div><p>Kinetic: motion, thermal, sound, electrical. Potential: gravitational, elastic, chemical, nuclear.</p></section>' +
+    '<section><h3>Specific heat (J/kg·°C)</h3><table class="tbl">' + C.SUBS.map(s => '<tr><td>' + C.cap(s[0]) + '</td><td>' + s[1].toLocaleString('en-CA') + '</td></tr>').join('') + '</table></section>' +
+    '<section><h3>Heat transfer</h3><p><b>Conduction</b>: contact. <b>Convection</b>: currents in liquids and gases. <b>Radiation</b>: infrared waves, no contact needed.</p><p>Open system: energy and matter cross the boundary. Closed system: only energy crosses.</p></section>' +
+    '<section><h3>Alpha, beta, gamma</h3><table class="tbl"><tr><th>Type</th><th>What it is</th><th>Stopped by</th></tr><tr><td>Alpha ' + C.PART.a + '</td><td>helium nucleus, +2</td><td>paper, skin</td></tr><tr><td>Beta ' + C.PART.b + '</td><td>electron, −1</td><td>aluminum</td></tr><tr><td>Gamma ' + C.PART.g + '</td><td>EM wave, no charge</td><td>thick lead, concrete</td></tr></table></section>' +
+    '<section><h3>Decay rules</h3><p>Alpha: mass number −4, atomic number −2. Beta: mass number same, atomic number +1. Gamma: no change. Top and bottom numbers balance on both sides.</p><p>Half-life: each one halves what’s left. 1/2, 1/4, 1/8, 1/16…</p></section>' +
+    '<section><h3>Electromagnetic spectrum</h3>' + C.emHTML() + '<p>Non-ionizing: radio, microwave, infrared, visible. Ionizing: high-energy UV, X-rays, gamma rays.</p><p><b>Fission</b> splits heavy nuclei (reactors). <b>Fusion</b> joins light nuclei (the Sun).</p></section>' +
+    '</div>');
+}
+
+/* ---------- events ---------- */
+const ACT = {
+  ans: a => answerMC(+a.dataset.i),
+  next: () => advance(),
+  tier: a => { const t = +a.dataset.t; if (t <= S.mods[view].max) { S.mods[view].tier = t; save(); updTiers(); nextQ(); } },
+  lesson: () => openLesson(view),
+  blitz: () => blitzStart(),
+  practice: () => { bl = null; clearInterval(timer); nextQ(); },
+  sheet: () => openSheet(),
+  sound: () => { S.sound = !S.sound; save(); updHUD(); if (S.sound) sfx('tick'); },
+  close: () => closeOv(),
+  pickf: a => { const ctx = cur; if (!ctx || ctx.done || ctx.q.kind !== 'chain') return; if (ctx.sel.length < ctx.q.ch.c.length) { ctx.sel.push(a.dataset.k); updChain(ctx); sfx('tick'); } },
+  unslot: a => { const ctx = cur; if (!ctx || ctx.done) return; ctx.sel.splice(+a.dataset.i, 1); updChain(ctx); },
+  ccheck: () => chainCheck(),
+  hstep: a => { const ctx = cur; if (!ctx || ctx.done) return; ctx.h = Math.max(1, Math.min(HMAX, ctx.h + +a.dataset.d)); updDrop(ctx); },
+  dcheck: () => dropCheck(),
+  tstep: a => { const ctx = cur; if (!ctx || ctx.done) return; const q = ctx.q; ctx.T = Math.max(q.Ti, Math.min(Math.min(TMAX, q.Ti + 80), ctx.T + +a.dataset.d)); updThermo(ctx); },
+  tcheck: () => thermoCheck(),
+  dstep: a => { const ctx = cur; if (!ctx || ctx.done) return; const k = a.dataset.k; ctx[k] = Math.max(k === 'Z' ? 1 : 1, Math.min(k === 'Z' ? 95 : 300, ctx[k] + +a.dataset.d)); updDecay(ctx); },
+  dcheckN: () => decayCheck(),
+  examStart: () => { examStart(); window.scrollTo(0, 0); },
+  saveName: () => { const v = $('#pname').value.trim().slice(0, 24); if (v) { S.name = v; save(); renderReport(); toast('Saved', 'Name updated.', '✓', '#2f6fde', '#fff'); } },
+  resetAsk: () => { $('#resetRow').innerHTML = '<span>Erase all XP, levels and badges on this device?</span><button class="btn acc" style="--acc:var(--bad)" data-act="resetDo">Yes, erase</button><button class="btn" data-act="resetNo">Cancel</button>'; },
+  resetNo: () => renderReport(),
+  resetDo: () => { const nm = S.name; S = DEF(); S.name = nm; save(); updHUD(); renderReport(); toast('Progress reset', 'Fresh start.', '0', '#2b2e36', '#fff'); }
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a && !a.disabled) {
+    let act = a.dataset.act;
+    if (act === 'dcheck' && cur && cur.q && cur.q.kind === 'decay') act = 'dcheckN';
+    if (ACT[act]) { ACT[act](a, e); return; }
+  }
+  if (e.target.id === 'overlay') closeOv();
+});
+document.addEventListener('input', e => {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  if (e.target.id === 'hsl') { ctx.h = +e.target.value; updDrop(ctx); }
+  if (e.target.id === 'tsl') { ctx.T = +e.target.value; updThermo(ctx); }
+});
+document.addEventListener('keydown', e => {
+  if (!$('#overlay').hidden) { if (e.key === 'Escape') closeOv(); return; }
+  if (e.target.matches && e.target.matches('input:not([type=range]),textarea,select')) return;
+  if (cur && cur.q && cur.q.kind === 'mc' && !cur.done && /^[1-9]$/.test(e.key)) { const i = +e.key - 1; if (i < cur.q.options.length) { e.preventDefault(); answerMC(i); } return; }
+  if (e.key === 'Enter' && cur && cur.done && !(e.target.closest && e.target.closest('button,a'))) { e.preventDefault(); advance(); }
+});
+window.addEventListener('hashchange', go);
+
+/* ---------- boot ---------- */
+function boot(d) {
+  S = merge(DEF(), (d && d.v) ? d : (load() || {}));
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) { try { window.claude.hot.snapshot(() => S); } catch (e) { /* ignore */ } }
+  $('#flame').innerHTML = ICON.flame; $('#sheetIc').innerHTML = ICON.sheet;
+  updHUD();
+  go();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chem Quest</title>
+<style>
+/* Fonts copied from Google Fonts (Latin set only) so the page loads nothing from other sites; licences in fonts/. */
+@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400-latin.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700-latin.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE   everyday learning game for a 15-year-old: lively and clear, never babyish
+   IDEA    a molecular model kit on a periodic table: each station is an element tile, every atom a glossy kit ball
+   PICTURE the live puzzle itself: the station board of tiles at home; equation, balance scale and atom counter in the lab
+   COLOUR  white ground (deep slate at night), carbon-black header band; kit colours lead: nitrogen blue, sulfur yellow, oxygen red, phosphorus orange
+   TYPE    Archivo (display, tiles, formulas) + Atkinson Hyperlegible (text, built for easy reading)
+   LAYOUT  laptop: header band, title row, five-tile board or two-column question stage; phone: one column, tiles two-up, options stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111317);--ink:light-dark(#15171b,#eef0f4);--mute:light-dark(#585d68,#a8aebb);
+--card:light-dark(#f3f4f7,#1a1d23);--raise:light-dark(#ffffff,#22262e);--line:light-dark(#d9dce3,#323641);
+--band:#17191e;--bandink:#f3f4f6;
+--ions:#3157d5;--naming:#f5c518;--balance:#e5382e;--rx:#f08a24;--exam:#2b2e36;
+--ok:light-dark(#11743f,#4cd894);--okbg:light-dark(#e2f5ea,#123020);--bad:light-dark(#bb2339,#ff8193);--badbg:light-dark(#fde9ec,#3b1820);
+--hint:light-dark(#fff5d1,#352c0b);--hintline:light-dark(#ecd27a,#6b5a12);
+--acc:var(--ions);--accink:#fff;
+--disp:'Archivo','Arial Narrow',Arial,sans-serif;--text:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+sub{font-size:.6em;vertical-align:-.32em;line-height:0}
+sup{font-size:.6em;vertical-align:.62em;line-height:0}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ions);outline-offset:2px}
+h1{font:800 clamp(32px,4.6vw,50px)/1.05 var(--disp);font-stretch:92%;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font:800 22px/1.2 var(--disp);margin:0 0 12px}
+h3{font:800 18px/1.25 var(--disp);margin:0 0 8px}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.band2{background:var(--card);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{margin:0;color:var(--mute);max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+.meter{display:block;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:6px;background:var(--acc);transition:width .4s}
+/* header */
+.top{position:sticky;top:0;z-index:30;background:var(--band);color:var(--bandink);display:flex;align-items:center;gap:12px;padding:8px max(16px,4vw);border-bottom:1px solid #000}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 22px/1 var(--disp);font-stretch:88%;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:34px;height:34px;flex:none}
+.hud{margin-left:auto;display:flex;align-items:center;gap:8px}
+.rank{display:grid;grid-template-columns:auto auto;gap:2px 12px;align-items:center;font-size:14px;padding-right:6px}
+.rank b{font:800 15px var(--disp)}
+.rank span:nth-child(2){text-align:right;color:#c3c7cf;white-space:nowrap}
+.rank .meter{grid-column:1/-1;width:180px;height:7px;background:#363a44}
+.rank .meter i{background:var(--naming)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:20px;background:#262931;font-size:14px;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.chip b{font:800 16px var(--disp)}
+.xpchip{display:none}
+.ib{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:12px;border:1px solid #3b3f49;background:#22252c;color:#f3f4f6;cursor:pointer;font-weight:700;font-size:15px}
+.ib:hover{background:#2e323b}
+.ib svg{width:20px;height:20px;flex:none}
+/* home */
+.hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:24px;align-items:end;margin-bottom:24px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;font-size:15px}
+.goal .gl{display:flex;justify-content:space-between;gap:8px}
+.goal .gl b{font:800 17px var(--disp)}
+.goal .meter i{background:var(--balance)}
+.goal .gl2{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{position:relative;display:flex;flex-direction:column;min-height:262px;padding:14px 16px 16px;border-radius:18px;background:var(--c);color:var(--ci);text-decoration:none;box-shadow:inset 0 -7px 0 rgba(0,0,0,.18);transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile:active{transform:translateY(0)}
+.t-exam{border:1px solid rgba(255,255,255,.1)}
+.tile .z{font:800 17px var(--disp)}
+.tile .dots{position:absolute;top:16px;right:16px;display:flex;gap:5px}
+.tile .dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55}
+.tile .dots i.on{background:currentColor;opacity:1}
+.tile .sym{font:900 clamp(60px,7vw,96px)/.85 var(--disp);font-stretch:95%;letter-spacing:-.04em;margin-top:auto}
+.tile .nm{font:800 20px/1.1 var(--disp);margin-top:10px}
+.tile .ds{font-size:14px;line-height:1.3;margin-top:4px;opacity:.88}
+.tile .lv{font-size:13px;margin-top:10px;font-weight:700}
+.tile .meter{height:6px;margin-top:6px;background:rgba(0,0,0,.22)}
+.tile .meter i{background:currentColor}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.panel h2{display:flex;justify-content:space-between;align-items:baseline;margin:0}
+.panel h2 small{font:400 15px var(--text);color:var(--mute)}
+.panel .btn{align-self:flex-start;margin-top:auto}
+.focus{display:grid;gap:8px}
+.fitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);text-decoration:none}
+.fitem:hover{outline:2px solid var(--line)}
+.fitem b{font-size:16px}
+.fitem span{font-size:14px;color:var(--mute);white-space:nowrap}
+.fitem .meter{grid-column:1/-1;height:7px}
+/* buttons */
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--card)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{opacity:.9}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.acc:hover{filter:brightness(1.06)}
+.btn.big{min-height:56px;font-size:19px;padding:0 26px}
+.btn kbd{font:700 12px var(--text);padding:2px 6px;border-radius:5px;border:1px solid currentColor;opacity:.6}
+.btn svg{width:18px;height:18px}
+/* module */
+.back{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--mute);text-decoration:none;min-height:32px;margin-bottom:6px}
+.back:hover{color:var(--ink)}
+.mhead{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:16px}
+.mtile{flex:none;width:72px;height:72px;border-radius:14px;background:var(--acc);color:var(--accink);display:grid;place-items:center;font:900 36px var(--disp);letter-spacing:-.03em;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.mhead h1{font-size:clamp(30px,4vw,44px);margin:0}
+.mhead p{margin:0;color:var(--mute)}
+.mact{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.mbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.tiers{display:flex;gap:8px;flex-wrap:wrap}
+.tier{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--raise);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.tier[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.tier:disabled{opacity:.5;cursor:not-allowed}
+.tier svg{width:15px;height:15px}
+.unlock{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:15px;color:var(--mute)}
+.unlock b{color:var(--ink)}
+.unlock .ul{display:inline-flex;align-items:center;gap:10px}
+.unlock .meter{width:120px;height:8px}
+/* stage */
+.stage{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,30px)}
+.qtop{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.chain{font-weight:700;text-align:right}
+.chain.hot{color:var(--balance)}
+.prompt{font:700 clamp(21px,2.4vw,27px)/1.25 var(--disp);margin:0 0 14px;text-wrap:balance}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:start}
+.qgrid.stack{grid-template-columns:minmax(0,1fr)}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:210px;background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:22px 16px}
+.stack .big{min-height:130px}
+.bigf{font:700 clamp(46px,7vw,74px)/1.1 var(--disp);text-align:center;overflow-wrap:anywhere}
+.bigname{font:800 clamp(28px,4vw,42px)/1.15 var(--disp);text-align:center;text-wrap:balance}
+.bigeq{font:700 clamp(22px,3.3vw,36px)/1.4 var(--disp);text-align:center}
+.eq{display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.1em .32em}
+.eq i{font-style:normal;color:var(--mute);font-weight:400}
+.eq .co{color:var(--balance);margin-right:.06em}
+.eq .q{color:var(--acc);font-weight:900}
+.scen{font:700 clamp(22px,3vw,30px)/1.25 var(--disp);text-align:center;text-wrap:balance;max-width:24ch}
+.mol{display:block;overflow:visible}
+.molbig{max-width:100%;height:auto}
+.opts{display:grid;gap:10px}
+.opts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--raise);text-align:left;cursor:pointer;font-size:20px;font-weight:700;line-height:1.25;transition:border-color .15s,transform .1s}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt:active:not([disabled]){transform:scale(.985)}
+.opt[disabled]{cursor:default}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);background:var(--card)}
+.opt .ot{display:block}
+.opt .ol,.opt .pat{display:block}
+.opt .pat{font:500 15px var(--disp);color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt.ok .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.no .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.fb{margin-top:16px;border-radius:16px;padding:16px 18px;border:2px solid;display:grid;gap:10px}
+.fb.ok{border-color:var(--ok);background:var(--okbg)}
+.fb.no{border-color:var(--bad);background:var(--badbg)}
+.fb h3{margin:0;font:800 21px var(--disp);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.fb.ok h3{color:var(--ok)}
+.fb.no h3{color:var(--bad)}
+.fb .gain{font-size:16px;color:var(--ink)}
+.fb p{margin:0}
+.rw{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed currentColor;font-size:15px}
+.rw::before{content:'In the real world: ';font-weight:700}
+.tagt{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:6px;background:var(--rx);color:#1f1100;font-size:13px;font-weight:700}
+.fbrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+/* periodic table */
+.pt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;width:100%;max-width:420px;font-family:var(--disp)}
+.pg{font-size:13px;text-align:center;color:var(--mute)}
+.pc{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font-weight:700;font-size:clamp(13px,1.5vw,16px)}
+.pc.metal{background:light-dark(#d9e1fb,#26315a)}
+.pc.nonmetal{background:light-dark(#fde8a8,#4a3c0c)}
+.pc.semi{background:light-dark(#e3e4e8,#363841)}
+.pc.noble{background:light-dark(#d3eee7,#1d3a35)}
+.pc.hi{background:var(--balance);color:#fff;position:relative;z-index:1;transform:scale(1.18);box-shadow:0 0 0 3px var(--raise),0 0 0 5px var(--balance)}
+.pq{font-size:13px;text-align:center;font-weight:800;padding-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px}
+/* pH */
+.phw{width:100%;max-width:540px;position:relative;padding-top:42px}
+.ph{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden}
+.ph span{height:44px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#1a1a1a;background:hsl(calc(var(--i) * 19) 82% 56%)}
+.ph span:nth-child(n+11){color:#fff}
+.phm{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.phm b{background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:8px;font-size:15px;white-space:nowrap}
+.phm::after{content:'';border:7px solid transparent;border-top-color:var(--ink)}
+/* build */
+.build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ioncard{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;justify-items:center;align-content:start}
+.ioncard .lab{font:800 34px/1.1 var(--disp)}
+.ioncard .iname{color:var(--mute);margin-top:-6px}
+.balls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:100px;align-content:center;max-width:260px}
+.ball{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);color:var(--bi,#fff);background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black));animation:pop .25s}
+@keyframes pop{from{transform:scale(.3)}}
+.step{display:flex;align-items:center;gap:10px}
+.step button,.cstep button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--raise);font:800 22px/1 var(--disp);cursor:pointer;display:grid;place-items:center}
+.step button:hover,.cstep button:hover{border-color:var(--acc)}
+.step button:disabled,.cstep button:disabled{opacity:.35;cursor:default}
+.step output{font:800 28px var(--disp);min-width:2ch;text-align:center}
+.netrow{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;margin:16px 0 6px;padding:14px 16px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+.net{font-size:16px}
+.net b{font:800 24px var(--disp);margin:0 6px}
+.net .p{color:var(--bad)}
+.net .z{color:var(--ok)}
+.preview{font-size:16px}
+.preview b{font:800 30px var(--disp)}
+/* balance lab */
+.bl-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 6px;background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:16px 10px}
+.term{display:grid;justify-items:center;gap:8px;padding:6px 4px;border-radius:12px;transition:background .3s}
+.term.flash{background:var(--hint)}
+.cstep{display:flex;align-items:center;gap:2px}
+.cv{font:800 34px/1 var(--disp);color:var(--balance);min-width:1.5ch;text-align:center}
+.cv.one{color:var(--mute);opacity:.45}
+.tf{font:700 28px/1.2 var(--disp);background:none;border:0;border-bottom:2px dotted var(--line);padding:0 2px;cursor:help}
+.mols{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;max-width:160px;min-height:30px}
+.mols .more{font:700 14px var(--disp);color:var(--mute)}
+.bl-op{font:400 30px var(--disp);color:var(--mute);padding:0 2px}
+.bl-op.ar{color:var(--ink);font-weight:700}
+.bl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.scale-box,.inv{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:14px}
+.inv{display:flex;flex-direction:column}
+.inv .itip{margin:auto 0 0;padding-top:12px;font-size:14px;color:var(--mute)}
+.scale{display:block;width:100%;height:auto;max-height:250px}
+.scale .beam,.scale .pan{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.masses{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:15px;margin-top:4px}
+.masses span:first-child{text-align:left}
+.masses span:last-child{text-align:right}
+.masses b{font:800 17px var(--disp);white-space:nowrap}
+.masses .mid{font-weight:700;color:var(--mute);text-align:center}
+.masses .mid.okc{color:var(--ok)}
+.ihead,.irow{display:grid;grid-template-columns:40px minmax(0,1fr) 30px minmax(0,1fr);gap:8px;align-items:center}
+.ihead{font-size:14px;color:var(--mute);font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ihead span:nth-child(2){text-align:right}
+.irow{padding:7px 0;border-bottom:1px solid var(--line)}
+.irow:last-child{border-bottom:0}
+.esym{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);color:var(--bi,#fff);background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black))}
+.side{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.side.l{justify-content:flex-end}
+.side .n{font:800 20px var(--disp);min-width:2ch;text-align:center}
+.dot{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black));box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.st{font:900 22px var(--disp);text-align:center}
+.is-ok .st{color:var(--ok)}
+.is-no .st{color:var(--bad)}
+.hintbox{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--hint);border:1px solid var(--hintline)}
+.hintbox .hc{font-size:14px;color:var(--mute)}
+.bl-act{margin-top:14px}
+/* blitz */
+.bhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.bscore{font:900 44px/1 var(--disp)}
+.timer{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--acc)}
+.bsec{font:800 22px var(--disp);min-width:3ch;text-align:right}
+.results{display:grid;gap:14px}
+.results .bigscore{font:900 clamp(64px,10vw,110px)/1 var(--disp)}
+.miss{display:grid;gap:8px}
+.miss details{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.miss summary{cursor:pointer;font-weight:700}
+/* exam */
+.boss{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.bossv{width:100%;height:auto;display:block}
+.bossv.hit{animation:shake .4s}
+.bstrip{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}
+.bstrip .bossv{width:72px}
+.bname{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
+.bname b{font:800 17px var(--disp)}
+.hp{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.hp i{height:14px;border-radius:4px;background:var(--balance);transition:background .3s}
+.hp i.gone{background:var(--line)}
+.bub{animation:rise 2.6s ease-in infinite}
+.bub:nth-of-type(2){animation-delay:.9s}
+.bub:nth-of-type(3){animation-delay:1.7s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
+/* report */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin:16px 0 28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:800 clamp(26px,3.4vw,38px)/1.1 var(--disp);white-space:nowrap}
+.stat span{font-size:14px;color:var(--mute)}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-bottom:28px}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 120px 5.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sk b{font-weight:700;display:flex;align-items:center;gap:8px}
+.sk b i{width:10px;height:10px;border-radius:50%;flex:none}
+.sk span{font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.badge{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--raise)}
+.badge .bt{width:52px;height:52px;border-radius:10px;background:var(--c);color:var(--bi,#fff);font:900 22px var(--disp);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.badge b{display:block;font-size:15px;line-height:1.2}
+.badge span{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.badge.locked .bt{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}
+.badge.locked b{color:var(--mute)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.setrow input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--raise);color:var(--ink);width:min(100%,240px)}
+/* overlay, lesson, cheat sheet */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.6);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.sheet{position:relative;background:var(--bg);color:var(--ink);border-radius:22px;width:100%;max-width:960px;max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(18px,3vw,32px);border:1px solid var(--line)}
+.sheet .x{position:sticky;top:0;float:right;margin:-6px -6px 0 12px;z-index:2;font-size:24px}
+.lesson{display:grid;gap:12px;clear:both}
+.lcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:18px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--card)}
+.lcard p,.lcard ol,.lcard ul{margin:0}
+.lcard ol,.lcard ul{padding-left:1.3em}
+.lcard .lv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font:700 24px var(--disp)}
+.ichip{display:inline-flex;align-items:center;padding:4px 12px;border-radius:10px;background:var(--raise);border:1px solid var(--line);font:700 22px var(--disp);white-space:nowrap}
+.cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;clear:both}
+.cs section{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.cs p{margin:8px 0 0}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:14px;color:var(--mute)}
+.tbl td:first-child{white-space:nowrap;font:700 17px var(--disp)}
+.tbl.pfx td:first-child{font:inherit;text-align:right;width:2em}
+/* toasts & effects */
+#toasts{position:fixed;right:16px;top:72px;z-index:70;display:grid;gap:8px;width:min(340px,calc(100vw - 32px))}
+.toast{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;background:var(--band);color:#fff;border-radius:14px;padding:10px 14px;border:1px solid #33363e;animation:tin .3s}
+.toast .bt{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--c,var(--naming));color:var(--bi,#1d1600);font:900 17px var(--disp)}
+.toast b{display:block;font:800 16px var(--disp)}
+.toast span{font-size:14px;color:#c9ccd3}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+.pp{position:fixed;width:14px;height:14px;border-radius:50%;pointer-events:none;z-index:80;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--c) 42%,white),var(--c) 52%,color-mix(in srgb,var(--c) 62%,black))}
+.xpf{position:fixed;z-index:80;pointer-events:none;font:900 22px var(--disp);color:var(--ok);white-space:nowrap}
+@media (hover:none){.opt .k{display:none}.btn kbd{display:none}}
+@media (max-width:1000px){.board{grid-template-columns:repeat(6,minmax(0,1fr))}.board .tile{grid-column:span 2}.board .tile:nth-child(n+4){grid-column:span 3}.tile{min-height:220px}}
+@media (max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}.opts.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.hello{grid-template-columns:minmax(0,1fr)}.skills{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.bl-grid{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.cs{grid-template-columns:minmax(0,1fr)}.rank .meter{width:130px}}
+@media (max-width:640px){.rank{display:none}.xpchip{display:inline-flex}.ib .lbl,.chip .lbl{display:none}.boss{grid-template-columns:minmax(0,1fr)}.boss .bossv{max-width:200px;margin:0 auto}}
+@media (max-width:600px){
+.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.board .tile,.board .tile:nth-child(n+4){grid-column:span 1}.board .tile.t-exam{grid-column:1/-1;min-height:150px}
+.tile{min-height:200px;padding:12px 14px 14px}.tile .sym{font-size:58px}.tile .ds{display:none}
+.opts.n3,.opts.wide{grid-template-columns:minmax(0,1fr)}.opt{font-size:18px;min-height:56px}
+.build{gap:10px}.ioncard{padding:12px 8px}.ball{width:38px;height:38px;font-size:12px}.ioncard .lab{font-size:28px}
+.lcard{grid-template-columns:minmax(0,1fr)}
+.sk{grid-template-columns:minmax(0,1fr) 5em}.sk .meter{grid-column:1/-1;grid-row:2}
+.mact{margin-left:0}.mtile{width:56px;height:56px;font-size:28px}
+.tf{font-size:24px}.cv{font-size:28px}.cstep button{width:40px;height:40px}
+.bhead{flex-wrap:wrap}.bscore{font-size:36px}
+}
+@media (max-width:480px){.brand span{display:none}.opts.n2{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home" aria-label="Chem Quest home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 4h10M16.5 4v10L7 31a4 4 0 0 0 3.5 6h19a4 4 0 0 0 3.5-6L23.5 14V4" fill="#f3f4f6" stroke="#f3f4f6" stroke-width="2.4" stroke-linejoin="round"/><path d="M11.2 24h17.6l4.2 7.4A2.6 2.6 0 0 1 30.7 35H9.3a2.6 2.6 0 0 1-2.3-3.6z" fill="#e5382e"/><circle cx="17" cy="30" r="2.2" fill="#3157d5"/><circle cx="23.5" cy="28" r="1.6" fill="#f5c518"/></svg>
+    <span>Chem Quest</span>
+  </a>
+  <div class="hud">
+    <div class="rank" id="rkWrap"><b id="rkName">Lab Rookie</b><span id="rkXP">0 XP</span><span class="meter"><i id="rkBar"></i></span></div>
+    <span class="chip xpchip"><b id="xpN">0</b> XP</span>
+    <span class="chip" title="Days in a row"><span id="flame"></span><b id="stN">0</b><span class="lbl">day streak</span></span>
+    <button class="ib" data-act="sheet"><span id="sheetIc"></span><span class="lbl">Cheat sheet</span></button>
+    <button class="ib" data-act="sound" id="sndBtn" aria-label="Sound on" aria-pressed="true"></button>
+  </div>
+</header>
+<main id="app"><section class="band"><div class="wrap"><p>Setting up the lab…</p></div></section></main>
+<div id="overlay" class="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovT"><button class="ib x" data-act="close" aria-label="Close">×</button><div id="ovBody"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+(function (G) {
+'use strict';
+/* ---------- helpers ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wpick = list => { let t = list.reduce((s, x) => s + x.w, 0), r = Math.random() * t; for (const x of list) { if ((r -= x.w) < 0) return x; } return list[list.length - 1]; };
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const gcdAll = a => a.reduce((g, x) => gcd(g, x), 0);
+const lcm = (a, b) => a / gcd(a, b) * b;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const MINUS = '−';
+const sgn = n => (n > 0 ? '+' : MINUS) + Math.abs(n);
+
+const PFX = ['', 'mono', 'di', 'tri', 'tetra', 'penta', 'hexa', 'hepta', 'octa', 'nona', 'deca'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+/* symbol: [Z, name, mass, colour, kind]  kind m=metal n=non-metal s=metalloid g=noble gas */
+const EL = {
+  H: [1, 'hydrogen', 1.008, '#f3f4f6', 'n'], He: [2, 'helium', 4.003, '#c9eef0', 'g'],
+  Li: [3, 'lithium', 6.94, '#b07cd9', 'm'], Be: [4, 'beryllium', 9.012, '#a3c46e', 'm'], B: [5, 'boron', 10.81, '#f4a582', 's'], C: [6, 'carbon', 12.011, '#34363b', 'n'], N: [7, 'nitrogen', 14.007, '#3157d5', 'n'], O: [8, 'oxygen', 15.999, '#e5382e', 'n'], F: [9, 'fluorine', 18.998, '#8fd14f', 'n'], Ne: [10, 'neon', 20.18, '#a9dff2', 'g'],
+  Na: [11, 'sodium', 22.99, '#7b4fd6', 'm'], Mg: [12, 'magnesium', 24.305, '#2f9e6e', 'm'], Al: [13, 'aluminum', 26.982, '#a6b0bf', 'm'], Si: [14, 'silicon', 28.085, '#d9b38c', 's'], P: [15, 'phosphorus', 30.974, '#f08a24', 'n'], S: [16, 'sulfur', 32.06, '#f5c518', 'n'], Cl: [17, 'chlorine', 35.45, '#27b14b', 'n'], Ar: [18, 'argon', 39.95, '#8ad0e6', 'g'],
+  K: [19, 'potassium', 39.098, '#9b5ad1', 'm'], Ca: [20, 'calcium', 40.078, '#7d8794', 'm'], Ga: [31, 'gallium', 69.723, '#c99a9a', 'm'], Ge: [32, 'germanium', 72.63, '#8f9a8f', 's'], As: [33, 'arsenic', 74.922, '#b884e0', 's'], Se: [34, 'selenium', 78.971, '#ffa11a', 'n'], Br: [35, 'bromine', 79.904, '#a3341f', 'n'], Kr: [36, 'krypton', 83.798, '#6fc4dd', 'g'],
+  Rb: [37, 'rubidium', 85.468, '#7a3fb8', 'm'], Sr: [38, 'strontium', 87.62, '#2f9e6e', 'm'], In: [49, 'indium', 114.82, '#a67573', 'm'], Sn: [50, 'tin', 118.71, '#8a9099', 'm'], Sb: [51, 'antimony', 121.76, '#9e63b5', 's'], Te: [52, 'tellurium', 127.6, '#d47a00', 's'], I: [53, 'iodine', 126.904, '#7a2b9b', 'n'], Xe: [54, 'xenon', 131.29, '#5fb0d0', 'g'],
+  Cs: [55, 'cesium', 132.91, '#6b2fa8', 'm'], Ba: [56, 'barium', 137.327, '#12a197', 'm'], Tl: [81, 'thallium', 204.38, '#a6544d', 'm'], Pb: [82, 'lead', 207.2, '#5a5f6d', 'm'], Bi: [83, 'bismuth', 208.98, '#9e4fb5', 'm'], Po: [84, 'polonium', 209, '#ab5c00', 's'], At: [85, 'astatine', 210, '#754f45', 's'], Rn: [86, 'radon', 222, '#428296', 'g'],
+  Fe: [26, 'iron', 55.845, '#d4691f', 'm'], Cu: [29, 'copper', 63.546, '#c8743a', 'm'], Zn: [30, 'zinc', 65.38, '#7d80b0', 'm'], Ag: [47, 'silver', 107.868, '#b8bcc4', 'm'], Hg: [80, 'mercury', 200.592, '#b8b8d0', 'm'], Mn: [25, 'manganese', 54.938, '#9c7ac7', 'm'], Cr: [24, 'chromium', 51.996, '#8a99c7', 'm']
+};
+const PT = [
+  ['H', '', '', '', '', '', '', 'He'],
+  ['Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne'],
+  ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],
+  ['K', 'Ca', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'],
+  ['Rb', 'Sr', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe'],
+  ['Cs', 'Ba', 'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn']];
+const GROUPS = [1, 2, 13, 14, 15, 16, 17, 18];
+const GCHG = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1, 18: 0 };
+const groupOf = s => { for (const row of PT) { const i = row.indexOf(s); if (i >= 0) return GROUPS[i]; } return null; };
+
+/* ---------- formulas ---------- */
+function parse(f) {
+  let i = 0;
+  function group() {
+    const out = {};
+    while (i < f.length && f[i] !== ')') {
+      let part;
+      if (f[i] === '(') { i++; part = group(); i++; }
+      else {
+        const m = /^[A-Z][a-z]?/.exec(f.slice(i));
+        if (!m) throw new Error('Bad formula ' + f);
+        i += m[0].length; part = { [m[0]]: 1 };
+      }
+      const n = /^\d+/.exec(f.slice(i)); let k = 1;
+      if (n) { k = +n[0]; i += n[0].length; }
+      for (const e in part) out[e] = (out[e] || 0) + part[e] * k;
+    }
+    return out;
+  }
+  return group();
+}
+const fmt = s => String(s).replace(/(\d+)/g, '<sub>$1</sub>');
+const chg = c => (Math.abs(c) > 1 ? Math.abs(c) : '') + (c > 0 ? '+' : MINUS);
+const ion = (f, c) => fmt(f) + '<sup>' + chg(c) + '</sup>';
+const massOf = cnt => Object.keys(cnt).reduce((s, e) => s + EL[e][2] * cnt[e], 0);
+const isMetal = s => EL[s] && EL[s][4] === 'm';
+
+/* ---------- ions ---------- */
+const CAT_SIMPLE = [
+  { f: 'Li', c: 1, n: 'lithium' }, { f: 'Na', c: 1, n: 'sodium' }, { f: 'K', c: 1, n: 'potassium' }, { f: 'Ag', c: 1, n: 'silver' },
+  { f: 'Mg', c: 2, n: 'magnesium' }, { f: 'Ca', c: 2, n: 'calcium' }, { f: 'Ba', c: 2, n: 'barium' }, { f: 'Zn', c: 2, n: 'zinc' },
+  { f: 'Al', c: 3, n: 'aluminum' }];
+const CAT_MV = [
+  { f: 'Fe', c: 2, n: 'iron', mv: 1 }, { f: 'Fe', c: 3, n: 'iron', mv: 1 }, { f: 'Cu', c: 1, n: 'copper', mv: 1 }, { f: 'Cu', c: 2, n: 'copper', mv: 1 },
+  { f: 'Pb', c: 2, n: 'lead', mv: 1 }, { f: 'Pb', c: 4, n: 'lead', mv: 1 }, { f: 'Sn', c: 2, n: 'tin', mv: 1 }, { f: 'Sn', c: 4, n: 'tin', mv: 1 }];
+const MV_OTHER = { Fe: [2, 3], Cu: [1, 2], Pb: [2, 4], Sn: [2, 4] };
+const NH4 = { f: 'NH4', c: 1, n: 'ammonium', poly: 1, cn: ['ammonia', 'nitride', 'nitrogen'], fx: [['NH3', 1], ['NH4', -1], ['N', -3]], tip: 'Ammonium is the one common positive polyatomic ion. Ammonia (NH₃) is a different, neutral molecule.' };
+const ANIONS = [
+  { f: 'F', c: -1, n: 'fluoride', el: 'fluorine', cn: 'chloride' }, { f: 'Cl', c: -1, n: 'chloride', el: 'chlorine', cn: 'chlorate' },
+  { f: 'Br', c: -1, n: 'bromide', el: 'bromine', cn: 'bromate' }, { f: 'I', c: -1, n: 'iodide', el: 'iodine', cn: 'iodate' },
+  { f: 'O', c: -2, n: 'oxide', el: 'oxygen', cn: 'hydroxide' }, { f: 'S', c: -2, n: 'sulfide', el: 'sulfur', cn: 'sulfate' },
+  { f: 'N', c: -3, n: 'nitride', el: 'nitrogen', cn: 'nitrate' }, { f: 'P', c: -3, n: 'phosphide', el: 'phosphorus', cn: 'phosphate' }];
+const POLY = [
+  { f: 'OH', c: -1, n: 'hydroxide', cn: ['oxide', 'hydrogen oxide', 'hydride'], fx: [['O', -2], ['OH', 1], ['H3O', 1]], tip: 'Hydroxide (OH⁻) is what makes bases basic.' },
+  { f: 'NO3', c: -1, n: 'nitrate', cn: ['nitrite', 'nitride', 'nitrogen trioxide'], fx: [['NO2', -1], ['N', -3], ['NO3', -2]], tip: '-ate usually has one more oxygen than -ite: nitrate NO₃⁻, nitrite NO₂⁻.' },
+  { f: 'NO2', c: -1, n: 'nitrite', cn: ['nitrate', 'nitride', 'nitrogen dioxide'], fx: [['NO3', -1], ['N', -3], ['NO2', -2]], tip: '-ite has one less oxygen than -ate: nitrite NO₂⁻, nitrate NO₃⁻.' },
+  { f: 'SO4', c: -2, n: 'sulfate', cn: ['sulfite', 'sulfide', 'persulfate'], fx: [['SO3', -2], ['S', -2], ['SO4', -1]], tip: 'Sulfate SO₄²⁻ has one more oxygen than sulfite SO₃²⁻.' },
+  { f: 'SO3', c: -2, n: 'sulfite', cn: ['sulfate', 'sulfide', 'sulfur trioxide'], fx: [['SO4', -2], ['S', -2], ['SO3', -1]], tip: 'Sulfite SO₃²⁻ has one less oxygen than sulfate SO₄²⁻.' },
+  { f: 'CO3', c: -2, n: 'carbonate', cn: ['hydrogen carbonate', 'carbide', 'carbon trioxide'], fx: [['HCO3', -1], ['CO3', -1], ['C', -4]], tip: 'Carbonate is in limestone, chalk and seashells (CaCO₃).' },
+  { f: 'HCO3', c: -1, n: 'hydrogen carbonate', cn: ['carbonate', 'hydroxide', 'hydrogen carbide'], fx: [['CO3', -2], ['HCO3', -2], ['HCO2', -1]], tip: 'Adding H⁺ to carbonate (CO₃²⁻) gives hydrogen carbonate (HCO₃⁻). It\'s the "bicarbonate" in baking soda.' },
+  { f: 'PO4', c: -3, n: 'phosphate', cn: ['phosphide', 'phosphite', 'permanganate'], fx: [['PO3', -3], ['P', -3], ['PO4', -2]], tip: 'Phosphate PO₄³⁻ is a 3− ion: watch the charge when you build formulas.' },
+  { f: 'ClO3', c: -1, n: 'chlorate', cn: ['chloride', 'chlorite', 'perchlorate'], fx: [['ClO2', -1], ['Cl', -1], ['ClO4', -1]], tip: 'Chlorate ClO₃⁻ vs chloride Cl⁻: -ate means oxygen is in the team.' },
+  { f: 'CH3COO', c: -1, n: 'acetate', cn: ['carbonate', 'hydroxide', 'hydrogen carbonate'], fx: [['CO3', -2], ['CH3COO', -2], ['HCO3', -1]], tip: 'Acetate comes from acetic acid, the acid in vinegar.' },
+  { f: 'MnO4', c: -1, n: 'permanganate', cn: ['manganate', 'magnesium', 'manganese oxide'], fx: [['MnO4', -2], ['MnO2', -1], ['Mn', 2]], tip: 'Careful: Mn is manganese, Mg is magnesium.' }];
+POLY.forEach(p => p.poly = 1);
+const POLY_ALL = POLY.concat([NH4]);
+
+/* ---------- molecular compounds [sym1, n1, sym2, n2] ---------- */
+const MOLECULAR = [
+  ['C', 1, 'O', 1], ['C', 1, 'O', 2], ['N', 2, 'O', 1], ['N', 1, 'O', 1], ['N', 1, 'O', 2], ['N', 2, 'O', 3], ['S', 1, 'O', 2], ['S', 1, 'O', 3],
+  ['P', 1, 'Cl', 3], ['P', 1, 'Cl', 5], ['C', 1, 'Cl', 4], ['S', 1, 'F', 6], ['C', 1, 'S', 2], ['Si', 1, 'O', 2], ['O', 1, 'F', 2], ['N', 1, 'I', 3],
+  ['H', 2, 'O', 1], ['B', 1, 'F', 3], ['Si', 1, 'Cl', 4], ['I', 1, 'F', 7], ['Cl', 2, 'O', 1], ['P', 4, 'S', 3], ['N', 1, 'Cl', 3], ['S', 2, 'Cl', 2],
+  ['P', 2, 'S', 5], ['C', 1, 'Br', 4], ['N', 2, 'F', 4], ['S', 1, 'Cl', 2], ['Xe', 1, 'F', 4]];
+const IDE = { F: 'fluoride', Cl: 'chloride', Br: 'bromide', I: 'iodide', O: 'oxide', S: 'sulfide', N: 'nitride', P: 'phosphide' };
+const molFormula = m => m[0] + (m[1] > 1 ? m[1] : '') + m[2] + (m[3] > 1 ? m[3] : '');
+const second = (n, s) => { const ide = IDE[s]; const p = PFX[n]; return (p === 'mono' && ide[0] === 'o') ? 'mon' + ide : p + ide; };
+const molName = m => (m[1] > 1 ? PFX[m[1]] : '') + EL[m[0]][1] + ' ' + second(m[3], m[2]);
+
+/* ---------- ionic compounds ---------- */
+function ratio(cat, an) { const l = lcm(cat.c, -an.c); return [l / cat.c, l / -an.c]; }
+function formula(cat, an, a, b, noParen) {
+  const part = (x, n) => n > 1 ? ((x.poly && !noParen) ? '(' + x.f + ')' + n : x.f + n) : x.f;
+  return part(cat, a) + part(an, b);
+}
+const ionicName = (cat, an) => (cat.mv ? cat.n + '(' + ROMAN[cat.c] + ')' : cat.n) + ' ' + an.n;
+function pairOK(cat, an) {
+  if ((an.f === 'N' || an.f === 'P') && (cat.mv || cat.poly || cat.f === 'Ag')) return false;
+  if (cat.c === 4 && (an.poly || an.f === 'N' || an.f === 'P' || an.f === 'I')) return false;
+  if (cat.c === 3 && (an.f === 'CO3' || an.f === 'HCO3')) return false;
+  if (cat.poly && an.f === 'OH') return false;
+  return true;
+}
+function pickPair(level) {
+  for (let g = 0; g < 200; g++) {
+    let cat, an;
+    if (level === 1) { cat = pick(CAT_SIMPLE); an = pick(ANIONS); }
+    else if (level === 2) { cat = pick(CAT_MV); an = pick(ANIONS); }
+    else {
+      const r = Math.random();
+      cat = r < .2 ? NH4 : r < .6 ? pick(CAT_SIMPLE) : pick(CAT_MV);
+      an = (cat.poly && Math.random() < .5) ? pick(ANIONS) : pick(POLY);
+    }
+    if (pairOK(cat, an)) return [cat, an];
+  }
+  return [CAT_SIMPLE[1], ANIONS[1]];
+}
+function explainIonic(cat, an) {
+  const [a, b] = ratio(cat, an); const F = formula(cat, an, a, b); const neg = b * -an.c;
+  const p = [];
+  p.push('<b>Ionic</b>: it contains ' + (cat.poly ? 'the ammonium ion, which acts like a metal' : 'the metal ' + cat.n) + '. The ions are ' + ion(cat.f, cat.c) + ' and ' + ion(an.f, an.c) + '.');
+  if (cat.mv) p.push(cap(cat.n) + ' can have more than one charge. The negative side adds up to ' + b + ' × (' + sgn(an.c) + ') = ' + MINUS + neg + (a > 1 ? ', shared by ' + a + ' ' + cat.n + ' ions, so each is ' : ', so ' + cat.n + ' must be ') + '+' + cat.c + ' → <b>' + cat.n + '(' + ROMAN[cat.c] + ')</b>. The Roman numeral is the charge.');
+  p.push('Charges cancel: ' + a + ' × (+' + cat.c + ') = +' + a * cat.c + ' and ' + b + ' × (' + sgn(an.c) + ') = ' + MINUS + neg + ' → <b>' + fmt(F) + '</b>.');
+  if ((an.poly && b > 1) || (cat.poly && a > 1)) p.push('More than one polyatomic ion means brackets: the team stays together, and the little number goes outside.');
+  if (an.tip) p.push(an.tip);
+  p.push('Name: ' + (cat.mv ? 'metal + Roman numeral' : 'positive ion') + ' + ' + (an.poly ? 'polyatomic ion name (unchanged)' : 'non-metal ending in -ide') + ' → <b>' + ionicName(cat, an) + '</b>. Ionic names never use di-, tri- prefixes.');
+  return p.join(' ');
+}
+
+/* ---------- visuals as strings ---------- */
+function mixHex(a, b, t) {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+function gradDefs() {
+  return Object.keys(EL).map(s => { const c = EL[s][3]; return '<radialGradient id="g-' + s + '" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="' + mixHex(c, '#ffffff', .62) + '"/><stop offset=".48" stop-color="' + c + '"/><stop offset="1" stop-color="' + mixHex(c, '#000000', .4) + '"/></radialGradient>'; }).join('');
+}
+function atomList(f) {
+  const cnt = parse(f); const els = Object.keys(cnt);
+  const nonH = els.filter(e => e !== 'H');
+  const center = nonH.length ? nonH.slice().sort((a, b) => cnt[a] - cnt[b])[0] : els[0];
+  const left = Object.assign({}, cnt); left[center]--;
+  const list = [center];
+  for (const e of els) for (let i = 0; i < left[e]; i++) list.push(e);
+  return list;
+}
+function hexPos(n) {
+  const pts = [[0, 0]]; let left = n - 1;
+  for (const [cp, rad] of [[6, 1], [12, 1.9], [18, 2.8], [24, 3.7]]) {
+    if (left <= 0) break;
+    const k = Math.min(cp, left);
+    for (let i = 0; i < k; i++) { const a = Math.round(i * cp / k) / cp * 2 * Math.PI - Math.PI / 2 + (rad > 1 ? Math.PI / cp : 0); pts.push([Math.cos(a) * rad, Math.sin(a) * rad]); }
+    left -= k;
+  }
+  return pts;
+}
+function molSVG(f, r, cls) {
+  r = r || 10;
+  const atoms = atomList(f); if (atoms.length > 40) return '';
+  const d = r * 1.5;
+  const pts = hexPos(atoms.length).map(([x, y], i) => ({ x: x * d, y: y * d, e: atoms[i], r: atoms[i] === 'H' ? r * .74 : r, o: Math.hypot(x, y) }));
+  const x0 = Math.min(...pts.map(p => p.x - p.r)) - 2, y0 = Math.min(...pts.map(p => p.y - p.r)) - 2;
+  const w = Math.max(...pts.map(p => p.x + p.r)) + 2 - x0, h = Math.max(...pts.map(p => p.y + p.r)) + 2 - y0;
+  const body = pts.slice().sort((a, b) => b.o - a.o).map(p => '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + p.r.toFixed(1) + '" fill="url(#g-' + p.e + ')" stroke="rgba(0,0,0,.3)" stroke-width="1"/>').join('');
+  return '<svg class="' + (cls || 'mol') + '" viewBox="' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '" aria-hidden="true">' + body + '</svg>';
+}
+const kindOf = s => s ? ({ m: 'metal', n: 'nonmetal', s: 'semi', g: 'noble' })[EL[s][4]] : '';
+function ptHTML(hi, showCharges) {
+  let h = '<div class="pt" role="img" aria-label="Periodic table of main-group elements' + (hi ? ', ' + EL[hi][1] + ' highlighted' : '') + '">';
+  h += GROUPS.map(g => '<span class="pg">' + g + '</span>').join('');
+  for (const row of PT) for (const s of row) h += s ? '<span class="pc ' + kindOf(s) + (s === hi ? ' hi' : '') + '">' + s + '</span>' : '<span class="pe"></span>';
+  if (showCharges) h += GROUPS.map(g => '<span class="pq">' + (g === 14 ? '–' : g === 18 ? '0' : chg(GCHG[g]).replace(/^(\D)$/, '1$1')) + '</span>').join('');
+  return h + '</div>';
+}
+function tileHTML(s) { return '<div class="eltile ' + kindOf(s) + '"><span class="z">' + EL[s][0] + '</span><b>' + s + '</b><span>' + EL[s][1] + '</span></div>'; }
+const eqHTML = (eq, ks) => {
+  ks = ks || eq.k;
+  const term = (f, k) => '<span class="tm">' + (k > 1 ? '<b class="co">' + k + '</b>' : '') + fmt(f) + '</span>';
+  const nr = eq.r.length;
+  return '<span class="eq">' + eq.r.map((f, i) => term(f, ks[i])).join('<i>+</i>') + '<i class="ar">→</i>' + eq.p.map((f, i) => term(f, ks[nr + i])).join('<i>+</i>') + '</span>';
+};
+const bigF = (f, mol) => '<div class="bigf">' + fmt(f) + '</div>' + (mol ? molSVG(f, 13, 'mol molbig') : '');
+
+/* ---------- multiple choice builder ---------- */
+function mc(o) {
+  let options;
+  if (o.fixed) options = o.fixed.slice();
+  else {
+    const seen = new Set([o.correct]); const w = [];
+    for (const x of o.wrong) if (x && !seen.has(x)) { seen.add(x); w.push(x); }
+    options = shuffle([o.correct].concat(shuffle(w).slice(0, (o.n || 4) - 1)));
+  }
+  return { kind: 'mc', cat: o.cat, prompt: o.prompt, big: o.big || '', options, answer: options.indexOf(o.correct), explain: o.explain, key: o.key || (o.prompt + '|' + o.correct), wide: o.wide };
+}
+
+/* ================= ION FORGE ================= */
+function qCharge(hint) {
+  const pool = hint ? ['Li', 'Na', 'K', 'Mg', 'Ca', 'Ba', 'F', 'Cl', 'Br', 'O', 'S'] : ['Li', 'Na', 'K', 'Rb', 'Mg', 'Ca', 'Sr', 'Ba', 'Al', 'N', 'P', 'O', 'S', 'F', 'Cl', 'Br', 'I'];
+  const s = pick(pool), g = groupOf(s), c = GCHG[g], nm = EL[s][1], metal = isMetal(s);
+  const pri = [-c, c > 0 ? c + 1 : c - 1, c > 0 ? c - 1 : c + 1].filter(x => x !== 0 && Math.abs(x) <= 3);
+  const rest = shuffle([1, 2, 3, -1, -2, -3].filter(x => x !== c && !pri.includes(x)));
+  const e = Math.abs(c);
+  return mc({
+    cat: 'charge', key: 'charge' + s + hint,
+    prompt: hint ? cap(nm) + ' is in group ' + g + '. What ion does it form?' : 'Find ' + nm + ' on the table. What ion does it form?',
+    big: ptHTML(s), correct: ion(s, c), wrong: pri.slice(0, 2).concat(rest).map(x => ion(s, x)),
+    explain: metal
+      ? cap(nm) + ' is a <b>metal</b> in group ' + g + '. Metals <b>lose</b> electrons, so it gives up ' + e + ' electron' + (e > 1 ? 's' : '') + ' → ' + ion(s, c) + '. Group 1 is 1+, group 2 is 2+, group 13 is 3+.'
+      : cap(nm) + ' is a <b>non-metal</b> in group ' + g + '. Non-metals <b>gain</b> electrons to fill their outer shell, so it takes ' + e + ' → ' + ion(s, c) + '. Group 15 is 3' + MINUS + ', group 16 is 2' + MINUS + ', group 17 is 1' + MINUS + '.'
+  });
+}
+function qNoble() {
+  const s = pick(['He', 'Ne', 'Ar', 'Kr']);
+  const correct = 'No ion: it’s already stable';
+  return mc({
+    cat: 'charge', key: 'noble' + s, prompt: 'What ion does ' + EL[s][1] + ' form?', big: ptHTML(s),
+    correct, wrong: [ion(s, 1), ion(s, -1), ion(s, 2), ion(s, -2)],
+    explain: cap(EL[s][1]) + ' is a <b>noble gas</b> (group 18). Its outer shell is already full, so it doesn’t gain or lose electrons. That’s why noble gases barely react.'
+  });
+}
+function qIonName() {
+  const an = pick(ANIONS);
+  const others = shuffle(ANIONS.filter(x => x !== an)).map(x => x.n);
+  return mc({
+    cat: 'ionname', key: 'ionname' + an.f, prompt: 'What is the name of this ion?', big: '<div class="bigf">' + ion(an.f, an.c) + '</div>',
+    correct: an.n, wrong: [an.el, an.cn].concat(others),
+    explain: 'A negative ion made of one atom gets the <b>-ide</b> ending: ' + an.el + ' → <b>' + an.n + '</b>. Names ending in -ate (like chlorate) are polyatomic ions that contain oxygen.'
+  });
+}
+function qMulti() {
+  const cat = pick(CAT_MV); const other = MV_OTHER[cat.f].find(x => x !== cat.c);
+  const near = [cat.c + 1, cat.c - 1, other + 1].filter(x => x >= 1 && x <= 4 && x !== cat.c && x !== other);
+  const ex = cap(cat.n) + ' can form more than one ion, so its name needs a Roman numeral. The numeral <b>is</b> the charge: ' + cat.n + '(' + ROMAN[cat.c] + ') = ' + ion(cat.f, cat.c) + ', and ' + cat.n + '(' + ROMAN[other] + ') = ' + ion(cat.f, other) + '.';
+  if (Math.random() < .5) return mc({ cat: 'multi', key: 'mvn' + cat.f + cat.c, prompt: 'What is the name of this ion?', big: '<div class="bigf">' + ion(cat.f, cat.c) + '</div>', correct: cat.n + '(' + ROMAN[cat.c] + ')', wrong: [cat.n + '(' + ROMAN[other] + ')', cat.n].concat(near.map(x => cat.n + '(' + ROMAN[x] + ')')), explain: ex });
+  return mc({ cat: 'multi', key: 'mvf' + cat.f + cat.c, prompt: 'Which ion is ' + cat.n + '(' + ROMAN[cat.c] + ')?', big: '<div class="bigname">' + cat.n + '(' + ROMAN[cat.c] + ')</div>', correct: ion(cat.f, cat.c), wrong: [ion(cat.f, other), ion(cat.f, -cat.c)].concat(near.map(x => ion(cat.f, x))), explain: ex });
+}
+function qPoly() {
+  const p = pick(POLY_ALL);
+  const ex = '<b>' + cap(p.n) + '</b> is ' + ion(p.f, p.c) + ': a team of atoms that shares one charge of ' + chg(p.c).replace(/^(\D)$/, '1$1') + '. ' + p.tip;
+  if (Math.random() < .5) return mc({ cat: 'poly', key: 'pn' + p.f, prompt: 'Name this polyatomic ion.', big: '<div class="bigf">' + ion(p.f, p.c) + '</div>' + molSVG(p.f, 13, 'mol molbig'), correct: p.n, wrong: p.cn, explain: ex });
+  return mc({ cat: 'poly', key: 'pf' + p.f, prompt: 'Which formula is the ' + p.n + ' ion?', big: '<div class="bigname">' + p.n + '</div>', correct: ion(p.f, p.c), wrong: p.fx.map(([f, c]) => ion(f, c)), explain: ex });
+}
+function genIons(t) {
+  const types = [{ w: t === 1 ? 3 : .8, f: () => qCharge(true) }, { w: t === 1 ? 2 : .8, f: qIonName }];
+  if (t >= 2) types.push({ w: t === 2 ? 3 : 1, f: () => qCharge(false) }, { w: t === 2 ? 2.4 : 1.2, f: qMulti }, { w: .5, f: qNoble });
+  if (t >= 3) types.push({ w: 5, f: qPoly });
+  return wpick(types).f();
+}
+
+/* ================= NAME GAME ================= */
+function qType() {
+  if (Math.random() < .5) {
+    const [cat, an] = pickPair(pick([1, 1, 2, 3])); const [a, b] = ratio(cat, an); const F = formula(cat, an, a, b);
+    return mc({ cat: 'type', key: 'type' + F, prompt: 'Ionic or molecular?', big: bigF(F, false), fixed: ['Ionic', 'Molecular'], correct: 'Ionic', explain: fmt(F) + ' contains ' + (cat.poly ? 'the ammonium ion (NH<sub>4</sub><sup>+</sup>), which acts like a metal' : 'the metal <b>' + cat.n + '</b>') + ', so it’s <b>ionic</b>. Ionic names never use prefixes.' });
+  }
+  const m = pick(MOLECULAR); const F = molFormula(m);
+  return mc({ cat: 'type', key: 'type' + F, prompt: 'Ionic or molecular?', big: bigF(F, true), fixed: ['Ionic', 'Molecular'], correct: 'Molecular', explain: fmt(F) + ' contains only non-metals (' + EL[m[0]][1] + (m[0] !== m[2] ? ' and ' + EL[m[2]][1] : '') + '), so it’s <b>molecular</b>. Molecular names use prefixes like di- and tri-.' });
+}
+function wrongNames(cat, an) {
+  const [a, b] = ratio(cat, an); const base = cat.mv ? cat.n + '(' + ROMAN[cat.c] + ')' : cat.n; const w = [];
+  if (cat.mv) { const o = MV_OTHER[cat.f].find(x => x !== cat.c); w.push(cat.n + '(' + ROMAN[o] + ') ' + an.n, cat.n + ' ' + an.n); }
+  else if (!cat.poly && Math.random() < .5) w.push(cat.n + '(' + ROMAN[cat.c] + ') ' + an.n);
+  const pre = (a > 1 ? PFX[a] : '') + cat.n + ' ' + (an.poly ? PFX[b] + an.n : second(b, an.f));
+  w.push(pre);
+  w.push(base + ' ' + (an.poly ? an.cn[0] : an.el));
+  w.push(base + ' ' + (an.poly ? an.cn[1] : an.cn));
+  if (cat.poly) w.push('ammonia ' + an.n);
+  return w;
+}
+function wrongFormulas(cat, an) {
+  const [a, b] = ratio(cat, an); const w = [];
+  w.push(formula(cat, an, 1, 1), formula(cat, an, b, a), formula(cat, an, -an.c, cat.c));
+  if ((an.poly && b > 1) || (cat.poly && a > 1)) w.push(formula(cat, an, a, b, true), formula(cat, an, a, b, true));
+  if (cat.mv) { const o = MV_OTHER[cat.f].find(x => x !== cat.c); const oc = Object.assign({}, cat, { c: o }); const [a2, b2] = ratio(oc, an); w.push(formula(cat, an, a2, b2)); }
+  w.push(formula(cat, an, a, b + 1), formula(cat, an, a + 1, b), formula(cat, an, a + 1, b + 1), formula(cat, an, a, b + 2));
+  return w.map(fmt);
+}
+function qIonic(level, dir) {
+  const [cat, an] = pickPair(level); const [a, b] = ratio(cat, an); const F = formula(cat, an, a, b); const N = ionicName(cat, an);
+  const catg = level === 1 ? 'ionic' : level === 2 ? 'roman' : 'polyname';
+  const ex = explainIonic(cat, an);
+  if (dir === 'name') return mc({ cat: catg, key: 'in' + F, prompt: 'Name this compound.', big: bigF(F, parse(F) && atomList(F).length <= 14), correct: N, wrong: wrongNames(cat, an), explain: ex });
+  return mc({ cat: 'formula', key: 'if' + F, prompt: 'Which formula matches this name?', big: '<div class="bigname">' + N + '</div>', correct: fmt(F), wrong: wrongFormulas(cat, an), explain: ex });
+}
+function qBuild(level) {
+  const [cat, an] = pickPair(level); const [a, b] = ratio(cat, an); const F = formula(cat, an, a, b);
+  return { kind: 'build', cat: 'formula', key: 'b' + F, prompt: 'Build the formula for <b>' + ionicName(cat, an) + '</b>', cation: cat, anion: an, a, b, F, explain: explainIonic(cat, an) };
+}
+function qMolecular() {
+  const m = pick(MOLECULAR); const F = molFormula(m); const N = molName(m);
+  const n1 = EL[m[0]][1], i2 = IDE[m[2]];
+  const ex = 'Only non-metals → <b>molecular</b>, so count atoms with prefixes. ' + m[1] + ' ' + n1 + ' → ' + (m[1] > 1 ? '<b>' + PFX[m[1]] + n1 + '</b>' : '<b>' + n1 + '</b> (skip "mono" on the first element)') + '; ' + m[3] + ' ' + EL[m[2]][1] + ' → <b>' + second(m[3], m[2]) + '</b>' + (m[3] === 1 && i2[0] === 'o' ? ' (mono + oxide drops an o)' : '') + '. So ' + fmt(F) + ' is <b>' + N + '</b>.';
+  if (Math.random() < .55) {
+    const sw = [m[0], m[3], m[2], m[1]];
+    const wrong = [EL[m[0]][1] + ' ' + i2, (m[1] === 1 ? 'mono' + n1 : PFX[m[1]] + n1) + ' ' + second(m[3], m[2]) + (m[1] === 1 ? '' : 'x'), molName(sw), (m[1] > 1 ? PFX[m[1]] : '') + n1 + ' ' + second(Math.min(m[3] + 1, 10), m[2]), (m[1] > 1 ? PFX[m[1]] : '') + n1 + ' ' + second(Math.max(m[3] - 1, 1), m[2]), n1 + '(' + ROMAN[Math.min(m[3] * 2, 7)] + ') ' + i2].filter(x => !/x$/.test(x));
+    return mc({ cat: 'molecular', key: 'mn' + F, prompt: 'Name this molecular compound.', big: bigF(F, true), correct: N, wrong, explain: ex });
+  }
+  const variants = [[m[0], m[3], m[2], m[1]], [m[0], m[1], m[2], m[3] + 1], [m[0], m[1], m[2], Math.max(1, m[3] - 1)], [m[0], m[1] + 1, m[2], m[3]], [m[0], m[1], m[2], m[3] * 2], [m[0], m[1], m[2], m[3] + 2], [m[0], m[1] + 1, m[2], m[3] + 1]];
+  return mc({ cat: 'molecular', key: 'mf' + F, prompt: 'Which formula matches this name?', big: '<div class="bigname">' + N + '</div>', correct: fmt(F), wrong: variants.map(v => fmt(molFormula(v))), explain: ex });
+}
+function genNaming(t) {
+  const types = [{ w: 2, f: qType }, { w: t === 1 ? 3 : 1, f: () => qIonic(1, 'name') }, { w: t === 1 ? 3 : 1, f: () => qBuild(1) }, { w: t === 1 ? 1.5 : .6, f: () => qIonic(1, 'formula') }];
+  if (t >= 2) types.push({ w: t === 2 ? 3.5 : 1.2, f: () => qIonic(2, 'name') }, { w: 1.2, f: () => qBuild(2) }, { w: 1, f: () => qIonic(2, 'formula') }, { w: t === 2 ? 3.5 : 1.5, f: qMolecular });
+  if (t >= 3) types.push({ w: 4, f: () => qIonic(3, 'name') }, { w: 2, f: () => qBuild(3) }, { w: 2, f: () => qIonic(3, 'formula') });
+  return wpick(types).f();
+}
+
+/* ================= BALANCE LAB ================= */
+const EQ = [
+  // tier 1
+  { r: ['H2', 'O2'], p: ['H2O'], k: [2, 1, 2], t: 'synth', T: 1, amb: 1, n: 'Hydrogen fuel cells run this reaction to make electricity. The only exhaust is water.' },
+  { r: ['N2', 'H2'], p: ['NH3'], k: [1, 3, 2], t: 'synth', T: 1, n: 'The Haber process: how ammonia for fertilizer is made.' },
+  { r: ['Na', 'Cl2'], p: ['NaCl'], k: [2, 1, 2], t: 'synth', T: 1, n: 'A soft, explosive metal plus a toxic gas makes table salt.' },
+  { r: ['Mg', 'O2'], p: ['MgO'], k: [2, 1, 2], t: 'synth', T: 1, amb: 1, n: 'Magnesium burns with a blinding white flame. It’s used in flares and fireworks.' },
+  { r: ['H2O2'], p: ['H2O', 'O2'], k: [2, 2, 1], t: 'decomp', T: 1, n: 'Why hydrogen peroxide fizzes on a cut: the bubbles are oxygen.' },
+  { r: ['KClO3'], p: ['KCl', 'O2'], k: [2, 2, 3], t: 'decomp', T: 1 },
+  { r: ['HgO'], p: ['Hg', 'O2'], k: [2, 2, 1], t: 'decomp', T: 1, n: 'Joseph Priestley discovered oxygen in 1774 by heating mercury(II) oxide.' },
+  { r: ['Zn', 'HCl'], p: ['ZnCl2', 'H2'], k: [1, 2, 1, 1], t: 'sr', T: 1 },
+  { r: ['CH4', 'O2'], p: ['CO2', 'H2O'], k: [1, 2, 1, 2], t: 'comb', T: 1, n: 'Natural gas burning in a furnace or water heater.' },
+  { r: ['Ca', 'O2'], p: ['CaO'], k: [2, 1, 2], t: 'synth', T: 1, amb: 1 },
+  { r: ['H2O'], p: ['H2', 'O2'], k: [2, 2, 1], t: 'decomp', T: 1, n: 'Electrolysis: running electricity through water splits it into hydrogen and oxygen gas.' },
+  { r: ['Li', 'O2'], p: ['Li2O'], k: [4, 1, 2], t: 'synth', T: 1, amb: 1 },
+  { r: ['K', 'Br2'], p: ['KBr'], k: [2, 1, 2], t: 'synth', T: 1 },
+  { r: ['Mg', 'HCl'], p: ['MgCl2', 'H2'], k: [1, 2, 1, 1], t: 'sr', T: 1 },
+  { r: ['NaCl'], p: ['Na', 'Cl2'], k: [2, 2, 1], t: 'decomp', T: 1 },
+  { r: ['Cl2', 'NaBr'], p: ['NaCl', 'Br2'], k: [1, 2, 2, 1], t: 'sr', T: 1 },
+  // tier 2
+  { r: ['Al', 'O2'], p: ['Al2O3'], k: [4, 3, 2], t: 'synth', T: 2, amb: 1, n: 'A thin skin of Al₂O₃ is why aluminum doesn’t rust away.' },
+  { r: ['Fe', 'O2'], p: ['Fe2O3'], k: [4, 3, 2], t: 'synth', T: 2, amb: 1, n: 'Rust. It’s why steel gets painted, galvanized or coated.' },
+  { r: ['Na', 'H2O'], p: ['NaOH', 'H2'], k: [2, 2, 2, 1], t: 'sr', T: 2 },
+  { r: ['Al', 'HCl'], p: ['AlCl3', 'H2'], k: [2, 6, 2, 3], t: 'sr', T: 2 },
+  { r: ['Ca(OH)2', 'HCl'], p: ['CaCl2', 'H2O'], k: [1, 2, 1, 2], t: 'neut', T: 2 },
+  { r: ['H2SO4', 'NaOH'], p: ['Na2SO4', 'H2O'], k: [1, 2, 1, 2], t: 'neut', T: 2 },
+  { r: ['Pb(NO3)2', 'KI'], p: ['PbI2', 'KNO3'], k: [1, 2, 1, 2], t: 'dr', T: 2, n: 'Makes bright yellow lead(II) iodide, the famous "golden rain" demo.' },
+  { r: ['C3H8', 'O2'], p: ['CO2', 'H2O'], k: [1, 5, 3, 4], t: 'comb', T: 2, n: 'Propane: BBQs, construction heaters and plumbers’ torches.' },
+  { r: ['Fe', 'Cl2'], p: ['FeCl3'], k: [2, 3, 2], t: 'synth', T: 2 },
+  { r: ['CaCl2', 'Na2CO3'], p: ['CaCO3', 'NaCl'], k: [1, 1, 1, 2], t: 'dr', T: 2 },
+  { r: ['BaCl2', 'Na2SO4'], p: ['BaSO4', 'NaCl'], k: [1, 1, 1, 2], t: 'dr', T: 2 },
+  { r: ['Cu', 'AgNO3'], p: ['Cu(NO3)2', 'Ag'], k: [1, 2, 1, 2], t: 'sr', T: 2, n: 'Silver crystals grow on a copper wire in this classic lab.' },
+  { r: ['KOH', 'H2SO4'], p: ['K2SO4', 'H2O'], k: [2, 1, 1, 2], t: 'neut', T: 2 },
+  { r: ['Al2O3'], p: ['Al', 'O2'], k: [2, 4, 3], t: 'decomp', T: 2, n: 'A simplified version of how the Kitimat smelter makes aluminum, using BC hydroelectric power.' },
+  { r: ['NaHCO3'], p: ['Na2CO3', 'H2O', 'CO2'], k: [2, 1, 1, 1], t: 'decomp', T: 2, n: 'Baking soda gives off CO₂ when heated, which helps baking rise.' },
+  { r: ['C2H5OH', 'O2'], p: ['CO2', 'H2O'], k: [1, 3, 2, 3], t: 'comb', T: 2, n: 'Ethanol, the fuel blended into gasoline.' },
+  { r: ['Mg', 'N2'], p: ['Mg3N2'], k: [3, 1, 1], t: 'synth', T: 2 },
+  { r: ['Mg(OH)2', 'HCl'], p: ['MgCl2', 'H2O'], k: [1, 2, 1, 2], t: 'neut', T: 2, n: 'Antacids like milk of magnesia neutralize stomach acid.' },
+  { r: ['Ca', 'H2O'], p: ['Ca(OH)2', 'H2'], k: [1, 2, 1, 1], t: 'sr', T: 2 },
+  { r: ['Al', 'Fe2O3'], p: ['Al2O3', 'Fe'], k: [2, 1, 1, 2], t: 'sr', T: 2, n: 'Thermite. Welders use this white-hot reaction to join railway rails in the field.' },
+  { r: ['NaN3'], p: ['Na', 'N2'], k: [2, 2, 3], t: 'decomp', T: 2, n: 'Airbags: sodium azide breaks down in milliseconds and fills the bag with nitrogen gas.' },
+  // tier 3
+  { r: ['C2H6', 'O2'], p: ['CO2', 'H2O'], k: [2, 7, 4, 6], t: 'comb', T: 3 },
+  { r: ['C2H2', 'O2'], p: ['CO2', 'H2O'], k: [2, 5, 4, 2], t: 'comb', T: 3, n: 'Acetylene in an oxy-acetylene torch. Welders and pipefitters use this flame (over 3000 °C) to cut and weld steel.' },
+  { r: ['C4H10', 'O2'], p: ['CO2', 'H2O'], k: [2, 13, 8, 10], t: 'comb', T: 3, n: 'Butane, the fuel in lighters and camp stoves.' },
+  { r: ['C8H18', 'O2'], p: ['CO2', 'H2O'], k: [2, 25, 16, 18], t: 'comb', T: 3, n: 'Octane in gasoline: 25 O₂ for every 2 fuel molecules. That’s why engines need so much air.' },
+  { r: ['C6H12O6', 'O2'], p: ['CO2', 'H2O'], k: [1, 6, 6, 6], t: 'comb', T: 3, n: 'Cellular respiration: your cells "burn" glucose for energy.' },
+  { r: ['Fe2O3', 'CO'], p: ['Fe', 'CO2'], k: [1, 3, 2, 3], t: 'other', T: 3, n: 'A blast furnace turning iron ore into iron.' },
+  { r: ['Al2(SO4)3', 'Ca(OH)2'], p: ['Al(OH)3', 'CaSO4'], k: [1, 3, 2, 3], t: 'dr', T: 3, n: 'Water treatment plants use this to clump dirt together so it settles out.' },
+  { r: ['NH3', 'O2'], p: ['NO', 'H2O'], k: [4, 5, 4, 6], t: 'other', T: 3, n: 'The first step in making nitric acid for fertilizer.' },
+  { r: ['Al', 'CuSO4'], p: ['Al2(SO4)3', 'Cu'], k: [2, 3, 1, 3], t: 'sr', T: 3 },
+  { r: ['H3PO4', 'KOH'], p: ['K3PO4', 'H2O'], k: [1, 3, 1, 3], t: 'neut', T: 3 },
+  { r: ['P4', 'O2'], p: ['P4O10'], k: [1, 5, 1], t: 'synth', T: 3, amb: 1 },
+  { r: ['Fe', 'H2O'], p: ['Fe3O4', 'H2'], k: [3, 4, 1, 4], t: 'other', T: 3 },
+  { r: ['Ca3(PO4)2', 'H2SO4'], p: ['CaSO4', 'H3PO4'], k: [1, 3, 3, 2], t: 'dr', T: 3, n: 'How phosphate rock is turned into fertilizer.' },
+  { r: ['CH3OH', 'O2'], p: ['CO2', 'H2O'], k: [2, 3, 2, 4], t: 'comb', T: 3, n: 'Methanol, the antifreeze in windshield washer fluid.' },
+  { r: ['Pb(NO3)2'], p: ['PbO', 'NO2', 'O2'], k: [2, 2, 4, 1], t: 'decomp', T: 3 },
+  { r: ['Na3PO4', 'MgCl2'], p: ['Mg3(PO4)2', 'NaCl'], k: [2, 3, 1, 6], t: 'dr', T: 3 },
+  { r: ['Al', 'H2SO4'], p: ['Al2(SO4)3', 'H2'], k: [2, 3, 1, 3], t: 'sr', T: 3 },
+  { r: ['Pb', 'PbO2', 'H2SO4'], p: ['PbSO4', 'H2O'], k: [1, 1, 2, 2, 2], t: 'other', T: 3, n: 'Inside a lead-acid battery as it powers a truck’s starter or a building’s backup power system.' }
+];
+EQ.forEach((e, i) => e.id = i);
+const eqKey = e => e.r.join('+') + '>' + e.p.join('+');
+function sideCount(terms, ks) { const tot = {}; terms.forEach((f, i) => { const c = parse(f); for (const e in c) tot[e] = (tot[e] || 0) + c[e] * ks[i]; }); return tot; }
+function elOrder(eq) { const seen = []; eq.r.concat(eq.p).forEach(f => Object.keys(parse(f)).forEach(e => { if (!seen.includes(e)) seen.push(e); })); return seen; }
+function balState(eq, ks) {
+  const nr = eq.r.length; const L = sideCount(eq.r, ks.slice(0, nr)), R = sideCount(eq.p, ks.slice(nr));
+  const rows = elOrder(eq).map(e => ({ e, l: L[e] || 0, r: R[e] || 0 }));
+  return { rows, ok: rows.every(x => x.l === x.r), g: gcdAll(ks), mL: massOf(L), mR: massOf(R) };
+}
+function balHint(eq, ks) {
+  const st = balState(eq, ks); const nr = eq.r.length;
+  const rank = e => isMetal(e) ? 0 : (e === 'H' ? 2 : e === 'O' ? 3 : 1);
+  const bad = st.rows.filter(x => x.l !== x.r).sort((a, b) => rank(a.e) - rank(b.e));
+  if (!bad.length) return null;
+  const x = bad[0]; const left = x.l < x.r;
+  const terms = (left ? eq.r : eq.p).map((f, i) => ({ f, i: left ? i : nr + i })).filter(o => parse(o.f)[x.e]);
+  const simplest = terms.sort((a, b) => Object.keys(parse(a.f)).length - Object.keys(parse(b.f)).length)[0];
+  return { e: x.e, l: x.l, r: x.r, i: simplest.i, f: simplest.f, side: left ? 'left' : 'right' };
+}
+function genBalance(t) {
+  const tt = (t > 1 && Math.random() < .2) ? t - 1 : t;
+  const eq = pick(EQ.filter(e => e.T === tt));
+  return { kind: 'balance', cat: 'balance', key: eqKey(eq), eq };
+}
+
+/* ================= REACTION SORT ================= */
+const TYPES = {
+  synth: ['Synthesis', 'A + B → AB'], decomp: ['Decomposition', 'AB → A + B'], sr: ['Single replacement', 'A + BC → AC + B'],
+  dr: ['Double replacement', 'AB + CD → AD + CB'], comb: ['Combustion', 'fuel + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O'], neut: ['Neutralization', 'acid + base → salt + water']
+};
+const TYPE_EX = {
+  synth: 'Two or more reactants join into <b>one product</b>: A + B → AB. That’s <b>synthesis</b>.',
+  decomp: '<b>One reactant</b> breaks apart into simpler substances: AB → A + B. That’s <b>decomposition</b>.',
+  sr: 'A lone element swaps places with an element in a compound: A + BC → AC + B. That’s <b>single replacement</b>.',
+  dr: 'Two ionic compounds swap partners: AB + CD → AD + CB. That’s <b>double replacement</b>.',
+  comb: 'A fuel made of carbon and hydrogen reacts with O<sub>2</sub> and makes CO<sub>2</sub> and H<sub>2</sub>O. That’s <b>combustion</b>.',
+  neut: 'An acid (formula starts with H) plus a base (contains OH) makes a salt and water. That’s <b>neutralization</b>, a special kind of double replacement.'
+};
+const SORT_EXTRA = [
+  { r: ['NaOH', 'HCl'], p: ['NaCl', 'H2O'], k: [1, 1, 1, 1], t: 'neut' },
+  { r: ['KOH', 'HNO3'], p: ['KNO3', 'H2O'], k: [1, 1, 1, 1], t: 'neut' },
+  { r: ['CH3COOH', 'NaOH'], p: ['NaCH3COO', 'H2O'], k: [1, 1, 1, 1], t: 'neut', n: 'Vinegar (acetic acid) neutralized by a base.' },
+  { r: ['HCl', 'KOH'], p: ['KCl', 'H2O'], k: [1, 1, 1, 1], t: 'neut' },
+  { r: ['CaCO3'], p: ['CaO', 'CO2'], k: [1, 1, 1], t: 'decomp', n: 'Heating limestone makes lime, a key ingredient in cement.' },
+  { r: ['AgNO3', 'NaCl'], p: ['AgCl', 'NaNO3'], k: [1, 1, 1, 1], t: 'dr' },
+  { r: ['CuO', 'H2'], p: ['Cu', 'H2O'], k: [1, 1, 1, 1], t: 'sr' },
+  { r: ['Fe', 'CuSO4'], p: ['FeSO4', 'Cu'], k: [1, 1, 1, 1], t: 'sr' },
+  { r: ['Zn', 'CuSO4'], p: ['ZnSO4', 'Cu'], k: [1, 1, 1, 1], t: 'sr' },
+  { r: ['SO3', 'H2O'], p: ['H2SO4'], k: [1, 1, 1], t: 'synth', n: 'Part of how acid rain forms.' },
+  { r: ['CaO', 'H2O'], p: ['Ca(OH)2'], k: [1, 1, 1], t: 'synth', n: 'Slaking lime for mortar and plaster. It gets hot!' },
+  { r: ['CO2', 'H2O'], p: ['H2CO3'], k: [1, 1, 1], t: 'synth', n: 'How carbonated drinks get their bite.' },
+  { r: ['H2CO3'], p: ['H2O', 'CO2'], k: [1, 1, 1], t: 'decomp', n: 'Why pop goes flat once it’s open.' },
+  { r: ['NH4Cl'], p: ['NH3', 'HCl'], k: [1, 1, 1], t: 'decomp' },
+  { r: ['K2CO3', 'BaCl2'], p: ['BaCO3', 'KCl'], k: [1, 1, 1, 2], t: 'dr' },
+  { r: ['Na2S', 'CuCl2'], p: ['CuS', 'NaCl'], k: [1, 1, 1, 2], t: 'dr' }];
+const SORT_POOL = EQ.filter(e => !e.amb && TYPES[e.t]).concat(SORT_EXTRA);
+const TYPE_ORDER = ['synth', 'decomp', 'sr', 'dr', 'comb', 'neut'];
+const optType = t => '<span class="ol">' + TYPES[t][0] + '</span><span class="pat">' + TYPES[t][1] + '</span>';
+function qSort(t) {
+  const types = t === 1 ? ['synth', 'decomp', 'comb'] : t === 2 ? ['synth', 'decomp', 'sr', 'dr', 'comb'] : TYPE_ORDER;
+  const fresh = t === 2 ? ['sr', 'dr'] : t === 3 ? ['neut'] : null;
+  let pool = SORT_POOL.filter(e => types.includes(e.t));
+  if (fresh && Math.random() < .4) pool = pool.filter(e => fresh.includes(e.t));
+  const eq = pick(pool);
+  return mc({ cat: 'rxtype', key: 'rx' + eqKey(eq), prompt: 'What type of reaction is this?', big: '<div class="bigeq">' + eqHTML(eq) + '</div>', fixed: TYPE_ORDER.filter(x => types.includes(x)).map(optType), correct: optType(eq.t), explain: TYPE_EX[eq.t] + (eq.n ? '<span class="rw">' + eq.n + '</span>' : ''), wide: 1 });
+}
+const ABS = [
+  ['HCl', 'Acid'], ['HNO3', 'Acid'], ['H2SO4', 'Acid'], ['H3PO4', 'Acid'], ['H2CO3', 'Acid'], ['CH3COOH', 'Acid'],
+  ['NaOH', 'Base'], ['KOH', 'Base'], ['Ca(OH)2', 'Base'], ['Mg(OH)2', 'Base'], ['Ba(OH)2', 'Base'], ['LiOH', 'Base'],
+  ['NaCl', 'Salt'], ['KNO3', 'Salt'], ['CaCO3', 'Salt'], ['Na2SO4', 'Salt'], ['MgCl2', 'Salt'], ['NH4Cl', 'Salt'], ['CuSO4', 'Salt'], ['KBr', 'Salt']];
+function qABS() {
+  const [f, k] = pick(ABS);
+  const ex = k === 'Acid' ? (f === 'CH3COOH' ? 'It ends in <b>COOH</b>: that’s acetic acid, the acid in vinegar. Acids release H<sup>+</sup> ions in water.' : 'Its formula <b>starts with H</b> and the rest is a non-metal or polyatomic ion. That’s an <b>acid</b>: it releases H<sup>+</sup> ions in water.')
+    : k === 'Base' ? 'A metal joined to <b>hydroxide (OH)</b> is a <b>base</b>. It releases OH<sup>' + MINUS + '</sup> ions in water.'
+      : 'It’s an ionic compound that doesn’t start with H and has no OH. That’s a <b>salt</b>, the kind of product an acid and a base make together.';
+  return mc({ cat: 'acidbase', key: 'abs' + f, prompt: 'Acid, base or salt?', big: bigF(f, false), fixed: ['Acid', 'Base', 'Salt'], correct: k, explain: ex });
+}
+const IND = [
+  ['Blue litmus paper turns red.', 'Acidic', 'Acids turn blue litmus <b>red</b>.'],
+  ['Red litmus paper turns blue.', 'Basic', 'Bases turn red litmus <b>blue</b>.'],
+  ['Phenolphthalein turns pink.', 'Basic', 'Phenolphthalein is colourless in acids and turns <b>pink</b> in bases.'],
+  ['Bromothymol blue turns yellow.', 'Acidic', 'Bromothymol blue is <b>yellow</b> in acids, green near neutral and blue in bases.'],
+  ['Bromothymol blue turns green.', 'Neutral', 'Bromothymol blue is yellow in acids, <b>green</b> near neutral and blue in bases.'],
+  ['Bromothymol blue turns blue.', 'Basic', 'Bromothymol blue is yellow in acids, green near neutral and <b>blue</b> in bases.']];
+const phBar = (ph) => '<div class="phw"><div class="ph">' + Array.from({ length: 15 }, (_, i) => '<span style="--i:' + i + '">' + i + '</span>').join('') + '</div><div class="phm" style="left:calc(' + ((ph + .5) / 15 * 100).toFixed(2) + '% - 1px)"><b>pH ' + ph + '</b></div></div>';
+function qPH() {
+  const r = Math.random();
+  if (r < .45) {
+    const ph = pick([0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14]);
+    const k = ph < 7 ? 'Acidic' : ph === 7 ? 'Neutral' : 'Basic';
+    return mc({ cat: 'acidbase', key: 'ph' + ph, prompt: 'A solution has this pH. What is it?', big: phBar(ph), fixed: ['Acidic', 'Neutral', 'Basic'], correct: k, explain: 'Below 7 is <b>acidic</b>, exactly 7 is <b>neutral</b> (pure water), above 7 is <b>basic</b>. pH ' + ph + ' is ' + k.toLowerCase() + '.' });
+  }
+  if (r < .75) {
+    const a = pick([1, 2, 3, 4, 5]); const d = pick([1, 2, 3]); const b = a + d;
+    const correct = Math.pow(10, d).toLocaleString('en-CA') + '×';
+    return mc({ cat: 'acidbase', key: 'phx' + a + b, prompt: 'How many times more acidic is pH ' + a + ' than pH ' + b + '?', big: phBar(a), correct, wrong: [d + '×', (2 * d) + '×', Math.pow(10, d + 1).toLocaleString('en-CA') + '×', (10 * d) + '×'], explain: 'Each step on the pH scale is <b>10 times</b> stronger. ' + d + ' step' + (d > 1 ? 's' : '') + ' = ' + Array(d).fill('10').join(' × ') + ' = <b>' + correct + '</b>.' });
+  }
+  const [s, k, ex] = pick(IND);
+  return mc({ cat: 'acidbase', key: 'ind' + s, prompt: s + ' The solution is…', big: '', fixed: ['Acidic', 'Neutral', 'Basic'], correct: k, explain: ex });
+}
+const PREDICT = [
+  ['Zn + CuCl2', 'ZnCl2 + Cu', ['ZnCu + Cl2', 'ZnCl + Cu', 'CuCl2 + Zn2'], 'sr', 'Single replacement: zinc kicks copper out of the compound. Zn<sup>2+</sup> pairs with two Cl<sup>' + MINUS + '</sup> → ZnCl<sub>2</sub>, and copper is left on its own.'],
+  ['CH4 + O2', 'CO2 + H2O', ['CH4O2', 'C + H2O2', 'CO2 + H2'], 'comb', 'Combustion of a hydrocarbon always makes <b>CO<sub>2</sub> + H<sub>2</sub>O</b>.'],
+  ['AgNO3 + KCl', 'AgCl + KNO3', ['AgK + ClNO3', 'AgKCl + NO3', 'Ag + KNO3Cl'], 'dr', 'Double replacement: the positive ions swap partners. Ag<sup>+</sup> pairs with Cl<sup>' + MINUS + '</sup>, and K<sup>+</sup> pairs with NO<sub>3</sub><sup>' + MINUS + '</sup>.'],
+  ['H2SO4 + KOH', 'K2SO4 + H2O', ['KSO4 + H2O', 'K2SO4 + H2', 'KH + SO4OH'], 'neut', 'Acid + base → salt + water. K<sup>+</sup> and SO<sub>4</sub><sup>2' + MINUS + '</sup> need two K for each sulfate → K<sub>2</sub>SO<sub>4</sub>.'],
+  ['MgO (heated strongly)', 'Mg + O2', ['Mg + O', 'MgO2', 'Mg2 + O'], 'decomp', 'Decomposition breaks it into elements. Oxygen is <b>diatomic</b>: on its own it’s always O<sub>2</sub>.'],
+  ['Na + Cl2', 'NaCl', ['NaCl2', 'Na2Cl', 'Na + Cl'], 'synth', 'Synthesis: Na<sup>+</sup> and Cl<sup>' + MINUS + '</sup> cancel 1 to 1 → NaCl. The subscript on Cl<sub>2</sub> doesn’t carry into the product.'],
+  ['Ca + O2', 'CaO', ['CaO2', 'Ca2O', 'Ca2O2'], 'synth', 'Synthesis: Ca<sup>2+</sup> and O<sup>2' + MINUS + '</sup> cancel 1 to 1 → CaO.'],
+  ['Mg + HCl', 'MgCl2 + H2', ['MgH + Cl2', 'MgCl + H', 'MgCl2 + H'], 'sr', 'Single replacement: magnesium replaces hydrogen. Mg<sup>2+</sup> needs two Cl<sup>' + MINUS + '</sup>, and hydrogen gas is diatomic: H<sub>2</sub>.'],
+  ['BaCl2 + Na2SO4', 'BaSO4 + NaCl', ['BaNa + Cl2SO4', 'BaSO4 + Na2Cl', 'Ba(SO4)2 + NaCl'], 'dr', 'Double replacement: Ba<sup>2+</sup> pairs with SO<sub>4</sub><sup>2' + MINUS + '</sup> (1 to 1) and Na<sup>+</sup> pairs with Cl<sup>' + MINUS + '</sup>.'],
+  ['HCl + NaOH', 'NaCl + H2O', ['NaH + ClOH', 'NaClO + H2', 'NaCl + H2'], 'neut', 'Acid + base → salt + water. H<sup>+</sup> and OH<sup>' + MINUS + '</sup> become H<sub>2</sub>O; Na<sup>+</sup> and Cl<sup>' + MINUS + '</sup> become the salt.'],
+  ['H2O (electricity)', 'H2 + O2', ['H + O', 'H2 + O', 'H2O2'], 'decomp', 'Decomposition into elements. Both hydrogen and oxygen are diatomic gases: H<sub>2</sub> and O<sub>2</sub>.'],
+  ['Al + O2', 'Al2O3', ['AlO', 'AlO2', 'Al3O2'], 'synth', 'Al<sup>3+</sup> and O<sup>2' + MINUS + '</sup>: two Al (+6) cancel three O (' + MINUS + '6) → Al<sub>2</sub>O<sub>3</sub>.'],
+  ['Cl2 + KBr', 'KCl + Br2', ['KBrCl2', 'KCl + Br', 'ClBr + K'], 'sr', 'Single replacement: chlorine pushes bromine out. Free bromine is diatomic: Br<sub>2</sub>.'],
+  ['C3H8 + O2', 'CO2 + H2O', ['C3O2 + H8', 'CO + H2', 'C3H8O2'], 'comb', 'Propane is a hydrocarbon, so burning it makes CO<sub>2</sub> + H<sub>2</sub>O.']];
+function qPredict() {
+  const [r, c, w, t, ex] = pick(PREDICT);
+  return mc({ cat: 'predict', key: 'pr' + r, prompt: 'Predict the products (skeleton equation, not balanced yet).', big: '<div class="bigeq"><span class="eq">' + fmt(r) + '<i class="ar">→</i><span class="q">?</span></span></div>', correct: fmt(c), wrong: w.map(fmt), explain: ex + ' <span class="tagt">' + TYPES[t][0] + '</span>' });
+}
+const ENERGY = [
+  ['Propane burning in a BBQ', 'exo'], ['An instant cold pack gets cold when you squeeze it', 'endo'], ['Photosynthesis: plants absorb light to make sugar', 'endo'],
+  ['A hand warmer heats up in your glove', 'exo'], ['Cellular respiration releases energy from glucose', 'exo'], ['Splitting water with electricity', 'endo'],
+  ['Thermite glows white-hot while welding rails', 'exo'], ['Baking soda breaks down in a hot oven', 'endo'], ['Mixing an acid and a base warms the beaker', 'exo'],
+  ['Concrete gives off heat as it cures', 'exo'], ['Cooking an egg: it only changes while heat goes in', 'endo']];
+function qEnergy() {
+  const [s, k] = pick(ENERGY);
+  const X = 'Exothermic: releases energy', N = 'Endothermic: absorbs energy';
+  return mc({ cat: 'energy', key: 'en' + s, prompt: 'Exothermic or endothermic?', big: '<div class="scen">' + s + '</div>', fixed: [X, N], correct: k === 'exo' ? X : N, explain: k === 'exo' ? '<b>Exo</b> = exit. Energy leaves the reaction as heat or light, so the surroundings warm up.' : '<b>Endo</b> = enter. The reaction takes in energy (heat, light or electricity), so it needs a steady supply or its surroundings cool down.' });
+}
+function genRx(t) {
+  const types = [{ w: 5, f: () => qSort(t) }];
+  if (t >= 2) types.push({ w: t === 2 ? 2 : 1, f: qABS }, { w: t === 2 ? 2 : 1, f: qPH });
+  if (t >= 3) types.push({ w: 3, f: qPredict }, { w: 2, f: qEnergy });
+  return wpick(types).f();
+}
+
+/* ---------- export ---------- */
+const CAT_LABEL = {
+  charge: 'Ion charges', ionname: 'Naming ions (-ide)', multi: 'Multivalent metals', poly: 'Polyatomic ions',
+  type: 'Ionic vs molecular', formula: 'Writing ionic formulas', ionic: 'Naming ionic compounds', roman: 'Roman numerals',
+  molecular: 'Molecular prefixes', polyname: 'Compounds with polyatomic ions', balance: 'Balancing equations',
+  rxtype: 'Reaction types', acidbase: 'Acids, bases & pH', predict: 'Predicting products', energy: 'Exo vs endothermic'
+};
+const CAT_MOD = { charge: 'ions', ionname: 'ions', multi: 'ions', poly: 'ions', type: 'naming', formula: 'naming', ionic: 'naming', roman: 'naming', molecular: 'naming', polyname: 'naming', balance: 'balance', rxtype: 'rx', acidbase: 'rx', predict: 'rx', energy: 'rx' };
+const API = {
+  pick, shuffle, gcd, gcdAll, cap, MINUS, sgn, PFX, ROMAN, EL, PT, GROUPS, GCHG, groupOf, parse, fmt, chg, ion, massOf, isMetal,
+  CAT_SIMPLE, CAT_MV, NH4, ANIONS, POLY, POLY_ALL, MOLECULAR, molFormula, molName, ratio, formula, ionicName, pairOK, pickPair,
+  gradDefs, atomList, molSVG, ptHTML, tileHTML, eqHTML, EQ, eqKey, balState, balHint, SORT_POOL, SORT_EXTRA, TYPES, TYPE_ORDER, PREDICT, ABS, ENERGY,
+  genIons, genNaming, genBalance, genRx, qBuild, qIonic, qMolecular, qPoly, qMulti, qCharge, qSort, CAT_LABEL, CAT_MOD, phBar, IDE
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.CORE = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const C = window.CORE;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const app = $('#app');
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+const KEY = 'chemquest.v1';
+const GOAL = 150;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const elCol = s => C.EL[s][3];
+const inkFor = hex => lum(hex) > .55 ? '#1a1a1a' : '#ffffff';
+const ionCol = x => elCol(Object.keys(C.parse(x.f))[0]);
+
+const MODS = {
+  ions: { n: 'Ion Forge', sym: 'Io', z: 1, ds: 'Ion charges, ion names and polyatomic ions', col: 'var(--ions)', ink: '#fff', gen: C.genIons, blitz: 1, unlock: 8, levels: ['Main-group charges and -ide names', 'Reading the table and Roman numerals', 'Polyatomic ions'] },
+  naming: { n: 'Name Game', sym: 'Nm', z: 2, ds: 'Names and formulas of compounds', col: 'var(--naming)', ink: '#1d1600', gen: C.genNaming, unlock: 8, levels: ['Simple ionic compounds', 'Roman numerals and molecular prefixes', 'Compounds with polyatomic ions'] },
+  balance: { n: 'Balance Lab', sym: 'Bl', z: 3, ds: 'Balance equations atom by atom', col: 'var(--balance)', ink: '#fff', gen: C.genBalance, unlock: 5, levels: ['Warm-up equations', 'Bigger coefficients and polyatomic ions', 'Combustion and boss-level equations'] },
+  rx: { n: 'Reaction Sort', sym: 'Rx', z: 4, ds: 'Reaction types, acids and bases, energy', col: 'var(--rx)', ink: '#1f1100', gen: C.genRx, blitz: 1, unlock: 8, levels: ['Synthesis, decomposition, combustion', 'Replacement reactions, acids and pH', 'Neutralization, predicting products, energy'] },
+  exam: { n: 'Lab Exam', sym: 'Ex', z: 5, ds: 'Boss fight: 12 mixed questions', col: 'var(--exam)', ink: '#fff' }
+};
+const RANKS = [[0, 'Lab Rookie'], [250, 'Bench Assistant'], [600, 'Lab Technician'], [1200, 'Reaction Wrangler'], [2000, 'Equation Engineer'], [3200, 'Master Chemist'], [5000, 'Nobel Material']];
+const BADGES = [
+  { id: 'first', s: 'Fr', n: 'First Reaction', d: 'Get your first answer right', c: '#3157d5', t: S => S.cnt.right >= 1 },
+  { id: 'chain5', s: 'Cr', n: 'Chain Reaction', d: '5 right in a row', c: '#f08a24', bi: '#1f1100', t: S => S.bestCombo >= 5 },
+  { id: 'chain10', s: 'Rr', n: 'Runaway Reaction', d: '10 right in a row', c: '#e5382e', t: S => S.bestCombo >= 10 },
+  { id: 'bal10', s: 'Bd', n: 'Balanced Diet', d: 'Balance 10 equations', c: '#e5382e', t: S => S.cnt.bal >= 10 },
+  { id: 'bal25', s: 'Mc', n: 'Mass Conserver', d: 'Balance 25 equations', c: '#b3241b', t: S => S.cnt.bal >= 25 },
+  { id: 'name25', s: 'Nd', n: 'Name Dropper', d: '25 naming questions right', c: '#f5c518', bi: '#1d1600', t: S => S.cnt.names >= 25 },
+  { id: 'poly10', s: 'Pp', n: 'Polyatomic Pro', d: '10 polyatomic ion questions right', c: '#3157d5', t: S => S.cnt.poly >= 10 },
+  { id: 'sort25', s: 'Ps', n: 'Pattern Spotter', d: 'Classify 25 reactions correctly', c: '#f08a24', bi: '#1f1100', t: S => S.cnt.sorted >= 25 },
+  { id: 'nohint', s: 'Nh', n: 'No Training Wheels', d: 'Balance a Level 3 equation with no hints', c: '#2b2e36', t: S => !!S.flags.nohint3 },
+  { id: 'blitz15', s: 'Fp', n: 'Flash Point', d: 'Score 15 or more in a blitz', c: '#e5382e', t: S => Math.max(S.blitz.ions, S.blitz.rx) >= 15 },
+  { id: 'exam', s: 'Ea', n: 'Exam Ace', d: 'Score 90% or more on the Lab Exam', c: '#2b2e36', t: S => S.exam.best >= 90 },
+  { id: 'day3', s: '3d', n: 'Regular', d: 'Practise 3 days in a row', c: '#f5c518', bi: '#1d1600', t: S => S.streak.best >= 3 },
+  { id: 'full', s: 'Ft', n: 'Full Table', d: 'Unlock Level 3 in all four stations', c: '#3157d5', t: S => ['ions', 'naming', 'balance', 'rx'].every(m => S.mods[m].max >= 3) }
+];
+const ICON = {
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.5-5 .2 1.8 1 2.8 2 3.2C11 8.5 11 5 12 2z" fill="#f08a24"/><path d="M12 13c.6 1.6 2.4 2.4 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1.5.9-2.5 2.4-4.3z" fill="#f5c518"/></svg>',
+  sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+/* ---------- state ---------- */
+const DEF = () => ({
+  v: 1, name: 'Player', xp: 0, today: { d: '', xp: 0, hit: false }, streak: { days: 0, last: '', best: 0 }, combo: 0, bestCombo: 0, sound: true,
+  mods: { ions: { tier: 1, max: 1, prog: 0 }, naming: { tier: 1, max: 1, prog: 0 }, balance: { tier: 1, max: 1, prog: 0 }, rx: { tier: 1, max: 1, prog: 0 } },
+  cats: {}, cnt: { right: 0, total: 0, bal: 0, names: 0, poly: 0, sorted: 0 }, badges: {}, blitz: { ions: 0, rx: 0 }, exam: { best: 0, runs: 0 }, seen: {}, flags: {}
+});
+function merge(d, s) {
+  if (!s || typeof s !== 'object') return d;
+  for (const k in d) {
+    if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) d[k] = merge(d[k], s[k]);
+    else if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k];
+  }
+  for (const k in s) if (!(k in d)) d[k] = s[k];
+  return d;
+}
+let S = DEF();
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } };
+const dayStr = (dt = new Date()) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+const yesterday = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayStr(y); };
+function touchDay() {
+  const d = dayStr();
+  if (S.today.d !== d) S.today = { d, xp: 0, hit: false };
+  if (S.streak.last === d) return;
+  S.streak.days = S.streak.last === yesterday() ? S.streak.days + 1 : 1;
+  S.streak.last = d; S.streak.best = Math.max(S.streak.best, S.streak.days);
+}
+const curStreak = () => (S.streak.last === dayStr() || S.streak.last === yesterday()) ? S.streak.days : 0;
+const todayXP = () => S.today.d === dayStr() ? S.today.xp : 0;
+function rankOf(xp) { let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; return { i, n: RANKS[i][1], lo: RANKS[i][0], hi: RANKS[i + 1] ? RANKS[i + 1][0] : null }; }
+
+/* ---------- sound & effects ---------- */
+let AC = null;
+const SND = { ok: [[660, .1, 0], [990, .16, .08]], bad: [[196, .25, 0]], lvl: [[523, .12, 0], [659, .12, .1], [784, .12, .2], [1047, .3, .3]], tick: [[880, .05, 0]] };
+function sfx(n) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime;
+    for (const [f, d, st] of SND[n]) {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t0 + st); g.gain.exponentialRampToValueAtTime(.14, t0 + st + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + st + d);
+      o.connect(g); g.connect(AC.destination); o.start(t0 + st); o.stop(t0 + st + d + .02);
+    }
+  } catch (e) { /* audio blocked */ }
+}
+const KIT = ['#3157d5', '#f5c518', '#e5382e', '#f08a24', '#27b14b', '#f3f4f6', '#34363b'];
+function burst(x, y, n) {
+  if (RM.matches) return;
+  for (let i = 0; i < (n || 16); i++) {
+    const p = document.createElement('i'); p.className = 'pp';
+    p.style.cssText = 'left:' + (x - 7) + 'px;top:' + (y - 7) + 'px;--c:' + KIT[i % KIT.length];
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
+    const an = p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 50) + 'px) scale(.3)', opacity: 0 }], { duration: 700 + Math.random() * 450, easing: 'cubic-bezier(.15,.7,.3,1)' });
+    an.onfinish = () => p.remove();
+  }
+}
+function floatXP(x, y, txt) {
+  if (RM.matches) return;
+  const f = document.createElement('div'); f.className = 'xpf'; f.textContent = txt;
+  f.style.left = Math.max(8, Math.min(window.innerWidth - 120, x)) + 'px'; f.style.top = y + 'px';
+  document.body.appendChild(f);
+  f.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-46px)', opacity: 0 }], { duration: 1000, easing: 'ease-out' }).onfinish = () => f.remove();
+}
+function toast(title, msg, sym, col, ink) {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = '<span class="bt" style="--c:' + (col || '#f5c518') + ';--bi:' + (ink || '#1d1600') + '">' + (sym || '★') + '</span><div><b>' + title + '</b><span>' + msg + '</span></div>';
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 3800);
+}
+
+/* ---------- scoring ---------- */
+function checkBadges() {
+  for (const b of BADGES) if (!S.badges[b.id] && b.t(S)) { S.badges[b.id] = dayStr(); toast('Badge earned: ' + b.n, b.d, b.s, b.c, b.bi || '#fff'); }
+}
+const NAMECATS = ['ionic', 'roman', 'molecular', 'polyname', 'formula', 'type'];
+function record(ok, cat, mod, tier, base, o) {
+  o = o || {};
+  touchDay();
+  const c = S.cats[cat] || (S.cats[cat] = [0, 0]); c[1]++; S.cnt.total++;
+  let gain = 0;
+  if (ok) {
+    c[0]++; S.cnt.right++;
+    if (!o.assist) {
+      S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo);
+      if (NAMECATS.includes(cat)) S.cnt.names++;
+      if (cat === 'poly' || cat === 'polyname') S.cnt.poly++;
+      if (cat === 'rxtype') S.cnt.sorted++;
+      if (cat === 'balance') S.cnt.bal++;
+    }
+    gain = Math.round(base * (o.mult == null ? 1 : o.mult)) + (o.noBonus || o.assist ? 0 : Math.min(S.combo - 1, 5) * 2);
+    addXP(gain);
+    const m = S.mods[mod];
+    if (m && !o.noTier && !o.assist && tier === m.max && m.max < 3) {
+      m.prog++;
+      if (m.prog >= MODS[mod].unlock) {
+        m.max++; m.prog = 0; m.tier = m.max;
+        toast('Level ' + m.max + ' unlocked', MODS[mod].n + ': ' + MODS[mod].levels[m.max - 1], MODS[mod].sym, MODS[mod].col, MODS[mod].ink);
+        sfx('lvl'); setTimeout(updTiers, 30);
+      }
+    }
+  } else S.combo = 0;
+  checkBadges(); save(); updHUD();
+  return gain;
+}
+function addXP(n) {
+  const r0 = rankOf(S.xp).i;
+  S.xp += n; S.today.xp += n;
+  if (rankOf(S.xp).i > r0) { toast('Rank up!', 'You’re now a ' + rankOf(S.xp).n + '.', '↑', '#f5c518'); sfx('lvl'); }
+  if (!S.today.hit && S.today.xp >= GOAL) { S.today.hit = true; toast('Daily goal reached', GOAL + ' XP today. Nice work.', '✓', '#27b14b', '#fff'); }
+}
+function updHUD() {
+  const r = rankOf(S.xp);
+  $('#rkName').textContent = r.n;
+  $('#rkXP').textContent = S.xp.toLocaleString('en-CA') + ' XP';
+  $('#xpN').textContent = S.xp.toLocaleString('en-CA');
+  $('#rkBar').style.width = (r.hi ? (S.xp - r.lo) / (r.hi - r.lo) * 100 : 100) + '%';
+  $('#rkWrap').title = r.hi ? (r.hi - S.xp) + ' XP to ' + RANKS[r.i + 1][1] : 'Top rank';
+  $('#stN').textContent = curStreak();
+  const sb = $('#sndBtn'); sb.innerHTML = S.sound ? ICON.on : ICON.off; sb.setAttribute('aria-pressed', S.sound); sb.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off');
+  const ch = $('.chain'); if (ch && cur && cur.mode === 'practice') { ch.textContent = chainText(); ch.classList.toggle('hot', S.combo >= 3); }
+}
+const chainText = () => S.combo >= 2 ? 'Chain reaction ×' + S.combo + ' · +' + Math.min(S.combo, 5) * 2 + ' bonus next' : '2 in a row starts a chain';
+
+/* ---------- routing ---------- */
+let view = 'home', cur = null, bl = null, ex = null, timer = 0, recent = [];
+function go() {
+  clearInterval(timer); bl = null; cur = null;
+  const h = location.hash.slice(1);
+  view = (MODS[h] || h === 'report') ? h : 'home';
+  if (view !== 'exam') ex = null;
+  closeOv(true);
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  if (view === 'home') renderHome();
+  else if (view === 'report') renderReport();
+  else if (view === 'exam') renderExam();
+  else renderMod();
+}
+
+/* ---------- home ---------- */
+function tileHTML(k, m) {
+  const st = S.mods[k]; let lv, bar = '', dots = '';
+  if (k === 'exam') lv = S.exam.runs ? 'Best score ' + S.exam.best + '%' : 'Not attempted yet';
+  else {
+    lv = st.max >= 3 ? 'All 3 levels unlocked' : 'Level ' + st.max + ' · ' + st.prog + '/' + m.unlock + ' to unlock ' + (st.max + 1);
+    if (st.max < 3) bar = '<span class="meter"><i style="width:' + st.prog / m.unlock * 100 + '%"></i></span>';
+    dots = '<span class="dots" aria-hidden="true">' + [1, 2, 3].map(i => '<i class="' + (i <= st.max ? 'on' : '') + '"></i>').join('') + '</span>';
+  }
+  return '<a class="tile t-' + k + '" href="#' + k + '" style="--c:' + m.col + ';--ci:' + m.ink + '"><span class="z">' + m.z + '</span>' + dots + '<span class="sym">' + m.sym + '</span><span class="nm">' + m.n + '</span><span class="ds">' + m.ds + '</span><span class="lv">' + lv + '</span>' + bar + '</a>';
+}
+function weakest(n) {
+  return Object.keys(C.CAT_LABEL).filter(k => S.cats[k] && S.cats[k][1] >= 3).map(k => ({ k, a: S.cats[k][0] / S.cats[k][1] })).sort((a, b) => a.a - b.a).slice(0, n);
+}
+function focusHTML() {
+  const w = weakest(3);
+  if (!w.length) return '<p class="small" style="margin:0">Your weakest skills show up here after a few questions.</p><a class="fitem" href="#ions"><b>Start with Ion Forge</b><span>Recommended</span><span class="small" style="grid-column:1/-1;white-space:normal">Naming, formulas and balancing all build on knowing ion charges. A few minutes here makes the rest easier.</span></a>';
+  return '<div class="focus">' + w.map(x => { const p = Math.round(x.a * 100); const m = C.CAT_MOD[x.k]; return '<a class="fitem" href="#' + m + '" style="--acc:' + MODS[m].col + '"><b>' + C.CAT_LABEL[x.k] + '</b><span>' + p + '% right · ' + MODS[m].n + '</span><span class="meter"><i style="width:' + p + '%"></i></span></a>'; }).join('') + '</div>';
+}
+function badgeHTML(b) { const got = S.badges[b.id]; return '<div class="badge ' + (got ? '' : 'locked') + '"><span class="bt" style="--c:' + b.c + ';--bi:' + (b.bi || '#fff') + '">' + b.s + '</span><div><b>' + b.n + '</b><span>' + b.d + '</span></div></div>'; }
+function renderHome() {
+  const tx = todayXP(), earned = BADGES.filter(b => S.badges[b.id]).length;
+  const shown = BADGES.filter(b => S.badges[b.id]).concat(BADGES.filter(b => !S.badges[b.id])).slice(0, 4);
+  app.innerHTML = '<section class="band"><div class="wrap">' +
+    '<div class="hello"><div><h1>Hey ' + esc(S.name) + ', pick a station</h1><p class="lede">Each right answer earns XP. Get several right in a row for a chain-reaction bonus. Every station starts easy and unlocks harder levels as you improve.</p></div>' +
+    '<div class="goal"><div class="gl"><b>Today’s goal</b><span>' + tx + ' / ' + GOAL + ' XP</span></div><span class="meter"><i style="width:' + Math.min(100, tx / GOAL * 100) + '%"></i></span><div class="gl2"><span>' + curStreak() + '-day streak</span><span>Best chain: ' + S.bestCombo + '</span></div></div></div>' +
+    '<div class="board">' + Object.keys(MODS).map(k => tileHTML(k, MODS[k])).join('') + '</div></div></section>' +
+    '<section class="band band2"><div class="wrap split"><div class="panel"><h2>Focus next</h2>' + focusHTML() + '</div>' +
+    '<div class="panel"><h2>Badges <small>' + earned + ' of ' + BADGES.length + '</small></h2><div class="badges">' + shown.map(badgeHTML).join('') + '</div><a class="btn" href="#report">Full lab report</a></div></div></section>';
+}
+
+/* ---------- module view ---------- */
+function renderMod() {
+  const m = MODS[view];
+  app.innerHTML = '<section class="band" style="--acc:' + m.col + ';--accink:' + m.ink + '"><div class="wrap">' +
+    '<a class="back" href="#home">' + ICON.back + 'All stations</a>' +
+    '<div class="mhead"><span class="mtile">' + m.sym + '</span><div><h1>' + m.n + '</h1><p>' + m.ds + '</p></div><div class="mact"><button class="btn" data-act="lesson">Lesson</button>' + (m.blitz ? '<button class="btn" data-act="blitz">60-second blitz</button>' : '') + '</div></div>' +
+    '<div class="mbar"><div class="tiers" role="group" aria-label="Level" id="tiers"></div><div class="unlock" id="unlock"></div></div>' +
+    '<div class="stage" id="stage"></div></div></section>';
+  updTiers();
+  nextQ();
+  if (!S.seen[view]) { S.seen[view] = 1; save(); openLesson(view); }
+}
+function updTiers() {
+  if (!MODS[view] || view === 'exam' || !$('#tiers')) return;
+  const st = S.mods[view], m = MODS[view];
+  $('#tiers').innerHTML = [1, 2, 3].map(t => '<button class="tier" data-act="tier" data-t="' + t + '" aria-pressed="' + (t === st.tier) + '"' + (t > st.max ? ' disabled title="Locked"' : '') + '>' + (t > st.max ? ICON.lock : '') + 'Level ' + t + '</button>').join('');
+  $('#unlock').innerHTML = '<span><b>Level ' + st.tier + ':</b> ' + m.levels[st.tier - 1] + '</span>' + (st.max < 3 ? (st.tier === st.max ? '<span class="ul"><span class="meter"><i style="width:' + st.prog / m.unlock * 100 + '%"></i></span>' + st.prog + '/' + m.unlock + ' right to unlock Level ' + (st.max + 1) + '</span>' : '<span class="ul">Play Level ' + st.max + ' to unlock the next one</span>') : '');
+}
+function nextQ() {
+  const m = MODS[view], t = S.mods[view].tier; let q;
+  for (let i = 0; i < 10; i++) { q = m.gen(t); if (!recent.includes(q.key)) break; }
+  recent = [q.key].concat(recent).slice(0, 12);
+  cur = { q, mod: view, t, mode: 'practice', done: false, hints: 0, el: $('#stage') };
+  drawQ(cur);
+}
+function drawQ(ctx) {
+  if (ctx.q.kind === 'mc') drawMC(ctx);
+  else if (ctx.q.kind === 'build') drawBuild(ctx);
+  else drawBalance(ctx);
+}
+function qtopHTML(ctx) {
+  if (ctx.mode === 'blitz') return '';
+  const right = ctx.mode === 'exam' ? '<span>Question ' + (ex.i + 1) + ' of ' + ex.n + '</span>' : '<span class="chain' + (S.combo >= 3 ? ' hot' : '') + '">' + chainText() + '</span>';
+  return '<div class="qtop"><span>' + (ctx.mode === 'exam' ? MODS[ctx.mod].n + ' · ' : '') + C.CAT_LABEL[ctx.q.cat] + '</span>' + right + '</div>';
+}
+
+/* multiple choice */
+function drawMC(ctx) {
+  const q = ctx.q, n = q.options.length;
+  const stack = q.wide || !q.big;
+  const cls = q.wide ? 'wide' : (n === 2 ? 'n2' : n === 3 ? 'n3' : '');
+  ctx.el.innerHTML = qtopHTML(ctx) + '<div class="qgrid' + (stack ? ' stack' : '') + '"><div><p class="prompt">' + q.prompt + '</p>' + (q.big ? '<div class="big">' + q.big + '</div>' : '') + '</div>' +
+    '<div><div class="opts ' + cls + '">' + q.options.map((o, i) => '<button class="opt" data-act="ans" data-i="' + i + '"><span class="k">' + (i + 1) + '</span><span class="ot">' + o + '</span></button>').join('') + '</div><div class="fb" hidden></div></div></div>';
+}
+function answerMC(i) {
+  const ctx = cur; if (!ctx || ctx.done || ctx.q.kind !== 'mc') return;
+  ctx.done = true;
+  const q = ctx.q, ok = i === q.answer, btns = $$('.opt', ctx.el);
+  btns.forEach((b, j) => { b.disabled = true; if (j === q.answer) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
+  if (ctx.mode === 'blitz') return blitzAnswer(ok, q);
+  const gain = record(ok, q.cat, ctx.mod, ctx.t, ctx.mode === 'exam' ? 15 : [0, 10, 15, 20][ctx.t], ctx.mode === 'exam' ? { noTier: true } : null);
+  const r = btns[i].getBoundingClientRect();
+  if (ok) { sfx('ok'); burst(r.left + r.width / 2, r.top + r.height / 2); floatXP(r.right - 90, r.top - 4, '+' + gain + ' XP'); }
+  else { sfx('bad'); btns[i].classList.add('shake'); }
+  afterAnswer(ctx, ok, q.explain, gain);
+}
+const PRAISE = ['Nailed it', 'Correct', 'Exactly right', 'Yes!', 'Spot on', 'You got it'];
+function afterAnswer(ctx, ok, explain, gain) {
+  if (ctx.mode === 'exam') examHit(ok);
+  const fb = $('.fb', ctx.el); fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  const last = ctx.mode === 'exam' && ex.i + 1 >= ex.n;
+  fb.innerHTML = '<h3>' + (ok ? C.pick(PRAISE) + '<span class="gain">+' + gain + ' XP</span>' : 'Not quite. Here’s the trick:') + '</h3><p>' + explain + '</p><div class="fbrow"><button class="btn pri" data-act="next">' + (last ? 'See results' : 'Next question') + ' <kbd>Enter</kbd></button></div>';
+  const nb = $('[data-act=next]', fb);
+  try { nb.focus({ preventScroll: true }); } catch (e) { nb.focus(); }
+  const r = fb.getBoundingClientRect();
+  if (r.bottom > window.innerHeight) fb.scrollIntoView({ block: 'end', behavior: RM.matches ? 'auto' : 'smooth' });
+}
+function advance() {
+  if (!cur || !cur.done) return;
+  if (cur.mode === 'exam') examNext();
+  else if (cur.mode === 'practice') nextQ();
+}
+
+/* charge balancer */
+function drawBuild(ctx) {
+  const q = ctx.q; ctx.a = 1; ctx.b = 1;
+  const card = (side, x) => '<div class="ioncard"><div class="lab">' + C.ion(x.f, x.c) + '</div><div class="iname">' + (x.mv ? x.n + '(' + C.ROMAN[x.c] + ')' : x.n) + ' ion</div><div class="balls" id="balls-' + side + '"></div><div class="step"><button data-act="bstep" data-s="' + side + '" data-d="-1" aria-label="Remove one ' + x.n + ' ion">−</button><output id="cnt-' + side + '">1</output><button data-act="bstep" data-s="' + side + '" data-d="1" aria-label="Add one ' + x.n + ' ion">+</button></div></div>';
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + q.prompt + '</p><p class="small" style="margin:-6px 0 14px">Add or remove ions until the total charge is zero, using as few ions as possible.</p>' +
+    '<div class="build">' + card('a', q.cation) + card('b', q.anion) + '</div>' +
+    '<div class="netrow"><div class="net" id="net"></div><div class="preview">Formula: <b id="pv"></b></div></div>' +
+    '<div class="fbrow"><button class="btn acc" data-act="bcheck">Check formula</button></div><div class="fb" hidden></div>';
+  updBuild(ctx);
+}
+function updBuild(ctx) {
+  const q = ctx.q, cat = q.cation, an = q.anion;
+  const ball = (x) => { const c = ionCol(x); return '<span class="ball" style="--c:' + c + ';--bi:' + inkFor(c) + '">' + C.chg(x.c) + '</span>'; };
+  $('#balls-a').innerHTML = Array(ctx.a).fill(ball(cat)).join('');
+  $('#balls-b').innerHTML = Array(ctx.b).fill(ball(an)).join('');
+  $('#cnt-a').textContent = ctx.a; $('#cnt-b').textContent = ctx.b;
+  const net = ctx.a * cat.c + ctx.b * an.c, g = C.gcd(ctx.a, ctx.b);
+  let msg;
+  if (net > 0) msg = 'Too positive. Add a negative ion or remove a positive one.';
+  else if (net < 0) msg = 'Too negative. Add a positive ion or remove a negative one.';
+  else msg = g > 1 ? 'Neutral, but you can simplify: divide both counts by ' + g + '.' : 'Neutral! The charges cancel.';
+  $('#net').innerHTML = 'Total charge:<b class="' + (net === 0 ? 'z' : 'p') + '">' + (net > 0 ? '+' : net < 0 ? C.MINUS : '') + Math.abs(net) + '</b>' + msg;
+  $('#pv').innerHTML = C.fmt(C.formula(cat, an, ctx.a, ctx.b));
+  $$('[data-act=bstep]', ctx.el).forEach(b => { const v = b.dataset.s === 'a' ? ctx.a : ctx.b; b.disabled = ctx.done || (+b.dataset.d < 0 ? v <= 1 : v >= 8); });
+}
+function buildCheck() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  ctx.done = true;
+  const q = ctx.q, ok = ctx.a === q.a && ctx.b === q.b;
+  updBuild(ctx); $('[data-act=bcheck]', ctx.el).disabled = true;
+  const gain = record(ok, 'formula', ctx.mod, ctx.t, ctx.mode === 'exam' ? 15 : [0, 12, 16, 22][ctx.t], ctx.mode === 'exam' ? { noTier: true } : null);
+  const r = $('#pv').getBoundingClientRect();
+  if (ok) { sfx('ok'); burst(r.left + r.width / 2, r.top + r.height / 2, 22); floatXP(r.right + 8, r.top, '+' + gain + ' XP'); } else sfx('bad');
+  afterAnswer(ctx, ok, (ok ? '' : 'The answer is <b>' + C.fmt(q.F) + '</b>. ') + q.explain, gain);
+}
+
+/* balance lab */
+function scaleSVG() {
+  return '<svg class="scale" viewBox="0 0 420 240" role="img" aria-label="Balance scale comparing the mass of reactants and products"><defs><linearGradient id="mtl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d5d9e1"/><stop offset="1" stop-color="#7d838f"/></linearGradient></defs>' +
+    '<path d="M146 232h128l-16-20h-96z" fill="#3a3d45"/><rect x="204" y="58" width="12" height="160" rx="4" fill="url(#mtl)"/>' +
+    '<g class="beam" id="beam" style="transform-origin:210px 62px"><rect x="54" y="56" width="312" height="12" rx="6" fill="url(#mtl)"/></g><circle cx="210" cy="62" r="10" fill="#e5382e"/>' +
+    ['L', 'R'].map(s => '<g class="pan" id="pan' + s + '"><path d="M0 0L-50 72M0 0L50 72" stroke="#8a909b" stroke-width="2"/><g id="pile' + s + '"></g><path d="M-60 72h120c-6 22-30 32-60 32s-54-10-60-32z" fill="url(#mtl)" stroke="#6a707b" stroke-width="1.5"/></g>').join('') + '</svg>';
+}
+function pileSVG(cnt) {
+  let list = []; for (const e in cnt) for (let i = 0; i < cnt[e]; i++) list.push(e);
+  const cap = 22;
+  if (list.length > cap) { const f = cap / list.length; list = []; for (const e in cnt) { const n = Math.max(1, Math.round(cnt[e] * f)); for (let i = 0; i < n; i++) list.push(e); } list = list.slice(0, cap); }
+  const rows = [7, 6, 5, 4]; let out = '', k = 0;
+  for (let r = 0; r < rows.length && k < list.length; r++) {
+    const n = Math.min(rows[r], list.length - k);
+    for (let i = 0; i < n; i++, k++) out += '<circle cx="' + ((i - (n - 1) / 2) * 14) + '" cy="' + (64 - r * 12) + '" r="7" fill="url(#g-' + list[k] + ')" stroke="rgba(0,0,0,.3)"/>';
+  }
+  return out;
+}
+function molsHTML(f, k) {
+  const n = C.atomList(f).length, r = n > 12 ? 4 : n > 6 ? 5.6 : n > 3 ? 7 : 8.5;
+  const one = C.molSVG(f, r), show = Math.min(k, 6);
+  return Array(show).fill(one).join('') + (k > 6 ? '<span class="more">+' + (k - 6) + ' more</span>' : '');
+}
+function drawBalance(ctx) {
+  const eq = ctx.q.eq, exam = ctx.mode === 'exam', nr = eq.r.length, terms = eq.r.concat(eq.p);
+  ctx.ks = terms.map(() => 1); ctx.terms = terms;
+  ctx.el.innerHTML = qtopHTML(ctx) + '<p class="prompt">' + (exam ? 'Balance it, then submit. No atom counter in the exam.' : 'Balance the equation. Change the big numbers in front, never the small ones.') + '</p>' +
+    '<div class="bl-eq">' + terms.map((f, i) => (i === nr ? '<span class="bl-op ar">→</span>' : i > 0 ? '<span class="bl-op">+</span>' : '') +
+      '<div class="term" id="tm' + i + '"><div class="cstep"><button data-act="cstep" data-i="' + i + '" data-d="-1" aria-label="Decrease the number in front of ' + f + '">−</button><output class="cv" id="cv' + i + '">1</output><button data-act="cstep" data-i="' + i + '" data-d="1" aria-label="Increase the number in front of ' + f + '">+</button></div><button class="tf" data-act="lock" title="Subscripts are locked">' + C.fmt(f) + '</button><div class="mols" id="mo' + i + '"></div></div>').join('') + '</div>' +
+    (exam ? '' : '<div class="bl-grid"><div class="scale-box">' + scaleSVG() + '<div class="masses"><span id="mL"></span><span class="mid" id="mS"></span><span id="mR"></span></div></div><div class="inv"><div class="ihead"><span></span><span>Reactants</span><span></span><span>Products</span></div><div id="inv"></div><p class="itip">Every row needs an = sign. Tap a formula to see why its small numbers are locked.</p></div></div>') +
+    '<div class="hintbox" id="hintbox" hidden></div>' +
+    '<div class="fbrow bl-act">' + (exam ? '<button class="btn acc" data-act="bsubmit">Submit</button>' : '<button class="btn" data-act="hint">Hint</button><button class="btn" data-act="breset">Reset</button>') + '</div><div class="fb" hidden></div>';
+  updBalance(ctx);
+}
+function updBalance(ctx) {
+  const eq = ctx.q.eq, ks = ctx.ks, st = C.balState(eq, ks);
+  ks.forEach((k, i) => {
+    const o = $('#cv' + i); o.textContent = k; o.classList.toggle('one', k === 1);
+    $('#mo' + i).innerHTML = molsHTML(ctx.terms[i], k);
+  });
+  $$('[data-act=cstep]', ctx.el).forEach(b => { const v = ks[+b.dataset.i]; b.disabled = ctx.done || (+b.dataset.d < 0 ? v <= 1 : v >= 30); });
+  if (ctx.mode === 'exam') return;
+  $('#inv').innerHTML = st.rows.map(r => {
+    const c = elCol(r.e), dots = n => Array(Math.min(n, 24)).fill('<i class="dot" style="--c:' + c + '"></i>').join('') + (n > 24 ? '…' : '');
+    return '<div class="irow ' + (r.l === r.r ? 'is-ok' : 'is-no') + '"><span class="esym" style="--c:' + c + ';--bi:' + inkFor(c) + '" title="' + C.EL[r.e][1] + '">' + r.e + '</span><span class="side l">' + dots(r.l) + '<b class="n">' + r.l + '</b></span><span class="st" aria-label="' + (r.l === r.r ? 'balanced' : 'not balanced') + '">' + (r.l === r.r ? '=' : '≠') + '</span><span class="side r"><b class="n">' + r.r + '</b>' + dots(r.r) + '</span></div>';
+  }).join('');
+  const th = Math.max(-14, Math.min(14, (st.mR - st.mL) / Math.max(st.mL, st.mR) * 30)), rad = th * Math.PI / 180;
+  $('#beam').style.transform = 'rotate(' + th.toFixed(2) + 'deg)';
+  $('#panL').style.transform = 'translate(' + (210 - 150 * Math.cos(rad)).toFixed(1) + 'px,' + (62 - 150 * Math.sin(rad)).toFixed(1) + 'px)';
+  $('#panR').style.transform = 'translate(' + (210 + 150 * Math.cos(rad)).toFixed(1) + 'px,' + (62 + 150 * Math.sin(rad)).toFixed(1) + 'px)';
+  const nr = eq.r.length, side = (terms, kk) => { const t = {}; terms.forEach((f, i) => { const p = C.parse(f); for (const e in p) t[e] = (t[e] || 0) + p[e] * kk[i]; }); return t; };
+  $('#pileL').innerHTML = pileSVG(side(eq.r, ks.slice(0, nr)));
+  $('#pileR').innerHTML = pileSVG(side(eq.p, ks.slice(nr)));
+  $('#mL').innerHTML = 'Reactants<br><b>' + st.mL.toFixed(1) + ' u</b>';
+  $('#mR').innerHTML = 'Products<br><b>' + st.mR.toFixed(1) + ' u</b>';
+  const eqm = Math.abs(st.mL - st.mR) < .05; const mS = $('#mS');
+  mS.textContent = eqm ? 'Mass conserved' : (st.mL > st.mR ? '◀ heavier' : 'heavier ▶'); mS.className = 'mid' + (eqm ? ' okc' : '');
+  if (!ctx.done && st.ok) {
+    if (st.g > 1) hintMsg('Balanced, but chemists always use the lowest whole numbers. Divide every coefficient by <b>' + st.g + '</b>.');
+    else finishBalance(ctx);
+  } else if (ctx.simplify && !st.ok) { $('#hintbox').hidden = true; ctx.simplify = false; }
+  if (st.ok && st.g > 1) ctx.simplify = true;
+}
+function hintMsg(html) { const h = $('#hintbox'); h.hidden = false; h.innerHTML = html; }
+function finishBalance(ctx) {
+  ctx.done = true;
+  const eq = ctx.q.eq;
+  if (ctx.t === 3 && ctx.hints === 0) S.flags.nohint3 = true;
+  const gain = record(true, 'balance', ctx.mod, ctx.t, [0, 25, 35, 50][ctx.t], { mult: [1, .7, .5, .3][Math.min(ctx.hints, 3)], assist: ctx.hints >= 3 });
+  $$('[data-act=cstep],[data-act=hint],[data-act=breset]', ctx.el).forEach(b => b.disabled = true);
+  $('#hintbox').hidden = true;
+  const r = $('.bl-eq', ctx.el).getBoundingClientRect();
+  sfx('ok'); burst(r.left + r.width / 2, r.top + r.height / 2, 26); floatXP(r.left + r.width / 2 - 30, r.top, '+' + gain + ' XP');
+  afterAnswer(ctx, true, 'Every element has the same count on both sides, so mass is conserved: ' + C.eqHTML(eq, ctx.ks) + (ctx.hints ? ' <span class="small">(' + ctx.hints + ' hint' + (ctx.hints > 1 ? 's' : '') + ' used' + (ctx.hints >= 3 ? ': solved with help, so it doesn\u2019t count toward unlocking levels or your chain' : '') + ')</span>' : '') + (eq.n ? '<span class="rw">' + eq.n + '</span>' : ''), gain);
+}
+function balSubmit() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  ctx.done = true;
+  const eq = ctx.q.eq, st = C.balState(eq, ctx.ks), ok = st.ok && st.g === 1;
+  $$('[data-act=cstep],[data-act=bsubmit]', ctx.el).forEach(b => b.disabled = true);
+  const gain = record(ok, 'balance', ctx.mod, ctx.t, 15, { noTier: true });
+  if (ok) sfx('ok'); else sfx('bad');
+  const bad = st.rows.filter(r => r.l !== r.r).map(r => r.e);
+  afterAnswer(ctx, ok, (ok ? 'Balanced. ' : (st.ok ? 'Balanced, but not in lowest terms. ' : 'Still unbalanced (' + bad.join(', ') + '). ') + 'The answer: ') + C.eqHTML(eq) + '. Count each element on both sides, and save H and O for last.', gain);
+}
+function balHint() {
+  const ctx = cur; if (!ctx || ctx.done) return;
+  const eq = ctx.q.eq, h = C.balHint(eq, ctx.ks); if (!h) return;
+  ctx.hints++;
+  const st = C.balState(eq, ctx.ks); const bad = st.rows.filter(r => r.l !== r.r).map(r => C.EL[r.e][1]);
+  let msg;
+  if (ctx.hints === 1) msg = 'Not balanced yet: <b>' + bad.join(', ') + '</b>. Balance metals first, then other non-metals, and save hydrogen and oxygen for last. A polyatomic ion that appears on both sides can be treated as one unit.';
+  else if (ctx.hints === 2) msg = 'Look at <b>' + C.EL[h.e][1] + '</b>: ' + h.l + ' on the left, ' + h.r + ' on the right. Try a bigger number in front of <b>' + C.fmt(h.f) + '</b> on the ' + h.side + '.';
+  else {
+    let i = ctx.ks[h.i] !== eq.k[h.i] ? h.i : ctx.ks.findIndex((k, j) => k !== eq.k[j]);
+    if (i < 0) i = h.i;
+    ctx.ks[i] = eq.k[i];
+    msg = 'Here’s one for free: put <b>' + eq.k[i] + '</b> in front of <b>' + C.fmt(ctx.terms[i]) + '</b>.';
+    const tm = $('#tm' + i); tm.classList.add('flash'); setTimeout(() => tm.classList.remove('flash'), 1200);
+  }
+  hintMsg(msg + ' <span class="hc">Hints lower the XP for this puzzle.</span>');
+  updBalance(ctx);
+}
+
+/* ---------- blitz ---------- */
+function blitzStart() {
+  if (!MODS[view] || !MODS[view].blitz) return;
+  clearInterval(timer);
+  const mod = view, t = S.mods[mod].max;
+  bl = { mod, t, end: performance.now() + 60000, score: 0, miss: [], n: 0 };
+  $('#stage').innerHTML = '<div class="bhead"><span class="bscore" id="bsc">0</span><span>right</span><span class="timer"><i id="btm" style="width:100%"></i></span><span class="bsec" id="bsec">60</span></div><div id="bq"></div>';
+  timer = setInterval(blitzTick, 100);
+  blitzQ();
+}
+function blitzQ() {
+  let q; for (let i = 0; i < 20; i++) { q = MODS[bl.mod].gen(bl.t); if (q.kind === 'mc') break; }
+  cur = { q, mode: 'blitz', mod: bl.mod, t: bl.t, done: false, el: $('#bq') };
+  drawMC(cur);
+}
+function blitzAnswer(ok, q) {
+  bl.n++;
+  if (ok) { bl.score++; sfx('ok'); } else { sfx('bad'); bl.miss.push(q); }
+  record(ok, q.cat, bl.mod, bl.t, 5, { noBonus: true });
+  $('#bsc').textContent = bl.score;
+  const b = bl; setTimeout(() => { if (bl === b) blitzQ(); }, ok ? 260 : 1100);
+}
+function blitzTick() {
+  if (!bl) { clearInterval(timer); return; }
+  const left = Math.max(0, bl.end - performance.now());
+  $('#btm').style.width = (left / 600) + '%'; $('#bsec').textContent = Math.ceil(left / 1000);
+  if (left <= 0) blitzEnd();
+}
+function blitzEnd() {
+  clearInterval(timer);
+  const b = bl; bl = null; cur = null;
+  const prev = S.blitz[b.mod]; if (b.score > prev) S.blitz[b.mod] = b.score;
+  checkBadges(); save();
+  sfx('lvl');
+  $('#stage').innerHTML = '<div class="results"><div><span class="small">Blitz over</span><div class="bigscore">' + b.score + '</div><p style="margin:0">right out of ' + b.n + ' tried. ' + (b.score > prev ? '<b>New personal best!</b>' : 'Your best is ' + prev + '.') + '</p></div>' +
+    (b.miss.length ? '<div class="miss"><h3>Review what you missed</h3>' + b.miss.map(q => '<details><summary>' + q.prompt + ' ' + (q.big && q.big.length < 300 ? q.big.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<\/?div[^>]*>/g, ' ') : '') + '</summary><p><b>Answer: ' + q.options[q.answer] + '</b></p><p>' + q.explain + '</p></details>').join('') + '</div>' : '<p>No misses. Clean run!</p>') +
+    '<div class="fbrow"><button class="btn acc" data-act="blitz">Play again</button><button class="btn" data-act="practice">Back to practice</button></div></div>';
+}
+
+/* ---------- exam ---------- */
+function bossSVG(hp, cls) {
+  const hurt = hp <= 4;
+  return '<svg class="bossv ' + (cls || '') + '" viewBox="0 0 200 220" role="img" aria-label="The Unstable Flask"><defs><clipPath id="bclip"><path d="M84 24V72A70 70 0 1 0 116 72V24Z"/></clipPath></defs>' +
+    '<rect x="78" y="6" width="44" height="20" rx="5" fill="#9a7550"/>' +
+    '<path d="M84 24V72A70 70 0 1 0 116 72V24Z" style="fill:light-dark(#eef4ff,#22303f)"/>' +
+    '<g clip-path="url(#bclip)"><path d="M20 ' + (120 + (12 - hp) * 4) + 'q20-10 40 0t40 0 40 0 40 0V230H20z" fill="#e5382e"/><circle class="bub" cx="80" cy="190" r="5" fill="#ffd2cc"/><circle class="bub" cx="118" cy="196" r="4" fill="#ffd2cc"/><circle class="bub" cx="100" cy="200" r="3" fill="#ffd2cc"/></g>' +
+    '<path d="M84 24V72A70 70 0 1 0 116 72V24Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>' +
+    (hurt ? '<path d="M68 128l18 14M86 128l-18 14M114 128l18 14M132 128l-18 14" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>' :
+      '<ellipse cx="78" cy="136" rx="13" ry="15" fill="#fff" stroke="currentColor" stroke-width="3"/><ellipse cx="122" cy="136" rx="13" ry="15" fill="#fff" stroke="currentColor" stroke-width="3"/><circle cx="81" cy="140" r="6" fill="#15171b"/><circle cx="119" cy="140" r="6" fill="#15171b"/><path d="M62 114l26 10M138 114l-26 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>') +
+    '<path d="M76 172l8-7 8 7 8-7 8 7 8-7 8 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function renderExam() {
+  if (ex && ex.qs) return examDraw();
+  app.innerHTML = '<section class="band" style="--acc:var(--balance);--accink:#fff"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'All stations</a>' +
+    '<div class="boss"><div>' + bossSVG(12) + '</div><div><h1>Lab Exam</h1><p class="lede">Twelve mixed questions from all four stations, at the highest level you’ve unlocked in each. Balance puzzles come without the atom counter or the scale. Every right answer knocks one bar off the Unstable Flask.</p>' +
+    '<div class="fbrow" style="margin-top:18px"><button class="btn acc big" data-act="examStart">Start the exam</button></div>' +
+    '<p class="small">' + (S.exam.runs ? 'Best score: ' + S.exam.best + '% over ' + S.exam.runs + ' attempt' + (S.exam.runs > 1 ? 's' : '') + '.' : 'Score 90% or more for the Exam Ace badge and 100 bonus XP.') + '</p></div></div></div></section>';
+}
+function examStart() {
+  const qs = [];
+  const add = (mod, gen, n) => { let tries = 0; const t = S.mods[mod].max; while (qs.filter(x => x.mod === mod).length < n && tries++ < 60) { const q = gen(t); if (!qs.some(x => x.q.key === q.key)) qs.push({ mod, q }); } };
+  add('ions', C.genIons, 3); add('naming', C.genNaming, 3); add('rx', C.genRx, 3); add('balance', C.genBalance, 3);
+  ex = { i: 0, n: qs.length, right: 0, qs: C.shuffle(qs) };
+  examDraw();
+}
+function examDraw() {
+  const item = ex.qs[ex.i];
+  app.innerHTML = '<section class="band" style="--acc:var(--balance);--accink:#fff"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'Leave exam</a>' +
+    '<div class="bstrip"><div id="bossmini">' + bossSVG(ex.n - ex.right) + '</div><div><div class="bname"><b>The Unstable Flask</b><span>' + (ex.n - ex.right) + ' HP left</span></div><div class="hp">' + Array.from({ length: ex.n }, (_, i) => '<i class="' + (i >= ex.n - ex.right ? 'gone' : '') + '"></i>').join('') + '</div></div></div>' +
+    '<div class="stage" id="stage"></div></div></section>';
+  cur = { q: item.q, mod: item.mod, t: S.mods[item.mod].max, mode: 'exam', done: false, hints: 0, el: $('#stage') };
+  drawQ(cur);
+}
+function examHit(ok) {
+  if (ok) ex.right++;
+  const hp = ex.n - ex.right;
+  $('#bossmini').innerHTML = bossSVG(hp, ok ? 'hit' : '');
+  $('.bname span').textContent = hp + ' HP left';
+  $$('.hp i').forEach((x, i) => x.classList.toggle('gone', i >= hp));
+}
+function examNext() {
+  ex.i++;
+  if (ex.i < ex.n) { examDraw(); window.scrollTo(0, 0); return; }
+  const pct = Math.round(ex.right / ex.n * 100), prev = S.exam.best;
+  S.exam.runs++; S.exam.best = Math.max(S.exam.best, pct);
+  if (pct >= 90) addXP(100);
+  checkBadges(); save(); updHUD(); sfx('lvl');
+  const win = ex.right >= 9, hp = ex.n - ex.right;
+  const verdict = pct >= 90 ? 'Flask destroyed. You’re exam ready.' : pct >= 75 ? 'Flask defeated! Solid work.' : pct >= 50 ? 'The flask survives with ' + hp + ' HP. Getting there.' : 'The flask wins this round. Train a bit more and come back.';
+  app.innerHTML = '<section class="band" style="--acc:var(--balance);--accink:#fff"><div class="wrap"><div class="boss"><div>' + bossSVG(hp, win ? 'hit' : '') + '</div><div><span class="small">Lab Exam results</span><div class="results"><div class="bigscore">' + pct + '%</div></div><h2>' + verdict + '</h2><p class="lede">' + ex.right + ' of ' + ex.n + ' right. ' + (pct > prev ? 'New best score!' : 'Best so far: ' + prev + '%.') + (pct >= 90 ? ' +100 bonus XP.' : '') + '</p>' +
+    '<div class="fbrow" style="margin-top:16px"><button class="btn acc" data-act="examStart">Try again</button><a class="btn" href="#home">Back to stations</a><a class="btn" href="#report">Lab report</a></div></div></div></div></section>';
+  if (win) { const r = $('.bossv').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 30); }
+  ex = null; cur = null;
+}
+
+/* ---------- report ---------- */
+function renderReport() {
+  const acc = S.cnt.total ? Math.round(S.cnt.right / S.cnt.total * 100) : 0, r = rankOf(S.xp);
+  const stats = [[S.xp.toLocaleString('en-CA'), 'XP earned'], [r.n, 'Rank'], [acc + '%', 'Accuracy'], [S.cnt.total, 'Questions tried'], [S.bestCombo, 'Best chain'], [S.cnt.bal, 'Equations balanced'], [curStreak(), 'Day streak'], [S.exam.runs ? S.exam.best + '%' : 'None yet', 'Best exam']];
+  const skills = Object.keys(C.CAT_LABEL).map(k => {
+    const c = S.cats[k] || [0, 0], p = c[1] ? Math.round(c[0] / c[1] * 100) : 0, m = C.CAT_MOD[k];
+    const col = !c[1] ? 'var(--line)' : p >= 80 ? 'var(--ok)' : p >= 50 ? '#e3a500' : 'var(--bad)';
+    return '<div class="sk"><b><i style="background:' + MODS[m].col + '"></i>' + C.CAT_LABEL[k] + '</b><span class="meter"><i style="width:' + p + '%;background:' + col + '"></i></span><span>' + (c[1] ? c[0] + '/' + c[1] + ' · ' + p + '%' : 'Not tried') + '</span></div>';
+  }).join('');
+  app.innerHTML = '<section class="band"><div class="wrap"><a class="back" href="#home">' + ICON.back + 'All stations</a><h1>' + esc(S.name) + '’s lab report</h1><p class="lede">Progress is saved in this browser on this device.</p>' +
+    '<div class="stats">' + stats.map(s => '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>').join('') + '</div>' +
+    '<h2>Skills</h2><div class="skills">' + skills + '</div>' +
+    '<h2>Badges</h2><div class="badges" style="margin-bottom:28px">' + BADGES.map(badgeHTML).join('') + '</div>' +
+    '<h2>Settings</h2><div class="setrow"><label for="pname">Player name</label><input id="pname" maxlength="24" value="' + esc(S.name) + '"><button class="btn" data-act="saveName">Save</button></div>' +
+    '<div class="setrow" id="resetRow"><button class="btn" data-act="resetAsk">Reset all progress</button></div></div></section>';
+}
+
+/* ---------- overlays ---------- */
+function openOv(html) { $('#ovBody').innerHTML = html; const o = $('#overlay'); o.hidden = false; $('.sheet', o).scrollTop = 0; $('.sheet .x').focus(); }
+function closeOv(silent) { const o = $('#overlay'); if (o.hidden) return; o.hidden = true; if (!silent) { const f = $('.opt:not([disabled]), [data-act=next], [data-act=bcheck]', app); if (f) f.focus({ preventScroll: true }); } }
+const chipI = (f, c) => '<span class="ichip">' + C.ion(f, c) + '</span>';
+const LEGEND = '<div class="legend"><span><i style="background:light-dark(#d9e1fb,#26315a)"></i>Metal</span><span><i style="background:light-dark(#fde8a8,#4a3c0c)"></i>Non-metal</span><span><i style="background:light-dark(#e3e4e8,#363841)"></i>Metalloid</span><span><i style="background:light-dark(#d3eee7,#1d3a35)"></i>Noble gas</span></div>';
+const LESSONS = {
+  ions: [
+    ['Metals lose, non-metals gain', '<p>Atoms gain or lose electrons to get a full outer shell. <b>Metals</b> (left side of the table) <b>lose</b> electrons and become <b>positive</b> ions. <b>Non-metals</b> (right side) <b>gain</b> electrons and become <b>negative</b> ions.</p>', C.ptHTML(null, true) + LEGEND],
+    ['The group number gives the charge', '<p>Group 1 makes 1+, group 2 makes 2+, group 13 makes 3+. Group 15 makes 3−, group 16 makes 2−, group 17 makes 1−. Group 18, the noble gases, are already full and don’t form ions.</p>', '<div class="lv">' + chipI('Na', 1) + chipI('Mg', 2) + chipI('Al', 3) + chipI('N', -3) + chipI('O', -2) + chipI('Cl', -1) + '</div>'],
+    ['Negative ions end in -ide', '<p>One-atom negative ions swap their ending for <b>-ide</b>: chlorine becomes chloride, oxygen becomes oxide, nitrogen becomes nitride, sulfur becomes sulfide.</p>', '<div class="lv">' + chipI('Cl', -1) + ' chloride</div>'],
+    ['Some metals have two charges', '<p>Iron, copper, lead and tin can form more than one ion. The Roman numeral in the name <b>is</b> the charge: iron(III) means Fe³⁺.</p>', '<div class="lv">' + chipI('Fe', 2) + ' iron(II) ' + chipI('Fe', 3) + ' iron(III)</div>'],
+    ['Polyatomic ions are a team', '<p>A group of atoms that shares one charge, like sulfate SO₄²⁻. Never split them up or change their names. <b>-ate</b> usually has one more oxygen than <b>-ite</b>: sulfate SO₄²⁻, sulfite SO₃²⁻.</p>', '<div class="lv">' + C.molSVG('SO4', 12) + chipI('SO4', -2) + '</div>']
+  ],
+  naming: [
+    ['Step 1: ionic or molecular?', '<p>Is there a <b>metal</b> (or the ammonium ion, NH₄⁺)? Then it’s <b>ionic</b>. Is it <b>only non-metals</b>? Then it’s <b>molecular</b>. The two types follow different naming rules.</p>', '<div class="lv"><span class="ichip">NaCl: ionic</span><span class="ichip">CO<sub>2</sub>: molecular</span></div>'],
+    ['Ionic names never use prefixes', '<p>Name the metal, then the non-metal ending in <b>-ide</b> (or the polyatomic ion’s name). CaCl₂ is calcium chloride, <b>not</b> calcium dichloride. The formula already tells you how many.</p>', '<div class="lv"><span class="ichip">CaCl<sub>2</sub></span></div>'],
+    ['Formulas: make the charges cancel', '<p>The total charge has to be zero. For Al³⁺ and O²⁻: 2 × (+3) = +6 and 3 × (−2) = −6, so the formula is Al₂O₃. Shortcut: criss-cross the charge numbers, then reduce if you can (Mg₂O₂ becomes MgO).</p>', '<div class="lv">' + chipI('Al', 3) + chipI('O', -2) + ' → <span class="ichip">Al<sub>2</sub>O<sub>3</sub></span></div>'],
+    ['Roman numerals: work backwards', '<p>For FeCl₃, three Cl⁻ make −3, so the one Fe must be +3: iron(III) chloride. For Fe₂O₃, three O²⁻ make −6, shared by two Fe, so each is +3: iron(III) oxide. Don’t just copy the subscript!</p>', '<div class="lv"><span class="ichip">FeCl<sub>3</sub></span></div>'],
+    ['Brackets keep teams together', '<p>Need more than one polyatomic ion? Put it in brackets and write the number outside: Ca(OH)₂, Al₂(SO₄)₃. With only one, no brackets: NaOH.</p>', '<div class="lv"><span class="ichip">Ca(OH)<sub>2</sub></span></div>'],
+    ['Molecular names use prefixes', '<p>1 mono, 2 di, 3 tri, 4 tetra, 5 penta, 6 hexa, 7 hepta, 8 octa, 9 nona, 10 deca. Skip “mono” on the first element. CO is carbon monoxide, N₂O₃ is dinitrogen trioxide.</p>', '<div class="lv">' + C.molSVG('N2O3', 12) + '</div>']
+  ],
+  balance: [
+    ['Atoms are never created or destroyed', '<p>That’s the <b>law of conservation of mass</b>. Every atom on the left has to show up on the right, so each element’s count must match. The balance scale in the lab shows the masses; it levels out when you get it right.</p>', '<div class="lv">' + C.eqHTML({ r: ['H2', 'O2'], p: ['H2O'], k: [2, 1, 2] }) + '</div>'],
+    ['Big numbers vs small numbers', '<p>2H₂O means <b>two</b> water molecules: 4 H and 2 O. You change the <b>coefficient</b>, the big number in front. You can <b>never</b> change a subscript: H₂O₂ is hydrogen peroxide, a different chemical.</p>', '<div class="lv">' + C.molSVG('H2O', 11) + C.molSVG('H2O', 11) + '</div>'],
+    ['A strategy that works', '<ol><li>Count the atoms on each side.</li><li>Balance metals first, then other non-metals.</li><li>Save hydrogen and oxygen for last.</li><li>Treat a polyatomic ion that appears on both sides as one unit.</li><li>Recount everything, and use the lowest whole numbers.</li></ol>', ''],
+    ['Worked example', '<p>Al + O₂ → Al₂O₃. Oxygen is 2 vs 3. The lowest common multiple is 6, so use 3 O₂ and 2 Al₂O₃. That makes 4 Al on the right, so put 4 in front of Al.</p>', '<div class="lv">' + C.eqHTML({ r: ['Al', 'O2'], p: ['Al2O3'], k: [4, 3, 2] }) + '</div>']
+  ],
+  rx: [
+    ['Look at the shape, not the chemicals', '<p>Most reactions match one of six patterns. Count the reactants and products, and notice which are single elements and which are compounds.</p>', '<table class="tbl"><tr><th>Type</th><th>Pattern</th></tr>' + C.TYPE_ORDER.map(t => '<tr><td>' + C.TYPES[t][0] + '</td><td>' + C.TYPES[t][1] + '</td></tr>').join('') + '</table>'],
+    ['Quick clues', '<ul><li>Only one product: <b>synthesis</b>.</li><li>Only one reactant: <b>decomposition</b>.</li><li>An element plus a compound: <b>single replacement</b>.</li><li>Two compounds swap partners: <b>double replacement</b>.</li><li>Fuel + O₂ → CO₂ + H₂O: <b>combustion</b>.</li><li>Acid + base → salt + water: <b>neutralization</b>.</li></ul>', ''],
+    ['Acids, bases and pH', '<p><b>Acids</b> usually start with H (HCl, H₂SO₄), have pH below 7 and turn blue litmus red. <b>Bases</b> are usually a metal + OH (NaOH), have pH above 7 and turn red litmus blue. Each pH step is 10 times stronger.</p>', C.phBar(7)],
+    ['Energy in reactions', '<p><b>Exothermic</b> reactions release energy, so things get hot (burning, hand warmers). <b>Endothermic</b> reactions absorb energy (cold packs, photosynthesis, splitting water).</p>', '']
+  ]
+};
+function openLesson(mod) {
+  const L = LESSONS[mod]; if (!L) return;
+  openOv('<h2 id="ovT" style="font-size:28px">' + MODS[mod].n + ': quick lesson</h2><div class="lesson">' + L.map(([h, p, v]) => '<div class="lcard"><div><h3>' + h + '</h3>' + p + '</div>' + (v ? '<div>' + v + '</div>' : '') + '</div>').join('') + '</div><div class="fbrow" style="margin-top:16px"><button class="btn pri" data-act="close">Start practising</button></div>');
+}
+function openSheet() {
+  const mv = [['Fe', 2, 3, 'iron'], ['Cu', 1, 2, 'copper'], ['Pb', 2, 4, 'lead'], ['Sn', 2, 4, 'tin']];
+  openOv('<h2 id="ovT" style="font-size:28px">Cheat sheet</h2><div class="cs">' +
+    '<section><h3>Ion charges by group</h3>' + C.ptHTML(null, true) + LEGEND + '</section>' +
+    '<section><h3>Metals with more than one charge</h3><table class="tbl">' + mv.map(([f, a, b, n]) => '<tr><td>' + C.ion(f, a) + '</td><td>' + n + '(' + C.ROMAN[a] + ')</td><td>' + C.ion(f, b) + '</td><td>' + n + '(' + C.ROMAN[b] + ')</td></tr>').join('') + '</table><p>Silver (Ag⁺) and zinc (Zn²⁺) have only one charge, so no Roman numeral.</p></section>' +
+    '<section><h3>Polyatomic ions</h3><table class="tbl">' + C.POLY_ALL.map(p => '<tr><td>' + C.ion(p.f, p.c) + '</td><td>' + p.n + '</td></tr>').join('') + '</table></section>' +
+    '<section><h3>Naming in three steps</h3><ol style="margin:0;padding-left:1.3em"><li>Metal or NH₄⁺ present: <b>ionic</b>. Only non-metals: <b>molecular</b>.</li><li>Ionic: metal (+ Roman numeral if it has two charges) + non-metal ending in -ide, or the polyatomic name. No prefixes.</li><li>Molecular: prefixes for each element; skip mono on the first.</li></ol><table class="tbl pfx" style="margin-top:10px">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => '<tr><td>' + n + '</td><td>' + C.PFX[n] + '</td></tr>').join('') + '</table></section>' +
+    '<section><h3>Balancing checklist</h3><ol style="margin:0;padding-left:1.3em"><li>Count atoms on each side.</li><li>Metals first, then non-metals.</li><li>Hydrogen and oxygen last.</li><li>Keep polyatomic ions together.</li><li>Change coefficients only, never subscripts.</li><li>Lowest whole numbers.</li></ol><p><b>Diatomic elements</b> are always in pairs on their own: H<sub>2</sub>, N<sub>2</sub>, O<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, I<sub>2</sub>. Memory trick: HOFBrINCl ("hoff-brinkle").</p></section>' +
+    '<section><h3>Six reaction types</h3><table class="tbl">' + C.TYPE_ORDER.map(t => '<tr><td>' + C.TYPES[t][0] + '</td><td>' + C.TYPES[t][1] + '</td></tr>').join('') + '</table></section>' +
+    '<section><h3>Acids, bases and pH</h3>' + C.phBar(7) + '<p>Below 7 acidic, 7 neutral, above 7 basic. Each step is 10×. Acids turn blue litmus red; bases turn red litmus blue and phenolphthalein pink.</p></section>' +
+    '<section><h3>Energy</h3><p><b>Exothermic</b>: energy exits, surroundings get warmer (combustion, neutralization). <b>Endothermic</b>: energy enters, surroundings get colder or the reaction needs constant heating (photosynthesis, electrolysis).</p></section>' +
+    '</div>');
+}
+
+/* ---------- events ---------- */
+const ACT = {
+  ans: a => answerMC(+a.dataset.i),
+  next: () => advance(),
+  tier: a => { const t = +a.dataset.t; if (t <= S.mods[view].max) { S.mods[view].tier = t; save(); updTiers(); nextQ(); } },
+  lesson: () => openLesson(view),
+  blitz: () => blitzStart(),
+  practice: () => { bl = null; clearInterval(timer); nextQ(); },
+  sheet: () => openSheet(),
+  sound: () => { S.sound = !S.sound; save(); updHUD(); if (S.sound) sfx('tick'); },
+  close: () => closeOv(),
+  bstep: a => { const ctx = cur; if (!ctx || ctx.done) return; const k = a.dataset.s; ctx[k] = Math.max(1, Math.min(8, ctx[k] + +a.dataset.d)); updBuild(ctx); },
+  bcheck: () => buildCheck(),
+  cstep: a => { const ctx = cur; if (!ctx || ctx.done) return; const i = +a.dataset.i; ctx.ks[i] = Math.max(1, Math.min(30, ctx.ks[i] + +a.dataset.d)); updBalance(ctx); },
+  lock: () => { if (!S.flags.lockSeen || Math.random() < .5) toast('Subscripts are locked', 'Changing H₂O to H₂O₂ would make hydrogen peroxide. Change the big number in front instead.', 'H₂O', '#e5382e', '#fff'); S.flags.lockSeen = 1; },
+  hint: () => balHint(),
+  breset: () => { const ctx = cur; if (!ctx || ctx.done) return; ctx.ks = ctx.ks.map(() => 1); $('#hintbox').hidden = true; updBalance(ctx); },
+  bsubmit: () => balSubmit(),
+  examStart: () => { examStart(); window.scrollTo(0, 0); },
+  saveName: () => { const v = $('#pname').value.trim().slice(0, 24); if (v) { S.name = v; save(); renderReport(); toast('Saved', 'Name updated.', '✓', '#27b14b', '#fff'); } },
+  resetAsk: () => { $('#resetRow').innerHTML = '<span>Erase all XP, levels and badges on this device?</span><button class="btn acc" style="--acc:var(--bad)" data-act="resetDo">Yes, erase</button><button class="btn" data-act="resetNo">Cancel</button>'; },
+  resetNo: () => renderReport(),
+  resetDo: () => { const nm = S.name; S = DEF(); S.name = nm; save(); updHUD(); renderReport(); toast('Progress reset', 'Fresh start.', '0', '#2b2e36', '#fff'); }
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a && !a.disabled && ACT[a.dataset.act]) { ACT[a.dataset.act](a, e); return; }
+  if (e.target.id === 'overlay') closeOv();
+});
+document.addEventListener('keydown', e => {
+  if (!$('#overlay').hidden) { if (e.key === 'Escape') closeOv(); return; }
+  if (e.target.matches && e.target.matches('input,textarea,select')) return;
+  if (cur && cur.q && cur.q.kind === 'mc' && !cur.done && /^[1-9]$/.test(e.key)) { const i = +e.key - 1; if (i < cur.q.options.length) { e.preventDefault(); answerMC(i); } return; }
+  if (e.key === 'Enter' && cur && cur.done && !(e.target.closest && e.target.closest('button,a'))) { e.preventDefault(); advance(); }
+});
+window.addEventListener('hashchange', go);
+
+/* ---------- boot ---------- */
+function boot(d) {
+  S = merge(DEF(), (d && d.v) ? d : (load() || {}));
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) { try { window.claude.hot.snapshot(() => S); } catch (e) { /* ignore */ } }
+  document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' + C.gradDefs() + '</defs></svg>');
+  $('#flame').innerHTML = ICON.flame; $('#sheetIc').innerHTML = ICON.sheet;
+  updHUD();
+  go();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+}
+
+</script>
+</body>
+</html>
