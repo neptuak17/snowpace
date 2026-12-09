@@ -76,16 +76,17 @@
     if (text != null) e.textContent = text;
     return e;
   };
-  // The app's Why? detail, always open here: banners for the snowpack, deep
-  // new snow or rain today, what is holding the day back (red dot for bad,
-  // amber for a knock, as in the app), then the rest in one line.
+  // The app's Why? detail, always open here: banners for deep new snow or
+  // rain today, what is holding the day back (red dot for bad, amber for a
+  // knock, as in the app), the rest in one line, then what is shown but not
+  // scored (the snowpack and the surface).
   function renderWhy(w) {
     const root = $('why');
     root.replaceChildren();
     root.hidden = !w;
     if (!w) return;
     for (const c of w.caps) {
-      const b = el('div', 'cap ' + (c.bare ? 'b-skip' : 'b-fair'));
+      const b = el('div', 'cap b-fair');
       b.append(el('b', '', c.title), el('span', '', c.text));
       root.append(b);
     }
@@ -103,6 +104,7 @@
     const rest = el('div', 'why-sec');
     rest.append(el('p', 'kicker', w.restKicker), el('p', 'rest', w.rest));
     root.append(rest);
+    if (w.snowpack) root.append(el('p', 'rest', w.snowpack));
     if (w.surface) root.append(el('p', 'rest', w.surface));
   }
 
@@ -127,6 +129,8 @@
     $('best').hidden = !x.best;
     $('facts').textContent = u.facts || '';
     $('facts').hidden = !u.facts;
+    $('snowpack').textContent = x.snowpack || '';
+    $('snowpack').hidden = !x.snowpack;
     renderWhy(u.why);
     $('strip').hidden = !x.bands;
     if (!x.bands) return;

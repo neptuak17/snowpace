@@ -18,20 +18,21 @@ The dot beside each is red when that factor is bad today, and amber when it's mo
 
 Everything else goes on one line under **{{ui.why.otherwise}}**, a few words each: the temperature, new snow, wind, rain and so on. None of it is costing the score much. When nothing is holding the day back, the line is headed **{{ui.why.nothing}}**.
 
-## Snowpack, deep new snow and rain today
+## Deep new snow and rain today
 
-These three hold the whole score down, so when one is doing that, a banner leads the detail:
+These two hold the whole score down, so when one is doing that, a banner leads the detail:
 
-- **{{ui.why.caps.bare.title}}:** the score is 0 whatever the weather. Below it is just **{{ui.why.weather}}**, for what it's worth.
-- **{{ui.why.caps.thin.title}}:** the score is held down, but not to 0.
 - **{{ui.breakdown.deepSnow}}:** skate and classic only, after a big snowfall.
 - **{{ui.breakdown.rainToday}}:** rain while you're out, with the millimetres.
 
-See [Snowpack and deep new snow](/guide/snowpack-and-deep-snow/) and [Rain and ice](/guide/rain-and-ice/).
+See [Deep new snow](/guide/snowpack-and-deep-snow/#deep-new-snow) and [Rain and ice](/guide/rain-and-ice/).
 
-## Surface, for classic and skate
+## Shown, but not scored
 
-The detail ends with **{{ui.breakdown.surface}}**, a word for what the weather is likely doing to the snow surface. It isn't part of the score yet. See [The Surface row](/guide/surface/).
+The detail ends with what Snowpace shows but leaves out of the score:
+
+- **{{ui.breakdown.snowpack}}:** while the answer carries the note that the modelled snowpack looks thin, this says {{ui.coverage.thin}} or {{ui.coverage.bare}}. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
+- **{{ui.breakdown.surface}}:** for classic and skate, a word for what the weather is likely doing to the snow surface. See [The Surface row](/guide/surface/).
 
 ## The words in the list
 

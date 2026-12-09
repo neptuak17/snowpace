@@ -296,7 +296,7 @@ export const strings = {
     issuesLine: (issues: string[]) => `What’s off: ${issues.join(' · ')}`,
     dayLine: (place: string, activity: string, day: string, date: string) => `${place} · ${activity} · ${day} (${date})`,
     scoreLine: (score: number, word: string) => `Score shown: ${score} ${word}`,
-    // What Why? lists for the day: "Snowpack: thin · Warmer than you like (−2°C)".
+    // What Why? lists for the day: "Rain today: 10.8 mm · Warmer than you like (−2°C)".
     holdingLine: (parts: string[]) => `Holding it back: ${parts.length ? parts.join(' · ') : 'nothing'}`,
     holdingRow: (label: string, value: string) => `${label} (${value})`,
     shownLine: (parts: string[]) => `Shown with it: ${parts.join(' · ')}`,
@@ -331,8 +331,10 @@ export const strings = {
     none: '—',
   },
 
-  // Coverage, from the modelled snow depth. The depth itself is never shown.
-  coverage: { bare: 'Bare', thin: 'Thin', enough: 'Enough' },
+  // The modelled snowpack, in words. The depth itself is never shown, and it
+  // is never scored (Dec 2026): "Little or none" rather than a flat "Bare",
+  // since the model cannot see snowmaking.
+  coverage: { bare: 'Little or none', thin: 'Thin', enough: 'Enough' },
 
   // Surface firmness, from the weather (shadow mode: shown, not yet scored).
   surface: {
@@ -346,6 +348,18 @@ export const strings = {
     facts: (parts: string[]) => parts.join(' · '),
     wind: (w: string) => `wind ${w}`,
     newSnow: (s: string) => `${s} new`,
+    // The note under the day's numbers while the modelled snowpack is thin or
+    // bare (Dec 2026, question 47). It never changes the score.
+    snowpack: {
+      thin: 'Snowpack looks thin in the forecast model',
+      bare: 'Little or no snow in the forecast model',
+      sep: ' — ',
+      // Opens the place's web site; a place without one gets the second.
+      check: 'check the hill’s report ›',
+      checkNoSite: 'check the hill’s own report.',
+      // What VoiceOver reads for the note when it is a link.
+      linkLabel: (note: string) => `${note}. Check the hill’s report on its web site.`,
+    },
   },
 
   // The webcam row on Today and the place screen, and the Other cameras list.
@@ -390,12 +404,8 @@ export const strings = {
     // Heads the rest when something is holding the day back, and when nothing is.
     otherwise: 'Otherwise fine',
     nothing: 'Nothing holding it back',
-    // Heads the rest on bare ground, where none of it counts.
-    weather: 'The weather',
     // The ceilings, as banners above the rest.
     caps: {
-      bare: { title: 'Snowpack: bare', text: 'Not enough snow on the ground, so the score is 0 whatever the weather.' },
-      thin: { title: 'Snowpack: thin', text: 'Not much snow on the ground, which holds the whole score down.' },
       deep: (s: string) => ({ title: `Deep new snow: ${s}`, text: 'This much fresh snow holds the whole score down.' }),
       rain: (mm: string) => ({ title: `Rain today: ${mm}`, text: 'Rain while you are out holds the whole score down.' }),
     },
@@ -473,7 +483,8 @@ export const strings = {
     rainIced: (value: string) => `${value} · ice`,
     snowFalling: 'Snow falling',
     cloud: 'Cloud cover',
-    snowpack: 'Snowpack',
+    // Also the Why? line while the card's snowpack note shows: "Snowpack (not scored): Thin".
+    snowpack: 'Snowpack (not scored)',
     surface: 'Surface (not scored)',
   },
 

@@ -67,8 +67,6 @@ export type DayWx = {
   rainMm: number;
   /** Rain before the ski day, mm, in three 24-hour blocks, the latest first. */
   rainBefore: [number, number, number];
-  /** Modelled snow depth at midday, metres; null if the model has none. */
-  depth: number | null;
 };
 
 export type Place = {
@@ -99,6 +97,14 @@ export type Place = {
   hours: HourWx[] | null;
   /** Modelled surface firmness by local date and hour (shadow mode). Null with no forecast. */
   surface: SurfaceSeries | null;
+  /**
+   * Today's modelled snow depth at midday, metres: the deeper of base and
+   * summit, or the mid level. Null with no forecast for today, or no depth in
+   * it. Only the snowpack note reads it, for every day (Dec 2026, question
+   * 49): about two days out GEM changes to coarser models, and the depth
+   * jumps (41 cm to 1 cm overnight at −7 °C, seen at Mount Washington).
+   */
+  snowpack: number | null;
   /** The place's IANA time zone, from its forecast; null with no forecast. */
   timezone: string | null;
   /**
@@ -171,9 +177,9 @@ export function placeFromArea(a: SkiArea, here: LatLon | null, forecasts: Foreca
 
 // ── Aggregation ──────────────────────────────────────────────────────────
 
-type Weather = Pick<Place, 'forecastAt' | 'days' | 'hours' | 'surface' | 'timezone' | 'nowHour'>;
+type Weather = Pick<Place, 'forecastAt' | 'days' | 'hours' | 'surface' | 'snowpack' | 'timezone' | 'nowHour'>;
 
-const NO_WEATHER: Weather = { forecastAt: null, days: [], hours: null, surface: null, timezone: null, nowHour: null };
+const NO_WEATHER: Weather = { forecastAt: null, days: [], hours: null, surface: null, snowpack: null, timezone: null, nowHour: null };
 
 /**
  * The cached rows for the levels this place asks for now. A place's levels
@@ -212,7 +218,7 @@ function weatherFrom(forecasts: Forecast[]): Weather {
   const today = localDate(s.timezone);
   const t0 = dates.indexOf(today);
   // The cache may predate today (offline for a day): then there is no "today" and nothing to score.
-  if (t0 < 0) return { forecastAt: s.fetchedAt, days: [], hours: null, surface: null, timezone: s.timezone, nowHour: null };
+  if (t0 < 0) return { forecastAt: s.fetchedAt, days: [], hours: null, surface: null, snowpack: null, timezone: s.timezone, nowHour: null };
 
   const series = seriesOfHours(s.hours);
   const hoursOn = (i: number): HourWx[] => (i >= 0 && i < dates.length ? (byDate.get(dates[i]) ?? []) : []);
@@ -224,9 +230,23 @@ function weatherFrom(forecasts: Forecast[]): Weather {
   // The surface model runs over the whole series, history included, so its
   // state has settled by the hours anyone looks at.
   return {
-    forecastAt: s.fetchedAt, days, hours: byDate.get(today) ?? null, surface: surfaceSeries(s.hours), timezone: s.timezone,
+    forecastAt: s.fetchedAt, days, hours: byDate.get(today) ?? null, surface: surfaceSeries(s.hours),
+    snowpack: snowpackOn(forecasts, `${today}T12:00`), timezone: s.timezone,
     nowHour: localHour(s.timezone),
   };
+}
+
+/**
+ * The deepest modelled snow among the place's levels at one hour, from the
+ * rows themselves rather than the averaged series: on a resort with a bare
+ * valley and snow up top, the mean read bare (Whistler on 9 Dec 2026: 81 cm
+ * at the summit, 1 cm at the base).
+ */
+function snowpackOn(forecasts: Forecast[], time: string): number | null {
+  const depths = forecasts
+    .map((f) => f.hours.find((h) => h.time === time)?.depth)
+    .filter((v): v is number => typeof v === 'number');
+  return depths.length ? Math.max(...depths) : null;
 }
 
 const DAY_START = 7, DAY_END = 17;
@@ -313,7 +333,6 @@ function aggregateDay(date: string, s: Series, own: HourWx[], before: [HourWx[],
   const [r1, r2, r3] = rainBefore as number[];
   const [mine, ...earlier] = temps as NonNullable<(typeof temps)[number]>[];
 
-  const noon = own.find((h) => h.time.slice(11, 13) === '12');
   return {
     date,
     t: round1(t), ...mine,
@@ -327,7 +346,6 @@ function aggregateDay(date: string, s: Series, own: HourWx[], before: [HourWx[],
     // Rates are small numbers (light snow is a few tenths of a mm an hour), so they keep more places.
     fall: round3(fall), rain: round3(rain), rainMm: round1(rain * daytime.length),
     rainBefore: [round1(r1), round1(r2), round1(r3)],
-    depth: noon?.depth ?? null,
   };
 }
 

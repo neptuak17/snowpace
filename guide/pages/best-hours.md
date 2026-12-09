@@ -17,5 +17,4 @@ Tap a square to see that hour in words, such as "3 PM · Fair 62 · 2°C · wind
 ## When the strip isn't there
 
 - **Other days:** the hours are shown for today only. A day in **{{ui.tabs.forecast}}** shows its answer without them.
-- **Bare ground:** every hour would score 0, so the strip is left out. **{{ui.why.show}}** still shows the day's weather.
 - **Missing hours:** an hour with no forecast is an empty outline, never a colour.

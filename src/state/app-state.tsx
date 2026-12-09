@@ -260,7 +260,7 @@ function unlistedPlace(key: string, savedName: string | null): Place {
   return {
     key, name, shortName: shortNameOf(name), lat: 0, lon: 0, minElev: null, maxElev: null, area: null,
     acts: [], website: null, country: null, distanceKm: null, listed: false,
-    forecastAt: null, days: [], hours: null, surface: null, timezone: null, nowHour: null,
+    forecastAt: null, days: [], hours: null, surface: null, snowpack: null, timezone: null, nowHour: null,
   };
 }
 

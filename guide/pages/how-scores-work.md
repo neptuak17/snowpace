@@ -20,15 +20,17 @@ Four of them are measured against your own settings: temperature, wind, new snow
 
 The same weather means different things on different gear: wind matters more on an open skate lane than on a sheltered snowshoe trail, and fresh snow is a gift on a downhill run but slow going in a set track. So each activity weighs the eight factors in its own way.
 
-## 4. Is there snow?
+## 4. Rain and deep new snow
 
-No amount of sunshine makes up for no snow, so the snowpack holds the whole score down when it's thin, and a bare hill scores 0 whatever the weather. For skate and classic, a big dump of new snow holds the score down too, until the trails are packed and reset. See [Snowpack and deep new snow](/guide/snowpack-and-deep-snow/).
-
-Rain while you're out holds the whole score down in the same way, for every activity. See [Rain and ice](/guide/rain-and-ice/).
+No amount of sunshine makes up for skiing in the rain, so rain while you're out holds the whole score down, for every activity. See [Rain and ice](/guide/rain-and-ice/). For skate and classic, a big dump of new snow holds the score down too, until the trails are packed and reset. See [Deep new snow](/guide/snowpack-and-deep-snow/#deep-new-snow).
 
 ## 5. The score, and why
 
 What comes out is the score, shown with its [band](/guide/the-score/). **{{ui.why.show}}** under the dial lists [what's holding it back](/guide/why/) that day, the costliest first.
+
+## The snowpack is a note, not part of the score
+
+The forecast model's snow depth knows nothing about snowmaking or grooming, and early in the season it has open hills bare. So it doesn't change the score. When it looks thin, the answer says so in a note and points you to the place's own report. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
 
 ## See it in action
 

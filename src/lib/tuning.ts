@@ -10,9 +10,9 @@
  */
 import type { ActivityKey } from '@/data/places';
 
-export type FactorKey = 't' | 's' | 'base' | 'ft' | 'w' | 'pr' | 'fall' | 'c' | 'cov' | 'deep' | 'wet';
-/** The factors that go into the weighted blend; coverage, deep snow and rain today multiply the result instead. */
-export type BlendKey = Exclude<FactorKey, 'cov' | 'deep' | 'wet'>;
+export type FactorKey = 't' | 's' | 'base' | 'ft' | 'w' | 'pr' | 'fall' | 'c' | 'deep' | 'wet';
+/** The factors that go into the weighted blend; deep snow and rain today multiply the result instead. */
+export type BlendKey = Exclude<FactorKey, 'deep' | 'wet'>;
 
 export const TUNING = {
   // ── The ski day. "While you are out" is the daytime hours, the hours of the
@@ -92,8 +92,8 @@ export const TUNING = {
     ageWeights: [1, 0.66, 0.33],
   },
 
-  // ── Rain today holds the whole score down, as thin snowpack and deep new
-  // snow do. In the blend alone rain could take at most 8 points off, so a
+  // ── Rain today holds the whole score down, as deep new snow does for
+  // skate and classic. In the blend alone rain could take at most 8 points off, so a
   // day of steady rain on good snow scored Good (Nov 2026, owner's call that
   // it must not). Full score with no rain while you are out, down to `floor`
   // of the blend at an average of `fromMmH + spanMmH` mm an hour through the
@@ -119,11 +119,14 @@ export const TUNING = {
   // ── Cloud: points off per % cover. Light quality, weighted lightly.
   cloudPenaltyPerPct: 0.35,
 
-  // ── Coverage: modelled snow depth (m) is a ceiling on the whole score, not a
-  // factor in the blend — a bluebird day cannot make up for bare ground. Below
-  // `noneM` the day scores 0; from `fullM` up the depth stops mattering. A
-  // groomed track needs far less than a downhill run. No depth in the forecast
-  // means no ceiling. Guesses until winter data flows.
+  // ── Coverage: when the modelled snow depth (m) is low, the answer card
+  // carries a note to check the hill's own report. It is never part of the
+  // score (Dec 2026, question 45): it was a ceiling, and in early December
+  // it scored open resorts 0, because the model knows nothing of snowmaking
+  // or grooming and its depth jumps when GEM changes model. Below `noneM`
+  // the note says little or no snow; below `fullM`, thin. A groomed track
+  // needs far less than a downhill run. No depth in the forecast means no
+  // note. Guesses until winter data flows.
   coverage: {
     downhill: { noneM: 0.15, fullM: 0.6 },
     snowshoe: { noneM: 0.05, fullM: 0.3 },
@@ -222,8 +225,7 @@ export const TUNING = {
   },
 
   // ── Limiters: the factors holding a score down. A factor below
-  // `severeBelow` is severe: the Why? detail lists it below the Excellent band,
-  // and a severe snowpack leads the email's "Behind the score" line.
+  // `severeBelow` is severe: the Why? detail lists it below the Excellent band.
   limiters: {
     severeBelow: 55,
   },

@@ -22,7 +22,7 @@ import { ROOT } from './app-loader.mts';
 const OUT = join(ROOT, 'site', 'demo-data.js');
 
 
-const { band, dayFacts, DEFAULT_PREFS, hourGrid, hourLine, isBare, score, why, windowLabel } = await import('../src/lib/scoring.ts');
+const { band, dayFacts, DEFAULT_PREFS, hourGrid, hourLine, score, snowpackNote, why, windowLabel } = await import('../src/lib/scoring.ts');
 const { SNOW_CM_PER_MM } = await import('../src/data/open-meteo.ts');
 const { ACTS, localDate, placeFromArea } = await import('../src/data/places.ts');
 const { TUNING } = await import('../src/lib/tuning.ts');
@@ -80,8 +80,14 @@ const SAMPLES: { id: string; name: string; blurb: string; hour: (day: number, hr
     },
   },
   {
-    id: 'bare', name: 'Bare ground', blurb: 'Sunny and mild, but no snow to speak of',
-    hour: (_day, hr) => ({ t: diurnal(-2, 6, hr), wind: 8, cloud: 10, depth: 0 }),
+    // The snowpack is a note, never part of the score (Dec 2026): a fine day
+    // the forecast model has little snow for, as at open resorts in December.
+    id: 'early', name: 'Early season', blurb: 'Cold and clear, but the forecast model has little snow on the ground',
+    hour: (day, hr) => {
+      const h: Hour = { t: diurnal(-9, -3, hr), wind: 8, cloud: 10, depth: 0.08 };
+      if (day === -2 && hr < 8) Object.assign(h, { snow: 0.4, cloud: 90 });
+      return h;
+    },
   },
 ];
 
@@ -122,29 +128,38 @@ function samplePlace(s: (typeof SAMPLES)[number]) {
 
 /**
  * The Why? detail as the app's card shows it (DayBreakdown): banners, the
- * rows holding the day back, the rest in one line, and the shadow-mode
- * surface. Words only, as in the app: no factor's 0–100 and no weights.
+ * rows holding the day back, the rest in one line, and the unscored lines
+ * (the snowpack, the shadow-mode surface). Words only, as in the app: no
+ * factor's 0–100 and no weights.
  */
 function whyText(p: ReturnType<typeof samplePlace>, act: (typeof ACTS)[number]['key'], units: 'metric' | 'imperial') {
   const w = why(p, 0, act, DEFAULT_PREFS, units);
   if (!w) return null;
   const t = strings.why;
   return {
-    caps: w.caps.map((c) => ({ title: c.title, text: c.text, bare: c.bare })),
+    caps: w.caps.map((c) => ({ title: c.title, text: c.text })),
     holdingKicker: t.holding,
     holding: w.holding.map((r) => ({ label: r.label, value: r.value, skip: band(r.v).key === 'skip' })),
-    restKicker: w.bare ? t.weather : w.holding.length || w.caps.length ? t.otherwise : t.nothing,
+    restKicker: w.holding.length || w.caps.length ? t.otherwise : t.nothing,
     rest: t.rest(w.rest),
+    snowpack: w.snowpack,
     surface: w.surface,
   };
+}
+
+// The card's snowpack note. The sample place has no web site, so it says
+// where to look rather than linking, as the app does for such a place.
+function snowpackText(p: ReturnType<typeof samplePlace>, act: (typeof ACTS)[number]['key']): string | null {
+  const note = snowpackNote(p, act);
+  const a = strings.answer.snowpack;
+  return note ? a[note] + a.sep + a.checkNoSite : null;
 }
 
 const samples = SAMPLES.map((s) => {
   const p = samplePlace(s);
   const acts = Object.fromEntries(ACTS.map(({ key: act }) => {
     const sc = score(p, 0, act, DEFAULT_PREFS);
-    const bare = sc !== null && isBare(p, 0, act);
-    const g = sc !== null && !bare ? hourGrid(p, act, DEFAULT_PREFS) : null;
+    const g = sc !== null ? hourGrid(p, act, DEFAULT_PREFS) : null;
     const text = (units: 'metric' | 'imperial') => ({
       why: whyText(p, act, units),
       facts: dayFacts(p, 0, units),
@@ -152,6 +167,7 @@ const samples = SAMPLES.map((s) => {
     });
     return [act, {
       score: sc, band: band(sc).key, word: band(sc).word, best: g ? windowLabel(g) : null,
+      snowpack: sc !== null ? snowpackText(p, act) : null,
       bands: g ? g.cells.map((v) => band(v).key) : null, window: g?.window ?? null,
       metric: text('metric'), imperial: text('imperial'),
     }];

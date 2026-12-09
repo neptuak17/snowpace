@@ -1,16 +1,18 @@
 ---
 title: Snowpack and deep new snow
-description: Why a bare hill scores 0 on a perfect day, and why skate and classic dip after a big snowfall.
+description: Why a thin snowpack is a note beside the score rather than part of it, and why skate and classic dip after a big snowfall.
 ---
-Most factors raise or lower a score a little. Three things work differently: when there isn't enough snow, when for skate and classic there's too much new snow, or when it rains while you're out, they hold the whole score down, because no amount of sunshine makes up for them. This page covers the first two; for the third, see [Rain and ice](/guide/rain-and-ice/#rain-while-youre-out).
+Most factors raise or lower a score a little. Two things work differently. For skate and classic, a lot of new snow holds the whole score down, as rain while you're out does for every activity (see [Rain and ice](/guide/rain-and-ice/#rain-while-youre-out)). The snowpack isn't part of the score at all: when it looks thin, the answer says so in a note.
 
 ## Snowpack
 
-Snowpace reads the forecast model's snow depth for the place. When it's thin, the score is held down; when it's bare, the score is 0, however good the weather. Downhill needs a deeper base than a groomed nordic track or a snowshoe trail.
+Snowpace reads the forecast model's snow depth for the place. When it's thin, a note sits under the day's numbers: "{{ui.answer.snowpack.thin}}", or "{{ui.answer.snowpack.bare}}" when the model has next to none. It links to the place's web site, so you can check the hill's own report. Downhill needs a deeper base than a groomed nordic track or a snowshoe trail, so the same place can carry the note for downhill and not for classic.
 
-While the snowpack is holding the score down, a banner leads **{{ui.why.show}}**: "{{ui.why.caps.thin.title}}" or "{{ui.why.caps.bare.title}}". On a bare day there's nothing else to list, so below the banner is just the day's weather. If the forecast has no snow depth for a place, the snowpack doesn't hold its score down at all.
+The note never changes the score. The score rates the weather; whether there's enough snow to open is the hill's call, like its hours and its grooming. While the note shows, **{{ui.why.show}}** repeats it at the foot of the detail: "{{ui.breakdown.snowpack}}: {{ui.coverage.thin}}". If the forecast has no snow depth for a place, there's no note.
 
-> **The snowpack is modelled, not measured.** It's a weather model's estimate for that spot, and the model doesn't know about snowmaking or grooming. Early and late in the season, a hill making snow can show as bare or thin while its runs are open. That's why Snowpace says bare or thin rather than a depth. Check the place's web site, or its webcam.
+> **The snowpack is modelled, not measured.** It's a weather model's estimate for that spot, and the model doesn't know about snowmaking or grooming. Early in the season, hills making snow open while the model still has next to none. That's why the note says what the model shows rather than giving a depth, and points you to the place's own report. Its webcam, if it has one, is worth a look too.
+
+The note goes by today's snow depth on all five days. A few days out, the forecast moves to a coarser model, and its snow depth can jump by tens of centimetres overnight with nothing in the weather to explain it. Where a hill has a forecast at its base and at its summit, the note goes by whichever has more snow, so a bare valley under a snowy summit doesn't count as thin.
 
 ## Deep new snow
 

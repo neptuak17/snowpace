@@ -38,6 +38,12 @@ export function AppButton({ variant = 'secondary', children, size = 13.5, style,
   );
 }
 
+/** Opens an operator's web site in the in-app browser. */
+export function openSite(href: string): void {
+  // An address the browser will not open rejects; there is nothing to do about it here.
+  openBrowserAsync(href, { presentationStyle: WebBrowserPresentationStyle.AUTOMATIC }).catch(() => {});
+}
+
 /**
  * A quiet link that opens an operator's web site in the in-app browser. It
  * sits under the answer, so it must not outshout it.
@@ -49,8 +55,7 @@ export function LinkButton({ href, children, style }: { href: string; children: 
       size={12.5}
       accessibilityRole="link"
       style={[styles.link, style]}
-      // An address the browser will not open rejects; there is nothing to do about it here.
-      onPress={() => { openBrowserAsync(href, { presentationStyle: WebBrowserPresentationStyle.AUTOMATIC }).catch(() => {}); }}>
+      onPress={() => openSite(href)}>
       {children}
     </AppButton>
   );

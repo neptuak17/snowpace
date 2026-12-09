@@ -11,7 +11,7 @@
 import type { Forecast } from '@/data/open-meteo';
 import { ACTS, dayLabel, type ActivityKey, type Place } from '@/data/places';
 import type { Units } from '@/lib/format';
-import { actLabel, band, breakdown, canScore, coverageSub, hasDepth, score, shownAnswer, subsFor, why, type PrefsByAct } from '@/lib/scoring';
+import { actLabel, band, breakdown, canScore, score, shownAnswer, snowpackNote, snowpackWord, subsFor, why, type PrefsByAct } from '@/lib/scoring';
 import { daySurfaceText } from '@/lib/surface';
 import { TUNING, type FactorKey } from '@/lib/tuning';
 import { strings } from '@/strings';
@@ -27,16 +27,15 @@ const VERDICT_ISSUES: VerdictIssue[] = ['high', 'low', 'reason', 'snow', 'hours'
 
 /**
  * The issues "Not right?" offers for a day, in order. "There's snow here" only
- * where the modelled snowpack is bare or thin, since snowmaking is what the
- * model cannot see; "Best hours are off" only when best hours were shown; and
- * no "too high" for a 0 or "too low" for a 100.
+ * while the card's snowpack note shows, since snowmaking is what the model
+ * cannot see; "Best hours are off" only when best hours were shown; and no
+ * "too high" for a 0 or "too low" for a 100.
  */
 export function verdictIssuesFor(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, units: Units): VerdictIssue[] {
   const shown = shownAnswer(l, di, act, prefs, units);
   const sc = shown?.score ?? null;
-  const thin = hasDepth(l, di) && coverageSub(l, di, act) < 100;
   return VERDICT_ISSUES.filter((k) =>
-    (k !== 'snow' || thin) && (k !== 'hours' || !!shown?.best) && (k !== 'high' || sc !== 0) && (k !== 'low' || sc !== 100));
+    (k !== 'snow' || !!shown?.snowpack) && (k !== 'hours' || !!shown?.best) && (k !== 'high' || sc !== 0) && (k !== 'low' || sc !== 100));
 }
 
 export type Diagnostics = {
@@ -108,7 +107,7 @@ export type FeedbackMail = {
   attachment: { name: string; json: string } | null;
 };
 
-const FACTOR_ORDER: FactorKey[] = ['t', 's', 'base', 'ft', 'w', 'pr', 'fall', 'c', 'cov', 'deep', 'wet'];
+const FACTOR_ORDER: FactorKey[] = ['t', 's', 'base', 'ft', 'w', 'pr', 'fall', 'c', 'deep', 'wet'];
 
 export function buildFeedbackMail(input: FeedbackInput): FeedbackMail {
   const f = strings.feedback;
@@ -155,6 +154,7 @@ function verdictReport(p: Place, v: NonNullable<FeedbackInput['verdict']>, d: Di
     vf.dayLine(p.name, actLabel(v.act), day, date ?? strings.common.dash),
     ...(shown ? [vf.scoreLine(shown.score, band(shown.score).word)] : [strings.verdict.noForecast]),
     ...(w ? [vf.holdingLine([...w.caps.map((c) => c.title), ...w.holding.map((r) => vf.holdingRow(r.label, r.value))])] : []),
+    ...(w?.snowpack ? [w.snowpack] : []),
   ];
   const detail = shown
     ? [
@@ -205,6 +205,11 @@ function placeBlock(p: Place, d: Diagnostics): string[] {
     const x = subsFor(p, 0, act, d.prefs);
     const factors = FACTOR_ORDER.map((k) => `${k}:${Math.round(x[k])}`).join(' ');
     out.push(`Score for ${act} today: ${s} — ${factors}`);
+  }
+  // The modelled depth the snowpack note reads, so a "There's snow here"
+  // report can be set against it during the retune.
+  if (p.snowpack !== null) {
+    out.push(`Snowpack (model, not scored): ${p.snowpack.toFixed(2)} m today · ${acts.map((a) => `${a} ${snowpackWord(snowpackNote(p, a)).toLowerCase()}`).join(', ')}`);
   }
   // Shadow-mode surface calls, so a report of how it actually skied can be
   // compared with what the model said. Every forecast day, not just today.

@@ -17,7 +17,7 @@
     "score": {
       "q": "What looks wrong?",
       "options": [
-        { "label": "It says there's no snow, but the hill has snow", "page": "score-looks-wrong#there-is-snow-but-it-says-bare" },
+        { "label": "It says the snowpack is thin, but the hill has snow", "page": "score-looks-wrong#there-is-snow-but-it-says-the-snowpack-is-thin" },
         { "label": "The score is lower or higher than the day felt", "page": "score-looks-wrong" },
         { "label": "It mentions crust or slush", "page": "freeze-thaw" },
         { "label": "It mentions rain or ice", "page": "rain-and-ice" },

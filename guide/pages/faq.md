@@ -22,9 +22,9 @@ No. It scores the weather only. Where the listing has one, each place links to i
 
 Because the same weather suits them differently: fresh snow makes a downhill day and slows a skate ski. See [How scores work](/guide/how-scores-work/).
 
-### Why is a hill that's open showing as bare?
+### Why does an open hill say the snowpack is thin?
 
-The snowpack comes from a weather model that doesn't know about snowmaking. See [There is snow, but it says bare](/guide/score-looks-wrong/#there-is-snow-but-it-says-bare).
+The note comes from a weather model's snow depth, and the model doesn't know about snowmaking. It never changes the score. See [There is snow, but it says the snowpack is thin](/guide/score-looks-wrong/#there-is-snow-but-it-says-the-snowpack-is-thin).
 
 ### Does it work offline?
 

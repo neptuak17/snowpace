@@ -64,7 +64,6 @@ export type { FactorKey };
 export type Subs = Record<FactorKey, number>;
 
 const BLEND_KEYS: BlendKey[] = ['t', 's', 'base', 'ft', 'w', 'pr', 'fall', 'c'];
-const FACTOR_KEYS: FactorKey[] = [...BLEND_KEYS, 'cov'];
 
 export function clamp(x: number): number {
   return Math.max(0, Math.min(100, x));
@@ -186,16 +185,28 @@ function snowSub(cm: number, act: ActivityKey, want: number): number {
   return clamp(100 - (cm > w ? (cm - w) * over : (w - cm) * n.nordicUnderPerCm));
 }
 
+/** What the snowpack note on the answer card says: little or no snow, or thin. */
+export type Snowpack = 'bare' | 'thin';
+
 /**
- * Coverage, 0–100, from the modelled snow depth: 0 below the activity's
- * "nothing to ski on" depth, 100 from "plenty" up. With no depth in the
- * forecast there is nothing to say, so 100 — no penalty for no information.
+ * The snowpack note for a place and activity: 'bare' at or below the
+ * activity's "nothing to ski on" depth, 'thin' below "plenty", otherwise
+ * null, and null with no modelled depth. Today's depth stands for every day
+ * (Place.snowpack). Never part of the score (Dec 2026, question 45): it was a
+ * ceiling, and in early December it scored open resorts 0, because the model
+ * knows nothing of snowmaking or grooming.
  */
-export function coverageSub(l: Place, di: number, act: ActivityKey): number {
-  const depth = dayAt(l, di).depth;
-  if (depth === null) return 100;
+export function snowpackNote(l: Place, act: ActivityKey): Snowpack | null {
+  const depth = l.snowpack;
+  if (depth === null) return null;
   const c = T.coverage[act];
-  return clamp((100 * (depth - c.noneM)) / (c.fullM - c.noneM));
+  return depth <= c.noneM ? 'bare' : depth < c.fullM ? 'thin' : null;
+}
+
+/** "Little or none" / "Thin" / "Enough", for the Why? line and the email. */
+export function snowpackWord(note: Snowpack | null): string {
+  const c = strings.coverage;
+  return note === 'bare' ? c.bare : note === 'thin' ? c.thin : c.enough;
 }
 
 /**
@@ -221,22 +232,10 @@ export function rainCapSub(rate: number): number {
   return 100 * (1 - k * (1 - c.floor));
 }
 
-/** Whether the forecast has a snow depth for the day, i.e. whether coverage says anything. */
-export function hasDepth(l: Place, di: number): boolean {
-  return dayAt(l, di).depth !== null;
-}
-
-/** "Bare" / "Thin" / "Enough" for a coverage sub-score. */
-export function coverageWord(cov: number): string {
-  const c = strings.coverage;
-  return cov <= 0 ? c.bare : cov < 100 ? c.thin : c.enough;
-}
-
 export function subs(day: Wx, p: Prefs, l: Place, di: number, act: ActivityKey): Subs {
   const base = snow72(l, di);
   const halfLife = act === 'downhill' ? T.baseHalfLifeCm.downhill : T.baseHalfLifeCm.nordic;
   const ft = freezeThaw(l, di);
-  const cov = coverageSub(l, di, act);
   const windFree = p.wind * T.wind.freeFraction;
   const windZero = p.wind * T.wind.zeroFraction;
   return {
@@ -244,14 +243,14 @@ export function subs(day: Wx, p: Prefs, l: Place, di: number, act: ActivityKey):
     s: snowSub(day.snow, act, p.snow),
     base: clamp(100 * (1 - Math.exp(-base / halfLife))),
     // Crust costs more the warmer the thaw got. Slush (melted and never
-    // refroze) and bare ground have no firm surface at all, so they are the
-    // factor's worst (owner's call, Oct 2026), as bare ground is snowpack's.
-    ft: cov <= 0 || ft.slush ? 0 : ft.hit ? clamp(100 - ft.severity * T.freezeThaw.penaltyPerDeg[act]) : 100,
+    // refroze) has no firm surface at all, so it is the factor's worst
+    // (owner's call, Oct 2026). Bare ground scored 0 here too until the
+    // snowpack left the score (Dec 2026, question 45).
+    ft: ft.slush ? 0 : ft.hit ? clamp(100 - ft.severity * T.freezeThaw.penaltyPerDeg[act]) : 100,
     w: clamp(100 - Math.max(0, day.wind - windFree) * (100 / windZero)),
     pr: rainSub(l, di, day).v,
     fall: fallSub(day, p, act),
     c: clamp(100 - day.cloud * T.cloudPenaltyPerPct),
-    cov,
     deep: deepSnowSub(day.snow, act, p.snow),
     wet: rainCapSub(day.rain),
   };
@@ -261,21 +260,20 @@ export function subsFor(l: Place, di: number, act: ActivityKey, prefs: PrefsByAc
   return subs(day || dayAt(l, di), prefs[act], l, di, act);
 }
 
-/** The weighted blend of the eight factors, capped by coverage, by rain today and, for skate and classic, by deep new snow. */
+/**
+ * The weighted blend of the eight factors, capped by rain today and, for
+ * skate and classic, by deep new snow. The weather only: the modelled
+ * snowpack is a note beside the score, never part of it (question 45).
+ */
 export function blend(x: Subs, act: ActivityKey): number {
   const g = T.weights[act];
   const weighted = BLEND_KEYS.reduce((sum, k) => sum + g[k] * x[k], 0);
-  return Math.round((weighted * x.cov * x.deep * x.wet) / 1e6);
+  return Math.round((weighted * x.deep * x.wet) / 1e4);
 }
 
 export function score(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct): number | null {
   if (!l.acts.includes(act) || !canScore(l, di)) return null;
   return blend(subsFor(l, di, act, prefs), act);
-}
-
-/** Nothing to describe: the modelled snowpack is below the activity's minimum. */
-export function isBare(l: Place, di: number, act: ActivityKey): boolean {
-  return coverageSub(l, di, act) <= 0;
 }
 
 /** The day in three numbers for the answer card: "−6°C · wind 12 km/h · 4 cm new". */
@@ -377,8 +375,9 @@ export function windowLabel(g: HourGrid): string | null {
 /** What the answer card shows for one place, day and activity. */
 export type ShownAnswer = {
   score: number;
-  bare: boolean;
-  /** Today's hours; null on other days and on bare ground, where every hour scores 0. */
+  /** The note to check the hill's report, when the modelled snowpack is thin or bare; never part of the score. */
+  snowpack: Snowpack | null;
+  /** Today's hours; null on other days. */
   grid: HourGrid | null;
   best: string | null;
   facts: string;
@@ -392,9 +391,8 @@ export type ShownAnswer = {
 export function shownAnswer(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, units: Units): ShownAnswer | null {
   const sc = score(l, di, act, prefs);
   if (sc === null) return null;
-  const bare = isBare(l, di, act);
-  const grid = di === 0 && !bare ? hourGrid(l, act, prefs) : null;
-  return { score: sc, bare, grid, best: grid ? windowLabel(grid) : null, facts: dayFacts(l, di, units) };
+  const grid = di === 0 ? hourGrid(l, act, prefs) : null;
+  return { score: sc, snowpack: snowpackNote(l, act), grid, best: grid ? windowLabel(grid) : null, facts: dayFacts(l, di, units) };
 }
 
 export type BandKey = 'hi' | 'go' | 'fair' | 'poor' | 'skip' | 'none';
@@ -407,26 +405,25 @@ export function band(s: number | null): Band {
 }
 
 // The factors severely holding the day down: the Why? detail lists every one.
-function severeKeys(x: Subs): FactorKey[] {
-  return FACTOR_KEYS.filter((k) => x[k] < T.limiters.severeBelow);
+function severeKeys(x: Subs): BlendKey[] {
+  return BLEND_KEYS.filter((k) => x[k] < T.limiters.severeBelow);
 }
 
 /**
  * The points each factor takes off the day's score, the costliest first.
  * A blend factor costs its weight times what it is short of 100, scaled by
  * the ceilings; a ceiling costs what it takes off the blend, each one after
- * those before it (snowpack, deep new snow, rain today). The Why? detail
- * ranks by this, so the factor costing the most leads its list.
+ * the one before it (deep new snow, then rain today). The Why? detail ranks
+ * by this, so the factor costing the most leads its list.
  */
 function costs(x: Subs, act: ActivityKey): { k: FactorKey; cost: number }[] {
   const g = T.weights[act];
   const weighted = BLEND_KEYS.reduce((sum, k) => sum + g[k] * x[k], 0);
-  const cov = x.cov / 100, deep = x.deep / 100, wet = x.wet / 100;
+  const deep = x.deep / 100, wet = x.wet / 100;
   return [
-    ...BLEND_KEYS.map((k) => ({ k, cost: g[k] * (100 - x[k]) * cov * deep * wet })),
-    { k: 'cov' as const, cost: weighted * (1 - cov) },
-    { k: 'deep' as const, cost: weighted * cov * (1 - deep) },
-    { k: 'wet' as const, cost: weighted * cov * deep * (1 - wet) },
+    ...BLEND_KEYS.map((k) => ({ k, cost: g[k] * (100 - x[k]) * deep * wet })),
+    { k: 'deep' as const, cost: weighted * (1 - deep) },
+    { k: 'wet' as const, cost: weighted * deep * (1 - wet) },
   ].sort((a, b) => b.cost - a.cost);
 }
 
@@ -531,10 +528,9 @@ export type Factor = { label: string; value: string; v: number; info?: boolean }
 /**
  * Every factor of a day with its value and 0–100, for the "Behind the score"
  * line of a "Not right?" email with diagnostics: the detail the Why? card
- * leaves out. The ceilings get rows of their own: snowpack when the forecast
- * models a depth, deep new snow while it is capping a skate or classic
- * score, and rain today while it is capping any. Each leads when it is what
- * is holding the score down.
+ * leaves out. The ceilings lead with rows of their own while they are
+ * capping the score: deep new snow for skate or classic, and rain today for
+ * any. The snowpack and the surface follow at the end, unscored.
  */
 export function breakdown(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, units: Units): Factor[] {
   const day = dayAt(l, di);
@@ -542,12 +538,10 @@ export function breakdown(l: Place, di: number, act: ActivityKey, prefs: PrefsBy
   const ft = freezeThaw(l, di);
   const rain = rainSub(l, di, day);
   const b = strings.breakdown;
-  const snowpack: Factor[] = hasDepth(l, di) ? [{ label: b.snowpack, value: coverageWord(x.cov), v: x.cov }] : [];
-  const leads = x.cov < T.limiters.severeBelow;
+  const snowpack: Factor[] = l.snowpack !== null ? [{ label: b.snowpack, value: snowpackWord(snowpackNote(l, act)), v: 0, info: true }] : [];
   const deep: Factor[] = x.deep < 100 ? [{ label: b.deepSnow, value: fmtS(day.snow, units), v: x.deep }] : [];
   const wet: Factor[] = x.wet < 100 ? [{ label: b.rainToday, value: strings.format.mm(day.rainMm.toFixed(1)), v: x.wet }] : [];
   return [
-    ...(leads ? snowpack : []),
     ...deep,
     ...wet,
     { label: b.temp, value: fmtT(day.t, units), v: x.t },
@@ -558,7 +552,7 @@ export function breakdown(l: Place, di: number, act: ActivityKey, prefs: PrefsBy
     { label: b.rain, value: rain.prior.iced ? b.rainIced(fmtRain(rain)) : fmtRain(rain), v: x.pr },
     { label: b.snowFalling, value: fmtSnowRate(day.fall * SNOW_CM_PER_MM, units), v: x.fall },
     { label: b.cloud, value: day.cloud + '%', v: x.c },
-    ...(leads ? [] : snowpack),
+    ...snowpack,
     ...surfaceRow(l, di, act),
   ];
 }
@@ -571,7 +565,7 @@ function surfaceRow(l: Place, di: number, act: ActivityKey): Factor[] {
 }
 
 /** A ceiling holding the whole score down, shown as a banner above the rest. */
-export type WhyCap = { key: 'cov' | 'deep' | 'wet'; title: string; text: string; bare: boolean };
+export type WhyCap = { key: 'deep' | 'wet'; title: string; text: string };
 /** A factor holding the day back: what is wrong, its value, and its 0–100 (for the dot's colour). */
 export type WhyRow = { key: BlendKey; label: string; value: string; v: number };
 
@@ -579,9 +573,10 @@ export type Why = {
   caps: WhyCap[];
   /** The costliest first. */
   holding: WhyRow[];
-  /** The other factors in a few words each ("−4°C", "no rain"); on bare ground, just the weather. */
+  /** The other factors in a few words each ("−4°C", "no rain"). */
   rest: string[];
-  bare: boolean;
+  /** "Snowpack (not scored): Thin", while the card's snowpack note shows. */
+  snowpack: string | null;
   /** "Surface (not scored): Firm → Slushy", classic and skate only. */
   surface: string | null;
 };
@@ -592,11 +587,11 @@ export type Why = {
  * read and gave equal room to factors that cost nothing). No numbers and no
  * bars, so how the score is weighed stays private.
  *
- * Snowpack, deep new snow and rain today lead as banners while any of them
- * holds the score down; on bare ground nothing else counts, so the rest is
- * just the weather. Otherwise the rows are ranked by the points they cost.
- * There is no sentence under the dial (removed Nov 2026, owner's call), so
- * this is the only place the app says why.
+ * Deep new snow and rain today lead as banners while either holds the score
+ * down; then the rows, ranked by the points they cost. The snowpack is not
+ * scored, so it is a line at the foot, beside the surface, while the card's
+ * note shows (question 48). There is no sentence under the dial (removed
+ * Nov 2026, owner's call), so this is the only place the app says why.
  */
 export function why(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, units: Units): Why | null {
   const s = score(l, di, act, prefs);
@@ -604,23 +599,20 @@ export function why(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
   const x = subsFor(l, di, act, prefs);
   const day = dayAt(l, di);
   const w = strings.why;
-  const bare = x.cov <= 0;
-  const rainCapped = !bare && x.wet < 100;
+  const rainCapped = x.wet < 100;
   const said = sayFactors(l, di, act, prefs, units, rainCapped);
   const caps: WhyCap[] = [];
-  if (hasDepth(l, di) && x.cov < 100) caps.push({ key: 'cov', ...(bare ? w.caps.bare : w.caps.thin), bare });
-  if (!bare && x.deep < 100) caps.push({ key: 'deep', ...w.caps.deep(fmtS(day.snow, units)), bare: false });
-  if (rainCapped) caps.push({ key: 'wet', ...w.caps.rain(strings.format.mm(day.rainMm.toFixed(1))), bare: false });
+  if (x.deep < 100) caps.push({ key: 'deep', ...w.caps.deep(fmtS(day.snow, units)) });
+  if (rainCapped) caps.push({ key: 'wet', ...w.caps.rain(strings.format.mm(day.rainMm.toFixed(1))) });
+  const note = snowpackNote(l, act);
+  const snowpack = note ? `${strings.breakdown.snowpack}: ${snowpackWord(note)}` : null;
   const surface = showsSurface(act) ? `${strings.breakdown.surface}: ${daySurfaceText(l.surface, day.date) ?? strings.common.dash}` : null;
   const fine = (keys: BlendKey[]) => keys.flatMap((k) => { const sd = said[k]; return sd ? [sd.fine] : []; });
-  if (bare) {
-    return { caps, holding: [], rest: fine(['t', 's', 'w', 'pr', 'fall', 'c']), bare, surface };
-  }
   // Nothing on an excellent day; only the costliest factor on a really good
   // one; otherwise the costliest, then every other factor severely off. The
-  // ranking puts the costliest first. A ceiling (snowpack, deep new snow,
-  // rain today) is already a banner, so it is never a row: with the rain
-  // banner up, the rain row says only what fell before today, or is left out.
+  // ranking puts the costliest first. A ceiling (deep new snow, rain today)
+  // is already a banner, so it is never a row: with the rain banner up, the
+  // rain row says only what fell before today, or is left out.
   const ranked = costs(x, act);
   const costliest = ranked[0].k;
   const shown = new Set<FactorKey>(
@@ -630,8 +622,8 @@ export function why(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
   );
   const holding = ranked
     .map(({ k }) => k)
-    .filter((k): k is BlendKey => shown.has(k) && k !== 'cov' && k !== 'deep' && k !== 'wet')
+    .filter((k): k is BlendKey => shown.has(k) && k !== 'deep' && k !== 'wet')
     .flatMap((k) => { const sd = said[k]; return sd ? [{ key: k, label: sd.label, value: sd.value, v: x[k] }] : []; });
   const rest = fine(BLEND_KEYS.filter((k) => !shown.has(k)));
-  return { caps, holding, rest, bare, surface };
+  return { caps, holding, rest, snowpack, surface };
 }

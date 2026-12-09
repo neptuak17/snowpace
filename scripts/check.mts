@@ -116,16 +116,30 @@ const checks: [string, () => void][] = [
   }],
 
   // Snowpack and deep new snow (CLAUDE.md: Snow depth)
-  ['Bare ground scores 0 for every activity', () => {
-    const p = place(bare(-2, 6));
-    for (const act of ACTS) assert.equal(score(p, 0, act, P), 0, act);
-    assert.equal(ft(p), 0);
+  ['A thin or bare modelled snowpack never changes the score', () => {
+    const b = place(bare(-2, 6)), s = place(snowy(-2, 6));
+    for (const act of ACTS) assert.equal(score(b, 0, act, P), score(s, 0, act, P), act);
+    assert.equal(ft(b), ft(s), 'freeze–thaw no longer scores bare ground 0');
   }],
-  ['Bare ground keeps the day\'s conditions but leaves out the hours', () => {
+  ['A thin or bare snowpack puts a note on the card, and the hours are still shown', () => {
     const a = shownAnswer(place(bare(-2, 6)), 0, 'downhill', P, 'metric')!;
-    assert.ok(a.bare && a.facts.length > 0);
-    assert.equal(a.grid, null);
-    assert.equal(a.best, null);
+    assert.equal(a.snowpack, 'bare');
+    assert.ok(a.grid && a.facts.length > 0, 'the hours and the day\'s numbers are shown');
+    const thin = place((_d, hr) => ({ t: diurnal(-8, -2, hr), depth: 0.1 }));
+    assert.equal(shownAnswer(thin, 0, 'classic', P, 'metric')!.snowpack, 'thin');
+    assert.equal(shownAnswer(thin, 0, 'downhill', P, 'metric')!.snowpack, 'bare', 'downhill needs more snow than a groomed track');
+    assert.equal(shownAnswer(place(snowy(-2, 6)), 0, 'downhill', P, 'metric')!.snowpack, null);
+  }],
+  ['The snowpack note reads the deeper of base and summit, and today\'s depth for every day', () => {
+    // A bare valley under a snowy summit is not thin.
+    const valley: Weather = (_d, hr) => ({ t: diurnal(-8, -2, hr), depth: 0 });
+    const summit: Weather = (_d, hr) => ({ t: diurnal(-8, -2, hr), depth: 1 });
+    const hill = { ...placeFromArea(AREA, null, [forecastRow('base', valley), forecastRow('summit', summit)]), nowHour: null };
+    assert.equal(hill.snowpack, 1);
+    assert.equal(shownAnswer(hill, 0, 'downhill', P, 'metric')!.snowpack, null);
+    // The depth jumps on day 2, as GEM's does when it changes model; the note does not.
+    const jumpy = place((d, hr) => ({ t: diurnal(-8, -2, hr), depth: d >= 2 ? 0.01 : 1 }));
+    assert.deepEqual([0, 2, 3].map((di) => shownAnswer(jumpy, di, 'classic', P, 'metric')!.snowpack), [null, null, null]);
   }],
   ['A big snowfall holds skate down more than classic, and leads the Why? detail', () => {
     const p = place((d, hr) => ({ t: -8, depth: 1, snow: d === 0 && hr < 12 ? 2 : 0 }));
@@ -135,11 +149,13 @@ const checks: [string, () => void][] = [
     assert.equal(breakdown(p, 0, 'skate', P, 'metric')[0].label, strings.breakdown.deepSnow, 'and leads the email\'s rows');
     assert.equal(subsFor(p, 0, 'downhill', P).deep, 100, 'downhill has no deep-snow cap');
   }],
-  ['On bare ground the Why? detail is the snowpack and the weather, nothing else', () => {
-    const w = whyOf(place(bare(-2, 6)), 'downhill');
-    assert.ok(w.bare && w.caps.length === 1 && w.caps[0].bare, JSON.stringify(w.caps));
-    assert.equal(w.holding.length, 0);
-    assert.ok(w.rest.length > 0, 'the weather is still shown');
+  ['In Why? the snowpack is a line marked not scored, never a banner or a row', () => {
+    const b = whyOf(place(bare(-2, 6)), 'downhill'), s = whyOf(place(snowy(-2, 6)), 'downhill');
+    assert.equal(b.snowpack, `${strings.breakdown.snowpack}: ${strings.coverage.bare}`);
+    assert.match(String(b.snowpack), /not scored/);
+    assert.deepEqual(b.caps, s.caps, 'no banner of its own');
+    assert.deepEqual(b.holding, s.holding, 'no row of its own');
+    assert.equal(s.snowpack, null, 'nothing to say when there is snow');
   }],
 
   // The ski day (CLAUDE.md: The ski day: what has fallen, and what falls while you are out)
@@ -381,9 +397,9 @@ const checks: [string, () => void][] = [
   }],
 
   // "Not right?" and its email (CLAUDE.md: Feedback)
-  ['Not right? offers "There\'s snow here" only on bare or thin days, and no "too high" at 0', () => {
+  ['Not right? offers "There\'s snow here" only while the snowpack note shows', () => {
     const onBare = verdictIssuesFor(place(bare(-2, 6)), 0, 'downhill', P, 'metric');
-    assert.ok(onBare.includes('snow') && !onBare.includes('high'), onBare.join(','));
+    assert.ok(onBare.includes('snow'), onBare.join(','));
     const onSnow = verdictIssuesFor(place(snowy(-10, -4)), 0, 'downhill', P, 'metric');
     assert.ok(!onSnow.includes('snow') && onSnow.includes('hours'), onSnow.join(','));
   }],
@@ -394,12 +410,16 @@ const checks: [string, () => void][] = [
       verdict: { di: 0, act: 'downhill', issues: ['low', 'snow'] },
     });
     const on = mail(true), off = mail(false);
+    const snowpack = `${strings.breakdown.snowpack}: ${strings.coverage.bare}`;
     assert.ok(on.subject.includes(`Not right — ${p.shortName}, downhill`), on.subject);
     for (const m of [on, off]) {
-      assert.match(m.body, /Score shown: 0 /);
-      assert.ok(m.body.includes(`Holding it back: ${strings.why.caps.bare.title}`), m.body);
+      assert.ok(m.body.includes(`Score shown: ${score(p, 0, 'downhill', P)} `), m.body);
+      assert.ok(m.body.includes('Holding it back: '), m.body);
+      assert.ok(m.body.split(strings.feedback.divider)[0].includes(snowpack), 'the snowpack note is said above the divider');
     }
     assert.match(on.body, /Behind the score: /);
+    assert.ok(on.body.includes(`${strings.breakdown.snowpack} ${strings.coverage.bare}`), 'and unscored in the factors');
+    assert.match(on.body, /Snowpack \(model, not scored\): 0\.00 m today/);
     assert.ok(on.attachment, 'the forecast is attached');
     assert.doesNotMatch(off.body, /Behind the score|Diagnostics/);
     assert.equal(off.attachment, null);

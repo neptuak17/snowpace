@@ -7,7 +7,7 @@ description: Telling the developer when a score doesn't match the day, or about 
 On any answer, on **{{ui.tabs.today}}**, a place, or any day in **{{ui.tabs.forecast}}**, tap **{{ui.why.show}}** first. Once the reasons are showing, **{{ui.verdictFeedback.title}}** appears at the foot of the answer, across from the forecast's age. It opens a short sheet for saying the score is off.
 
 1. It shows the score you're reporting, so you can see it while you answer.
-2. Under **{{ui.verdictFeedback.issuesKicker}}**, tap any that apply: "{{ui.verdictFeedback.issues.high}}", "{{ui.verdictFeedback.issues.low}}", "{{ui.verdictFeedback.issues.reason}}", "{{ui.verdictFeedback.issues.weather}}" or "{{ui.verdictFeedback.issues.other}}". On a bare or thin day there's also "{{ui.verdictFeedback.issues.snow}}", and when best hours were shown, "{{ui.verdictFeedback.issues.hours}}".
+2. Under **{{ui.verdictFeedback.issuesKicker}}**, tap any that apply: "{{ui.verdictFeedback.issues.high}}", "{{ui.verdictFeedback.issues.low}}", "{{ui.verdictFeedback.issues.reason}}", "{{ui.verdictFeedback.issues.weather}}" or "{{ui.verdictFeedback.issues.other}}". While the answer carries the note that the snowpack looks thin, there's also "{{ui.verdictFeedback.issues.snow}}", and when best hours were shown, "{{ui.verdictFeedback.issues.hours}}".
 3. Leave **{{ui.feedback.diagnosticsLabel}}** on to bring along the day's forecast and what was behind its score.
 4. Tap **{{ui.verdictFeedback.send}}**. Mail opens a draft to {{contact.email}}. Say what you saw at the hill, and send it from your own account.
 

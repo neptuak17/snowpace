@@ -104,7 +104,7 @@ no App Tracking Transparency prompt.
 
     Data comes from public services, called directly from the phone: forecasts from Open-Meteo (api.open-meteo.com), ski areas from OpenSkiData (tiles.openskimap.org, at most once every 30 days), and webcam stills from Windy (api.windy.com; stills only, no player and no ads). The webcams can be switched off on the You tab.
 
-    In the off-season, or where the forecast shows no snow on the ground, scores are low by design and the card says the ground is bare.
+    Scores rate the weather only. Where the forecast shows little snow on the ground, the card adds a note to check the hill's own report; it can appear at hills that are open, because the forecast model cannot see snowmaking.
 
     Contact: support@snowpace.com
 

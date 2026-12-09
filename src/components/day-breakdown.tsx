@@ -11,12 +11,13 @@ import { radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /**
- * What is holding a day's score back, in words: a banner for a thin or bare
- * snowpack or deep new snow, then the factors costing the most points, then
- * the rest in one line. Shown inside the answer card when "Why? ›" is open
- * (DayAnswer). A dot's colour repeats what the words say (red for bad, amber
- * for a knock), so nothing rests on colour, and VoiceOver reads each row and
- * the line as one item.
+ * What is holding a day's score back, in words: a banner for deep new snow
+ * or rain today, then the factors costing the most points, then the rest in
+ * one line, and at the foot what is shown but not scored (the snowpack while
+ * the card's note shows, and the surface). Shown inside the answer card when
+ * "Why? ›" is open (DayAnswer). A dot's colour repeats what the words say
+ * (red for bad, amber for a knock), so nothing rests on colour, and
+ * VoiceOver reads each row and the line as one item.
  */
 export function DayBreakdown({ place, di }: { place: Place; di: number }) {
   const s = useAppState();
@@ -24,7 +25,7 @@ export function DayBreakdown({ place, di }: { place: Place; di: number }) {
   const w = why(place, di, s.activity, s.prefs, s.units);
   if (!w) return null;
   const t = strings.why;
-  const restKicker = w.bare ? t.weather : w.holding.length || w.caps.length ? t.otherwise : t.nothing;
+  const restKicker = w.holding.length || w.caps.length ? t.otherwise : t.nothing;
   return (
     <View style={styles.body}>
       {w.caps.map((c) => (
@@ -52,19 +53,28 @@ export function DayBreakdown({ place, di }: { place: Place; di: number }) {
           {t.rest(w.rest)}
         </AppText>
       </View>
-      {w.surface && (
-        <AppText size={12.5} muted>
-          {w.surface}
-        </AppText>
+      {(w.snowpack || w.surface) && (
+        <View style={styles.unscored}>
+          {w.snowpack && (
+            <AppText size={12.5} muted>
+              {w.snowpack}
+            </AppText>
+          )}
+          {w.surface && (
+            <AppText size={12.5} muted>
+              {w.surface}
+            </AppText>
+          )}
+        </View>
       )}
     </View>
   );
 }
 
-/** Snowpack or deep new snow holding the whole score down: red when bare, amber otherwise. */
+/** Deep new snow or rain today holding the whole score down, in amber. */
 function CapBanner({ cap }: { cap: WhyCap }) {
   const theme = useTheme();
-  const pair = cap.bare ? theme.score.skip : theme.score.fair;
+  const pair = theme.score.fair;
   return (
     <View style={[styles.cap, { backgroundColor: pair.bg }]} accessible accessibilityLabel={`${cap.title}. ${cap.text}`}>
       <AppText size={13.5} weight={700} color={pair.fg}>
@@ -80,6 +90,7 @@ function CapBanner({ cap }: { cap: WhyCap }) {
 const styles = StyleSheet.create({
   body: { gap: 14 },
   section: { gap: 7 },
+  unscored: { gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   dot: { width: 9, height: 9, borderRadius: radius.pill },
   flex: { flex: 1 },

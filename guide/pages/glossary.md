@@ -26,6 +26,6 @@ description: The words Snowpace and this guide use, in plain terms.
 
 **Slush.** Snow that melted and stayed above freezing.
 
-**Snowpack.** The modelled snow depth. When it's holding the score down, **{{ui.why.show}}** says {{ui.coverage.thin}} or {{ui.coverage.bare}}.
+**Snowpack.** The modelled snow depth. It isn't part of the score: when it looks thin, the answer carries a note, and **{{ui.why.show}}** says {{ui.coverage.thin}} or {{ui.coverage.bare}}. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
 
 **Surface.** For classic and skate, a word for the likely snow surface, such as {{ui.surface.words.firm}}. Not part of the score yet. See [The Surface row](/guide/surface/).

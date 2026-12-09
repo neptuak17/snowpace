@@ -1,11 +1,12 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DayBreakdown } from './day-breakdown';
+import { openSite } from './ui/app-button';
 import { AppText } from './ui/app-text';
 import { ScoreDial } from './ui/score-dial';
 
 import type { Place } from '@/data/places';
-import { band } from '@/lib/scoring';
+import { band, type Snowpack } from '@/lib/scoring';
 import { useAppState } from '@/state/app-state';
 import { strings } from '@/strings';
 import { bandColors } from '@/theme/band-colors';
@@ -18,6 +19,8 @@ type Props = {
   best?: string | null;
   /** "−6°C · wind 12 km/h · 4 cm new"; left out when there is nothing to describe. */
   facts?: string | null;
+  /** The modelled snowpack is thin or bare: a note under the facts, linking to the place's web site when it has one. */
+  snowpack?: { note: Snowpack; href: string | null } | null;
   /** The day "Why? ›" opens the detail for; the link is left out without it. */
   why?: { place: Place; di: number } | null;
   /** Opens "Not right?" for this day; shown only while the Why? detail is open, and never without `why`. */
@@ -28,8 +31,9 @@ type Props = {
 
 /**
  * The answer for one place on one day: the dial and its band word, the best
- * hours and the day in three numbers, then "Why? ›", which opens the detail
- * behind the score inside the card. At the foot, the forecast age, and while
+ * hours and the day in three numbers, a note when the modelled snowpack is
+ * thin, then "Why? ›", which opens the detail behind the score inside the
+ * card. At the foot, the forecast age, and while
  * the detail is open, "Not right? ›" across from it: it only appears once the
  * reasons are on screen, so they are read before the score is reported
  * (owner's call, Nov 2026). Today, the place screen and the Forecast detail
@@ -40,7 +44,7 @@ type Props = {
  * Whether the detail is open is shared by every screen and lasts until the
  * app is closed; it starts closed.
  */
-export function DayAnswer({ score, best, facts, why, onReport, foot }: Props) {
+export function DayAnswer({ score, best, facts, snowpack, why, onReport, foot }: Props) {
   const theme = useTheme();
   const s = useAppState();
   const b = band(score);
@@ -63,6 +67,7 @@ export function DayAnswer({ score, best, facts, why, onReport, foot }: Props) {
               {facts}
             </AppText>
           )}
+          {snowpack && <SnowpackNote note={snowpack.note} href={snowpack.href} />}
         </View>
       </View>
       {why && (
@@ -96,6 +101,41 @@ export function DayAnswer({ score, best, facts, why, onReport, foot }: Props) {
   );
 }
 
+/**
+ * The modelled snowpack is thin or bare: said quietly, with a pointer to the
+ * hill's own report (Dec 2026, question 47). Muted, never a band colour,
+ * because it is not a verdict: the model cannot see snowmaking or grooming,
+ * and in early December it called open resorts bare. With a web site the
+ * whole line opens it.
+ */
+function SnowpackNote({ note, href }: { note: Snowpack; href: string | null }) {
+  const theme = useTheme();
+  const a = strings.answer.snowpack;
+  const lead = a[note] + a.sep;
+  if (!href) {
+    return (
+      <AppText size={12.5} muted lh={1.4}>
+        {lead + a.checkNoSite}
+      </AppText>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={a.linkLabel(a[note])}
+      onPress={() => openSite(href)}
+      hitSlop={HIT_NOTE}
+      style={({ pressed }) => pressed && styles.pressed}>
+      <AppText size={12.5} muted lh={1.4}>
+        {lead}
+        <AppText size={12.5} weight={700} color={theme.accent}>
+          {a.check}
+        </AppText>
+      </AppText>
+    </Pressable>
+  );
+}
+
 /** A small bold text link: "Why? ›" and "Not right? ›" look alike. */
 function SmallLink({ children, label, expanded, onPress }: { children: string; label: string; expanded?: boolean; onPress: () => void }) {
   const theme = useTheme();
@@ -116,6 +156,8 @@ function SmallLink({ children, label, expanded, onPress }: { children: string; l
 
 // The links are small text; this stretches their touch areas to the 44pt minimum.
 const HIT = { top: 14, bottom: 14, left: 12, right: 12 };
+// The snowpack note is usually two lines already; a little more, without reaching "Why? ›" below.
+const HIT_NOTE = { top: 4, bottom: 4, left: 8, right: 8 };
 
 const styles = StyleSheet.create({
   wrap: { gap: 12 },

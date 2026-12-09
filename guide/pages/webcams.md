@@ -2,7 +2,7 @@
 title: Webcams
 description: How Snowpace picks a camera for a place, and how to choose a different one.
 ---
-On **{{ui.tabs.today}}** and the place screen, Snowpace shows one recent webcam picture from windy.com, so you can see the place for yourself. It's especially useful when the snowpack model says bare and the hill is making snow. Webcams never change a score.
+On **{{ui.tabs.today}}** and the place screen, Snowpace shows one recent webcam picture from windy.com, so you can see the place for yourself. It's especially useful when the answer says the snowpack looks thin and the hill is making snow. Webcams never change a score.
 
 ## Which camera
 

@@ -11,9 +11,9 @@ Start with **{{ui.why.show}}** under the dial: **{{ui.why.holding}}** lists what
 3. **The forecast's age,** shown under the answer. An old one can be well out of date. See [No forecast, or an old one](/guide/no-forecast/#an-old-forecast).
 4. **The day.** In **{{ui.tabs.forecast}}**, check you tapped the right square.
 
-## There is snow, but it says bare
+## There is snow, but it says the snowpack is thin
 
-The snowpack comes from a weather model's estimate, and the model doesn't know about snowmaking or grooming. Early and late in the season, a hill making snow can show "{{ui.why.caps.bare.title}}" while its runs are open. Look at the webcam, if there is one, and the place's web site. Then tap **{{ui.verdictFeedback.title}}** and choose "{{ui.verdictFeedback.issues.snow}}": those reports are how Snowpace's snowpack readings get tuned.
+The note under the day's numbers comes from a weather model's estimate of the snow depth, and the model doesn't know about snowmaking or grooming. Early in the season, a hill making snow can carry "{{ui.answer.snowpack.bare}}" while its runs are open. The note never changes the score, which still rates the day's weather. Check the place's web site, or its webcam. To tell me, tap **{{ui.verdictFeedback.title}}** and choose "{{ui.verdictFeedback.issues.snow}}": those reports are how the snowpack note gets tuned. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
 
 ## It felt better, or worse, than the score
 

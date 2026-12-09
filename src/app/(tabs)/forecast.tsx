@@ -57,7 +57,6 @@ export default function ForecastScreen() {
   if (selScore === null) {
     vs = f.noDay;
   } else if (!worthRanking) {
-    // On bare ground too: the verdict already says there is no snow.
     vs = f.noGoodDay;
   } else if (bestDay) {
     if (bestDay.i === selCol) vs = f.bestOfFive;
@@ -135,6 +134,7 @@ export default function ForecastScreen() {
             score={selScore}
             best={shown?.best}
             facts={shown?.facts}
+            snowpack={shown?.snowpack ? { note: shown.snowpack, href: selLoc.website } : null}
             why={shown ? { place: selLoc, di: selDay } : null}
             onReport={shown ? () => router.push({ pathname: '/verdict/[id]', params: { id: toRouteId(selLoc.key), date: dates[selCol] } }) : null}
             foot={selCol === 0 ? strings.common.forecastAge(fmtForecastAge(selLoc.forecastAt)) : f.forecastLabel}

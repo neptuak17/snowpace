@@ -15,7 +15,6 @@ A brief rise just above freezing melts little or nothing: on a calm, clear day t
 | A melt, then a frost | "{{ui.why.rows.crust}}" when it's holding the day back, otherwise "{{ui.why.fine.lightCrust}}" | Crust while it's cold, softening as it warms. The bigger the melt, the more it costs. |
 | A melt, and no frost | "{{ui.why.rows.slush}}" | Slush. |
 | Little or no melt | "{{ui.why.fine.noCrust}}" | No crust. |
-| No snow on the ground | Nothing: the snowpack is bare | Nothing to freeze or thaw. |
 
 Crust and slush come with the lowest and highest temperature over the three days, such as "−4°C to 6°C".
 
@@ -24,5 +23,6 @@ Crust and slush come with the lowest and highest temperature over the three days
 - **The order.** A frost before the melt counts the same as one after it.
 - **The sun.** On a sunny slope the surface can melt, and crust, while the air stays below freezing.
 - **Grooming,** which breaks crust up overnight.
+- **Whether there's snow at all.** It goes by the weather alone. When the forecast model's snowpack looks thin, the answer carries a [note](/guide/snowpack-and-deep-snow/#snowpack) instead.
 
 For classic and skate, the [Surface row](/guide/surface/) follows melt and refreeze hour by hour, assuming normal grooming. Once it has been checked against real days, it's planned to replace this factor for them.

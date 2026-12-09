@@ -251,7 +251,8 @@ grouped into one multi-coordinate request per model.
 summit of the same area differ by ~2 °C). Downhill areas request **both base and summit** as two
 coordinates; nordic areas request the **mid-elevation**; areas with no elevation data omit the
 parameter and get the model's own terrain height. Downhill scoring uses the elementwise mean of
-the base and summit series as a mid-mountain proxy.
+the base and summit series as a mid-mountain proxy. The snowpack note reads the deeper of the two
+instead (see Snow depth).
 
 **A place's levels can change, and old rows must not outlive them (Nov 2026).** Which levels a
 place asks for follows the listing: a nordic centre that gains a downhill run moves from one
@@ -296,17 +297,41 @@ snow" on a powder day. A day with a missing required value is unscoreable and sh
 **Baseline:** Open-Meteo's modelled `snow\_depth`, already in the forecast call. It is a model
 estimate, not a measurement, and is interpolated to the requested coordinates.
 
-**How it is used (Sep 2026):** as a **coverage ceiling** on the score, not a factor in the blend.
-The weighted blend of the eight factors is multiplied by a 0–1 coverage figure from the day's
-modelled depth (`TUNING.coverage`: zero below 15 cm / full from 60 cm for downhill, 5 cm / 30 cm
-for nordic and snowshoe), so a bluebird day on bare ground scores 0 rather than "Fair". A day with
-no modelled depth gets no ceiling. The depth itself is **not shown** — the UI says only Bare or
-Thin — because the model does not know about snowmaking or grooming. Thresholds are
-guesses pending winter data. On bare ground the answer card still shows the day's conditions and
-"Why? ›" (Oct 2026, at the owner's call: the card looked empty), with a "Snowpack: bare" banner
-leading the detail and the day's weather in one line under it. Only the hour strip is left out,
-since every hour scores 0. That the depth is modelled and blind to snowmaking is said once, in the
-guide (and the website's "How it decides"), not on the card.
+**How it is used (Dec 2026, questions 45–51, owner's calls): as a note beside the score, never
+part of it.** When the modelled depth is thin, the answer card (Today, the place screen, the
+Forecast detail) carries one muted line under the day's numbers: "Snowpack looks thin in the
+forecast model — check the hill's report ›", or "Little or no snow in the forecast model — …",
+linking to the place's web site ("check the hill's own report." where it has none). Grey, never
+a band colour: it is not a verdict. `TUNING.coverage` sets the lines (little or none at or below
+15 cm for downhill and 5 cm for nordic and snowshoe, thin below 60 cm and 30 cm); no modelled
+depth, no note. `snowpackNote()` in `src/lib/scoring.ts` decides it, and the card is `DayAnswer`.
+Why? repeats it at the foot, beside Surface ("Snowpack (not scored): Thin"); the "Not right?"
+email says it above the divider, offers "There's snow here" while it shows, and with diagnostics
+adds the depth in metres. The depth itself is never shown on screen. The hour strip shows
+whatever the snowpack, and Today's suggestions rank by score as before, with nothing filtered.
+
+* **Why it left the score.** From Sep 2026 it was a ceiling: the blend was multiplied by a 0–1
+  coverage figure, so a bluebird day on bare ground scored 0, and freeze–thaw scored bare ground
+  0 too. On 9 Dec 2026, with Sovereign Lake, Silver Star, Big White, Sun Peaks and Lake Louise all
+  open, the live GEM forecast run through the engine scored Sovereign Lake classic 18 (90 without
+  the ceiling, at 10 cm modelled) and every downhill resort checked but Whistler 0, on 7–15 cm.
+  The model knows nothing of snowmaking or grooming, and no threshold helps: one low enough to
+  spare those resorts would only catch the model's own glitches. The score now rates the weather,
+  and whether there is enough snow to open is the operator's answer, like open/closed (see
+  Deliberately excluded).
+* **Accepted with it:** a snowless shoulder-season day can now score well (a cold, sunny October
+  day on bare ground about 71 for classic, Good), with the note beside it.
+* **Today's depth, for all five days** (`Place.snowpack`). Two days or so out, `gem_seamless`
+  hands over from HRDPS to coarser models and the depth jumps: Mount Washington's summit went from
+  41 cm to 1 cm between midnight and 6 AM on 11 Dec at −7 °C with no rain, which took classic from
+  28 to 0; Big White jumped from 12 to 26 cm. The ceiling made the Forecast tab's five-day
+  comparison rank those jumps.
+* **The deeper level, for a hill with a base and a summit,** not their mean, from the rows
+  themselves (`snowpackOn()` in `src/data/places.ts`): Whistler on 9 Dec had 81 cm at the summit
+  and 1 cm at the base. The weather the score reads is still the mean of the two.
+* Words: "Thin", and "Little or none" rather than a flat "Bare", always said to be modelled.
+  Thresholds are guesses pending winter data, and since the note is advisory, being wrong costs
+  little.
 
 **The "Why?" detail says what is holding the score back, in words (Nov 2026, owner's call).** It
 replaced a bar of 0–100 per factor plus an hour-by-hour grid, which were hard to read: every
@@ -315,9 +340,9 @@ looked like no data, the same "no snow" read red for new snow and green for snow
 snowpack ceiling looked like one bar among nine. `why()` in `src/lib/scoring.ts` builds it; the
 detail is `DayBreakdown`. From the top:
 
-* **A banner** while snowpack ("Snowpack: thin" / "Snowpack: bare"), deep new snow or rain today
-  ("Rain today: 10.8 mm", added Nov 2026) is holding the whole score down: amber, or red when
-  bare. On bare ground the rest is only "The weather".
+* **A banner** while deep new snow or rain today ("Rain today: 10.8 mm", added Nov 2026) is
+  holding the whole score down, in amber. A snowpack banner, red when bare, led here until the
+  snowpack left the score (Dec 2026).
 * **"Holding it back":** each factor said as what is wrong ("Windier than you like"; "Breezy"
   when the wind is costing points but is still under the user's limit, since it starts to cost at
   half the limit, Nov 2026) with its
@@ -327,7 +352,8 @@ detail is `DayBreakdown`. From the top:
   `TUNING.limiters.severeBelow`. A ceiling is a banner, never a row.
 * **"Otherwise fine":** every other factor in a few words, on one line ("−4°C · no rain · 80%
   cloud"); "Nothing holding it back" when the list is empty.
-* For classic and skate, "Surface (not scored): Firm → Slushy" at the foot.
+* At the foot, what is shown but not scored: "Snowpack (not scored): Thin" while the card's
+  snowpack note shows, and for classic and skate, "Surface (not scored): Firm → Slushy".
 
 **There is no sentence under the dial (removed Nov 2026, owner's call).** It used to name the
 costliest factor ("Soft call today: …") or count them ("Three things are working against it
@@ -368,7 +394,7 @@ that set tracks fill in while it snows: from 8 cm down to 0.8 twenty cm later, w
 same day from Good 75 to Fair 64 and leaves days without much snow untouched. Raising classic's
 weight on falling snow was tried and rejected: it lifted every snow-free day, and rain on snow
 went from Poor to Fair. When a cap bites, a "Deep new snow" banner leads the Why? detail, as
-Snowpack does for coverage. Thresholds are guesses; the surface model below is meant to replace
+"Rain today" does for the rain ceiling. Thresholds are guesses; the surface model below is meant to replace
 both caps. "New snow" here, as everywhere, is the 24 hours up to midday (see The ski day, next).
 
 ### The ski day: what has fallen, and what falls while you are out
@@ -397,8 +423,8 @@ that morning. The website's own "Powder day" sample said so too.
   total and were multiplied by 24, so steady all-day snow or rain costs what it did. An hour of
   the strip with snow or rain in it now scores lower than it used to, which settles the old open
   item that "rain now" read lighter by the hour.
-* **Rain today holds the whole score down** (`TUNING.rainCap`), as thin snowpack and deep new
-  snow do. In the blend alone rain could take at most 8 points off (its factor was capped, and
+* **Rain today holds the whole score down** (`TUNING.rainCap`), as deep new snow does for skate
+  and classic. In the blend alone rain could take at most 8 points off (its factor was capped, and
   weighs 13–14%), so 20 mm of rain on good snow scored skate 78, Good. Now the blend is
   multiplied down from 1 with no rain to 0.45 at an average of about 1 mm an hour through the ski
   day, roughly 10 mm, the same for every activity; that day scores 32 to 40. A "Rain today"
@@ -445,9 +471,9 @@ put melt at about 0.2 mm of water per degree-hour, so 6 is about 1 mm, enough to
 cm. The refreeze is any hour below −1 °C. All three days come from the hourly data as measured;
 the two days before today were once estimated as their daytime mean ± 3 °C, which missed
 clear-night frosts. Crust costs points by how warm the thaw got. **Slush scores 0** — a real melt
-and never a refreeze over the three days — and so does bare ground, where there is no snow to
-freeze or thaw (owner's call, Oct 2026: both have no firm surface, so the factor scores 0 like
-Snowpack's). That overlaps the Temperature factor on warm days, knowingly: a warm, snowy day loses
+and never a refreeze over the three days (owner's call, Oct 2026: it has no firm surface). Bare
+ground scored 0 here too until the snowpack left the score (Dec 2026, question 45); the factor
+now goes by the weather alone. That overlaps the Temperature factor on warm days, knowingly: a warm, snowy day loses
 the factor's weight (skate 16 points, classic 11, downhill 6, snowshoe 5). In the Why? detail, "Crust from a thaw" or "Slush" shows the low and high
 over the three days; otherwise the line says "no crust" or "light crust". Rain followed
 by a refreeze ices the surface without any melt, which the rain factor counts. The order of melt
@@ -515,7 +541,7 @@ Oct 2026; the full design is `docs/snowpace-webcams-feature-handoff.md`, and the
   around. Decided Oct 2026 to build on that basis; if Windy objects or limits the key, the toggle
   defaults off or the feature comes out.
 * **Layout:** one camera as a compact row on Today and the place screen (the shared
-  `PlaceToday`), after the hour strip — straight under the answer on bare ground, where it can show snowmaking the snowpack model cannot see. Not on the Forecast detail.
+  `PlaceToday`), after the hour strip, where it can show snowmaking the snowpack model cannot see. Not on the Forecast detail.
   Other candidates sit behind "Other cameras ›", which is also the user's override.
 * **Which camera:** the user's pick (persisted per place in the settings table, key
   `webcam:<place key>`) always wins; otherwise the nearby search (5 km nordic, 10 km downhill)
@@ -671,8 +697,9 @@ sends anything itself. There are two ways in. Help → Send feedback (`src/app/f
 for bugs, ideas and anything else. **"Not right? ›"** at the foot of every answer card, shown while Why? is open (Today,
 the place screen, the Forecast detail; added Oct 2026), opens a sheet (`src/app/verdict/[id].tsx`)
 where the user taps what is off. Its email names the place, day and score above the divider, with
-what Why? lists for it ("Holding it back: Snowpack: thin · Warmer than you like (−2°C)"),
-because that is what the report is about. With diagnostics on, it adds every factor with its
+what Why? lists for it ("Holding it back: Rain today: 10.8 mm · Warmer than you like (−2°C)")
+and the snowpack note if one showed ("Snowpack (not scored): Thin"), because that is what the
+report is about. With diagnostics on, it adds every factor with its
 value and 0–100 (more than the Why? card shows), the usual diagnostics and the forecast attachment. The email is built from the
 same `shownAnswer()` and `why()` the card uses, so it describes exactly what was on screen. The diagnostics
 switch stays on both screens, because the privacy policy promises the user chooses. When either
@@ -788,7 +815,8 @@ never run it locally.
 
 **The guide says what goes into a score, never how it is calculated** (owner's call, Oct 2026:
 the scoring is Snowpace's secret sauce). It names the factors, what each one means, and that
-your settings, the activity and the snowpack shape the score; it never gives weights,
+your settings, the activity, rain and deep new snow shape the score, and that the snowpack is a
+note beside it; it never gives weights,
 thresholds, penalties or formulas. The score bands and the default settings are fine: the app
 shows both. The same goes for the website's home page, which lists the factors without their
 weights, and `site/demo-data.js`, which no longer carries them. The code (`TUNING` included) is
@@ -876,7 +904,7 @@ The owner's working agreements, for any session, on the owner's PC or in the clo
 
 - `npm run check` type-checks the app (`tsc --noEmit -p .`) and runs `scripts/check.mts`:
   made-up weather put through the real scoring code, asserting the behaviour decided above
-  (crust and slush, bare ground, deep snow, the ski day's windows, rain, the "Why?" detail, the
+  (crust and slush, the snowpack note, deep snow, the ski day's windows, rain, the "Why?" detail, the
   "Not right?" email, and the parts of the data handling that need no phone: the listing's
   safety rules and retry waits, forecast levels, search folding, web-site links). Run it
   after any change to scoring, tuning, the "Why?" detail or feedback; add a check when you fix a
