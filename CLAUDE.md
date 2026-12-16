@@ -397,6 +397,17 @@ went from Poor to Fair. When a cap bites, a "Deep new snow" banner leads the Why
 "Rain today" does for the rain ceiling. Thresholds are guesses; the surface model below is meant to replace
 both caps. "New snow" here, as everywhere, is the 24 hours up to midday (see The ski day, next).
 
+**A dry spell no longer holds downhill to Good (Dec 2026, questions 52–53, owner's call).** After
+a week without snow, downhill lost about 28 points before the weather counted: new snow scored 30
+of 100, the 3-day snowfall 0 and snow falling 80, so a perfect groomer day could reach only 72. A
+good day on the groomers is still fun, so downhill's new-snow floor went from 30 to 65 and its
+3-day snowfall now starts at 50 rather than 0 (`TUNING.newSnow.downhillFloor`, `TUNING.base`).
+That day now reads about 85: Excellent, but under 90, so Why? still names the lack of new snow,
+and a powder day still scores higher. The 3-day factor moved more than new snow, because its
+other job, standing in for coverage, ended when the snowpack left the score. **Snowshoe is
+unchanged:** packed trail is fine but better with more snow, and a perfect dry day tops out at
+78, Good. Guesses, like the rest, until the winter retune.
+
 ### The ski day: what has fallen, and what falls while you are out
 
 Decided Nov 2026 (questions 32–36, owner's calls), after a review found that the labels and the

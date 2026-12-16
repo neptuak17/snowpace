@@ -234,14 +234,14 @@ export function rainCapSub(rate: number): number {
 
 export function subs(day: Wx, p: Prefs, l: Place, di: number, act: ActivityKey): Subs {
   const base = snow72(l, di);
-  const halfLife = act === 'downhill' ? T.baseHalfLifeCm.downhill : T.baseHalfLifeCm.nordic;
+  const b = T.base[act];
   const ft = freezeThaw(l, di);
   const windFree = p.wind * T.wind.freeFraction;
   const windZero = p.wind * T.wind.zeroFraction;
   return {
     t: clamp(100 - Math.abs(day.t - p.temp) * T.tempPenaltyPerDeg),
     s: snowSub(day.snow, act, p.snow),
-    base: clamp(100 * (1 - Math.exp(-base / halfLife))),
+    base: clamp(b.floor + (100 - b.floor) * (1 - Math.exp(-base / b.halfLifeCm))),
     // Crust costs more the warmer the thaw got. Slush (melted and never
     // refroze) has no firm surface at all, so it is the factor's worst
     // (owner's call, Oct 2026). Bare ground scored 0 here too until the

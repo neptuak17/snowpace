@@ -253,13 +253,26 @@ const checks: [string, () => void][] = [
     assert.equal(pr[3], 100, 'gone after three days');
   }],
 
+  // A dry spell (CLAUDE.md: A dry spell no longer holds downhill to Good)
+  ['After a dry week, a perfect groomer day is Excellent for downhill, and snowshoe stays Good', () => {
+    // Each at its own ideal temperature, calm and clear; `snowCm` fell yesterday evening.
+    const perfect = (act: Act, snowCm = 0) =>
+      place((d, hr) => ({ t: P[act].temp, depth: 1.5, wind: 0, cloud: 0, snow: d === -1 && hr >= 18 ? snowCm / 6 : 0 }));
+    const dh = score(perfect('downhill'), 0, 'downhill', P)!;
+    assert.ok(dh >= TUNING.bands.hi && dh < TUNING.excellentFrom, `downhill ${dh}`);
+    assert.equal(whyOf(perfect('downhill'), 'downhill').holding[0]?.key, 's', 'Why? still says there is not much new snow');
+    assert.ok(score(perfect('downhill', 25), 0, 'downhill', P)! > dh, 'a powder day still scores higher');
+    const ss = score(perfect('snowshoe'), 0, 'snowshoe', P)!;
+    assert.ok(ss >= TUNING.bands.go && ss < TUNING.bands.hi, `snowshoe ${ss}: packed trail is fine, better with more snow`);
+  }],
+
   // The Why? detail (CLAUDE.md: The "Why?" detail says what is holding the score back)
   ['The Why? rows lead with the factor costing the most points, not the emptiest', () => {
-    // Cold and dry: no snow in three days scores 0 but weighs little; no new snow scores more but weighs more.
+    // Cold and dry: no snow in three days scores lowest but weighs little; no new snow scores more but weighs more.
     const p = place(snowy(-10, -4));
     const x = subsFor(p, 0, 'downhill', P);
     assert.ok(x.base < x.s, `3-day ${x.base}, new snow ${x.s}: the scenario needs 3-day to be the emptiest`);
-    assert.deepEqual(whyOf(p, 'downhill').holding.map((r) => r.key), ['s', 'base']);
+    assert.equal(whyOf(p, 'downhill').holding[0]?.key, 's');
   }],
   ['Below the Excellent band, every factor badly off is listed under Holding it back', () => {
     const p = place(snowy(1, 8));

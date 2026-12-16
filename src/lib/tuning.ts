@@ -37,7 +37,11 @@ export const TUNING = {
   // ── New snow, the 24 hours up to midday, against the user's target (cm).
   newSnow: {
     // Hill activities: score climbs from `floor` to 100 as snow reaches target.
-    downhillFloor: 30,
+    // Downhill's was 30 until Dec 2026 (question 52, owner's call): with it, and
+    // 3-day snowfall at 0, a perfect groomer day after a dry week could score
+    // no more than 72, Good. A good day on the groomers is still fun, so it now
+    // reads about 85: Excellent, with new snow still what holds it back.
+    downhillFloor: 65,
     snowshoeFloor: 45,
     // Nordic: points off per cm short of target, and per cm over it.
     // Skate needs a firm, groomed lane, so excess costs it far more than classic.
@@ -46,9 +50,17 @@ export const TUNING = {
     classicOverPerCm: 4.5,
   },
 
-  // ── 3-day snowfall (the 72 hours up to midday) as a proxy for coverage:
-  // score = 100·(1 − e^(−total/halfLife)).
-  baseHalfLifeCm: { downhill: 9, nordic: 6 },
+  // ── 3-day snowfall (the 72 hours up to midday), recent snow still on the
+  // surface: score = floor + (100 − floor)·(1 − e^(−total/halfLife)). It was
+  // also a stand-in for coverage, which left the score in Dec 2026.
+  // Downhill's floor of 50 is question 52 (see newSnow above); snowshoe keeps
+  // 0, as packed trail is fine but better with more snow (question 53).
+  base: {
+    downhill: { halfLifeCm: 9, floor: 50 },
+    snowshoe: { halfLifeCm: 6, floor: 0 },
+    classic: { halfLifeCm: 6, floor: 0 },
+    skate: { halfLifeCm: 6, floor: 0 },
+  } as Record<ActivityKey, { halfLifeCm: number; floor: number }>,
 
   // ── Freeze–thaw: crust needs a real melt and a refreeze below `refreezeBelow`,
   // within the day and the two before it. A brief peak just above 0 °C melts
