@@ -20,6 +20,21 @@ import { strings } from '@/strings';
 
 const NAME_COL = 96;
 
+/** Every band the grid can show, so a colour on the grid is always in the legend (question 57). */
+const LEGEND = ['hi', 'go', 'fair', 'poor', 'skip'] as const;
+
+/** "80+", "70–79", …, "under 40", from the bands themselves, so the legend follows any change to them. */
+function bandRange(key: (typeof LEGEND)[number]): string {
+  const b = TUNING.bands;
+  switch (key) {
+    case 'hi': return `${b.hi}+`;
+    case 'go': return `${b.go}–${b.hi - 1}`;
+    case 'fair': return `${b.fair}–${b.go - 1}`;
+    case 'poor': return `${b.poor}–${b.fair - 1}`;
+    case 'skip': return strings.forecast.under(b.poor);
+  }
+}
+
 export default function ForecastScreen() {
   const s = useAppState();
   const router = useRouter();
@@ -64,7 +79,7 @@ export default function ForecastScreen() {
     else vs = bestDay.sc - selScore > 4 ? f.betterBet(labels[bestDay.i].label, bestDay.sc) : f.withinFew;
   }
 
-  const legend = (['hi', 'go', 'fair', 'poor'] as const).map((key) => ({ key, text: f.legend[key] }));
+  const legend = LEGEND.map((key) => ({ key, text: f.legend(strings.bands[key], bandRange(key)) }));
 
   return (
     <Screen help contentStyle={styles.content}>

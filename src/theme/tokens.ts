@@ -36,6 +36,9 @@ export const ramps = {
 
 export type Pair = { bg: string; fg: string };
 
+/** One value per score band (lib/scoring.ts BandKey), plus no score. */
+type Bands<T> = { hi: T; go: T; fair: T; poor: T; skip: T; none: T };
+
 export type Theme = {
   scheme: Scheme;
   bg: string;
@@ -53,9 +56,12 @@ export type Theme = {
   tagAccent: Pair;
   tagNeutral: Pair;
   drag: Pair;
-  score: { hi: Pair; go: Pair; fair: Pair; poor: Pair; skip: Pair; none: Pair };
-  ringFair: string;
-  ringNone: string;
+  /** Score fills: Forecast squares and hour-strip cells, each with its number colour. */
+  score: Bands<Pair>;
+  /** The dial's arc, and its number and band word, drawn on the card. */
+  ring: Bands<string>;
+  /** The "Deep new snow" and "Rain today" banners in Why?: amber, not a band. */
+  banner: Pair;
   shadowSm: ViewStyle;
   ramps: typeof ramps;
 };
@@ -87,19 +93,33 @@ const light: Theme = {
   tagAccent: { bg: ramps.accent[100], fg: ramps.accent[800] },
   tagNeutral: { bg: ramps.neutral[100], fg: ramps.neutral[800] },
   drag: { bg: ramps.accent2[200], fg: ramps.accent2[900] },
-  // Hour cells carry their band by colour alone, so on the white card each
-  // fill must stand clear of white and of Poor's grey (darkened Nov 2026:
-  // Good and Fair at the 100 stops read as nearly white).
+  // Score colours (Dec 2026, questions 55–59, owner's call): the better the
+  // score, the more it stands out from the page, so in light mode the best is
+  // the deepest green. Each band differs from every other in lightness as well
+  // as hue, so they tell apart at a glance: every pair at least 16 apart in
+  // OKLab ΔE×100 (Excellent and Good were 12, Good and Fair 11). Hour cells
+  // carry their band by colour alone, so each fill stands clear of the white
+  // card too. No score is an outline, never a fill (ScorePill), so it cannot
+  // pass for Poor, which shared its grey.
   score: {
-    hi: { bg: ramps.success[400], fg: ramps.success[900] },
-    go: { bg: ramps.success[300], fg: ramps.success[800] },
-    fair: { bg: ramps.accent2[300], fg: ramps.accent2[800] },
-    poor: { bg: ramps.neutral[200], fg: ramps.neutral[800] },
-    skip: { bg: ramps.danger[300], fg: ramps.danger[800] },
-    none: { bg: ramps.neutral[200], fg: ramps.neutral[700] },
+    hi: { bg: ramps.success[700], fg: '#ffffff' },
+    go: { bg: ramps.success[400], fg: ramps.success[900] },
+    fair: { bg: ramps.accent2[400], fg: ramps.accent2[900] },
+    poor: { bg: ramps.neutral[300], fg: ramps.neutral[800] },
+    skip: { bg: ramps.danger[800], fg: '#ffffff' },
+    none: { bg: 'transparent', fg: ramps.neutral[700] },
   },
-  ringFair: ramps.accent2[500],
-  ringNone: ramps.neutral[400],
+  // The dial's colour is also its number's and its word's, on the white card,
+  // so each must read as text: Fair and Poor were 2.7:1 and 1.9:1.
+  ring: {
+    hi: ramps.success[700],
+    go: ramps.success[500],
+    fair: ramps.accent2[600],
+    poor: ramps.neutral[600],
+    skip: ramps.danger[700],
+    none: ramps.neutral[400],
+  },
+  banner: { bg: ramps.accent2[300], fg: ramps.accent2[800] },
   shadowSm: shadow('#1e2a3a', 0.14),
   ramps,
 };
@@ -121,16 +141,28 @@ const dark: Theme = {
   tagAccent: { bg: ramps.accent[800], fg: ramps.accent[200] },
   tagNeutral: { bg: ramps.neutral[800], fg: ramps.neutral[200] },
   drag: { bg: ramps.accent2[800], fg: ramps.accent2[200] },
+  // On the dark page the best is the brightest green, not the deepest: a deep
+  // green sinks into the page, and pale fills there would make Fair the
+  // brightest thing on screen (questions 55–56). Good, Fair, Poor and Skip it
+  // were all within 0.03 of one lightness, told apart by hue alone; now every
+  // pair is at least 13 apart (it was 9).
   score: {
-    hi: { bg: ramps.success[700], fg: ramps.success[100] },
-    go: { bg: ramps.success[800], fg: ramps.success[200] },
+    hi: { bg: ramps.success[400], fg: ramps.success[900] },
+    go: { bg: ramps.success[600], fg: '#ffffff' },
     fair: { bg: ramps.accent2[800], fg: ramps.accent2[200] },
-    poor: { bg: ramps.neutral[800], fg: ramps.neutral[200] },
-    skip: { bg: ramps.danger[800], fg: ramps.danger[200] },
-    none: { bg: ramps.neutral[800], fg: ramps.neutral[300] },
+    poor: { bg: ramps.neutral[700], fg: ramps.neutral[100] },
+    skip: { bg: ramps.danger[900], fg: ramps.danger[200] },
+    none: { bg: 'transparent', fg: ramps.neutral[300] },
   },
-  ringFair: '#e6b545',
-  ringNone: ramps.neutral[500],
+  ring: {
+    hi: ramps.success[400],
+    go: ramps.success[500],
+    fair: '#e6b545',
+    poor: ramps.neutral[500],
+    skip: '#ee8592',
+    none: ramps.neutral[500],
+  },
+  banner: { bg: ramps.accent2[800], fg: ramps.accent2[200] },
   shadowSm: shadow('#03080f', 0.55),
   ramps,
 };

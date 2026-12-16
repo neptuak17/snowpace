@@ -36,7 +36,7 @@ export function DayBreakdown({ place, di }: { place: Place; di: number }) {
           <Kicker>{t.holding}</Kicker>
           {w.holding.map((r) => (
             <View key={r.key} style={styles.row} accessible accessibilityLabel={t.rowLabel(r.label, r.value)}>
-              <View style={[styles.dot, { backgroundColor: band(r.v).key === 'skip' ? theme.danger : theme.ringFair }]} />
+              <View style={[styles.dot, { backgroundColor: band(r.v).key === 'skip' ? theme.danger : theme.ring.fair }]} />
               <AppText size={13.5} weight={600} style={styles.flex}>
                 {r.label}
               </AppText>
@@ -74,7 +74,7 @@ export function DayBreakdown({ place, di }: { place: Place; di: number }) {
 /** Deep new snow or rain today holding the whole score down, in amber. */
 function CapBanner({ cap }: { cap: WhyCap }) {
   const theme = useTheme();
-  const pair = theme.score.fair;
+  const pair = theme.banner;
   return (
     <View style={[styles.cap, { backgroundColor: pair.bg }]} accessible accessibilityLabel={`${cap.title}. ${cap.text}`}>
       <AppText size={13.5} weight={700} color={pair.fg}>

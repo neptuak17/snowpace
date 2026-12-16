@@ -701,6 +701,19 @@ is now `appearance`, and the scheme drawn (`theme`) is worked out from it and th
 setting. A `theme` saved by an earlier build is ignored, since it may never have been a choice,
 so everyone starts on System; someone who had picked one picks it again.
 
+**Score colours (Dec 2026, questions 55–59, owner's call).** The better the score, the more it
+stands out from the page: in light mode the best is the deepest green, in dark mode the brightest
+(a deep green sinks into a dark page, and pale fills there made Fair the brightest square on
+screen). Each band now differs from the others in lightness as well as hue, so the Forecast grid
+and the hour strip read at a glance; in dark mode Good, Fair, Poor and Skip it had been one
+lightness, told apart by hue alone. The dial, its number and the band word follow the same
+order, and Excellent and Good are no longer the same green there; light mode's Fair and Poor
+dials were darkened to read as text on the card. No forecast is an outline, as a missing hour
+already was, because Poor had shared its grey. The Forecast legend lists all five bands with
+their words, built from `TUNING.bands`. The colours are `score`, `ring` and `banner` in
+`src/theme/tokens.ts` (the "Rain today" and "Deep new snow" banners keep their pale amber); the
+website's `site/styles.css` repeats them, and `site/img/og.png` was remade to match.
+
 ## Feedback
 
 Feedback is email the user sends from their own Mail app (`expo-mail-composer`); Snowpace never

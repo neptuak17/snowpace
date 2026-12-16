@@ -46,7 +46,7 @@
 .g-table thead th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .g-table tbody th { font-weight: 700; }
 .g-num td { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.g-band { display: inline-block; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--fill); color: var(--text); }
+.g-band { display: inline-block; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--fill); color: var(--on); }
 .g-factors { list-style: none; padding: 0 !important; }
 .g-factors li { padding-left: 1rem; position: relative; }
 .g-factors li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); }
@@ -78,7 +78,7 @@
 .g-results small { color: var(--muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
 .g-results b { font-weight: 700; }
 .g-results span { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
-.g-results mark { background: var(--fair-bg); color: inherit; border-radius: 3px; padding: 0 0.1rem; }
+.g-results mark { background: var(--cap-bg); color: inherit; border-radius: 3px; padding: 0 0.1rem; }
 .g-results .g-none { color: var(--muted); font-size: 0.9rem; padding: 0.2rem 0.1rem; }
 
 /* ── Troubleshooter: each answer opens the next question in place ───────── */

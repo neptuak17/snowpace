@@ -74,7 +74,9 @@ export const strings = {
   forecast: {
     title: 'Next five days',
     subtitle: (activity: string) => `Your ${activity} places. Tap a square for the detail.`,
-    legend: { hi: '80+', go: '70–79 go', fair: '55–69', poor: 'under 55' },
+    // "Excellent 80+" … "Skip it under 40": the band's word and its range.
+    legend: (word: string, range: string) => `${word} ${range}`,
+    under: (n: number) => `under ${n}`,
     selKicker: (day: string, date: string, activity: string) => `${day} · ${date} · ${activity}`,
     bestOfFive: 'The best of the five days here.',
     looksBetter: (day: string, best: number, today: number) =>

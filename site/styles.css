@@ -19,15 +19,25 @@
   --chip-fg: #364354;
   --chip-on: #2a6f97;
   --chip-on-fg: #ffffff;
-  --hi-bg: #62bd9c;
-  --go-bg: #a3d9c3;
-  --fair-bg: #f2d68a;
-  --poor-bg: #e9eef4;
-  --skip-bg: #f1adb9;
-  --ring-go: #12704f;
-  --ring-fair: #c4951b;
-  --ring-poor: #b0bdcc;
+  /* Score colours: the app's (src/theme/tokens.ts). --x-bg fills a cell and --x-fg is text on it; --ring-x is the dial and the band word. */
+  --hi-bg: #12704f;
+  --go-bg: #62bd9c;
+  --fair-bg: #e0b850;
+  --poor-bg: #d3dce6;
+  --skip-bg: #821a29;
+  --hi-fg: #ffffff;
+  --go-fg: #083626;
+  --fair-fg: #3d2d05;
+  --poor-fg: #364354;
+  --skip-fg: #ffffff;
+  --ring-hi: #12704f;
+  --ring-go: #2f9d77;
+  --ring-fair: #a67b0a;
+  --ring-poor: #6a798d;
   --ring-skip: #b32438;
+  /* The "Rain today" and "Deep new snow" banners, and search highlights: amber, not a band. */
+  --cap-bg: #f2d68a;
+  --cap-fg: #5f4606;
   --tag-bg: #d5e7f3;
   --tag-fg: #133a51;
   --ridge-far: #7a9cc0;
@@ -55,15 +65,23 @@
     --chip-fg: #d3dce6;
     --chip-on: #6fb3dd;
     --chip-on-fg: #0d2637;
-    --hi-bg: #12704f;
-    --go-bg: #0d523a;
+    --hi-bg: #62bd9c;
+    --go-bg: #17835e;
     --fair-bg: #5f4606;
-    --poor-bg: #364354;
-    --skip-bg: #821a29;
-    --ring-go: #4fc48f;
+    --poor-bg: #4e5c70;
+    --skip-bg: #55111b;
+    --hi-fg: #083626;
+    --go-fg: #ffffff;
+    --fair-fg: #faeac0;
+    --poor-fg: #f7f9fb;
+    --skip-fg: #f9d6dc;
+    --ring-hi: #62bd9c;
+    --ring-go: #2f9d77;
     --ring-fair: #e6b545;
     --ring-poor: #8a99ac;
     --ring-skip: #ee8592;
+    --cap-bg: #5f4606;
+    --cap-fg: #faeac0;
     --tag-bg: #133a51;
     --tag-fg: #d5e7f3;
     --ridge-far: #1d3653;
@@ -92,13 +110,13 @@ button { font: inherit; color: inherit; }
 .kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 .wrap { max-width: 68rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
 
-/* Score bands: --fill for hour cells, --ring for the dial and the band word */
-.b-hi { --fill: var(--hi-bg); --ring: var(--ring-go); }
-.b-go { --fill: var(--go-bg); --ring: var(--ring-go); }
-.b-fair { --fill: var(--fair-bg); --ring: var(--ring-fair); }
-.b-poor { --fill: var(--poor-bg); --ring: var(--ring-poor); }
-.b-skip { --fill: var(--skip-bg); --ring: var(--ring-skip); }
-.b-none { --fill: var(--track); --ring: var(--ring-poor); }
+/* Score bands: --fill for hour cells, --on for text on the fill, --ring for the dial and the band word */
+.b-hi { --fill: var(--hi-bg); --on: var(--hi-fg); --ring: var(--ring-hi); }
+.b-go { --fill: var(--go-bg); --on: var(--go-fg); --ring: var(--ring-go); }
+.b-fair { --fill: var(--fair-bg); --on: var(--fair-fg); --ring: var(--ring-fair); }
+.b-poor { --fill: var(--poor-bg); --on: var(--poor-fg); --ring: var(--ring-poor); }
+.b-skip { --fill: var(--skip-bg); --on: var(--skip-fg); --ring: var(--ring-skip); }
+.b-none { --fill: var(--track); --on: var(--text); --ring: var(--ring-poor); }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
 header.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; position: relative; z-index: 2; }
@@ -121,7 +139,7 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .hero h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); }
 .lede { font-size: 1.15rem; max-width: 34rem; color: var(--muted); }
 .facts-row { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font-weight: 700; font-size: 0.9rem; }
-.facts-row span::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ring-go); margin-right: 0.45rem; vertical-align: 0.1rem; }
+.facts-row span::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ring-hi); margin-right: 0.45rem; vertical-align: 0.1rem; }
 .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .soon { display: inline-flex; flex-direction: column; gap: 0.05rem; background: var(--text); color: var(--bg); border-radius: 0.9rem; padding: 0.6rem 1.15rem; line-height: 1.2; }
 .soon small { font-size: 0.7rem; font-weight: 600; opacity: 0.8; }
@@ -143,7 +161,7 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .dayfacts { font-size: 0.85rem; color: var(--muted); }
 /* The Why? detail, as in the app: a banner per ceiling, then the rows, then the rest */
 .why { display: grid; gap: 0.85rem; border-top: 1px solid var(--divider); padding-top: 1rem; }
-.why .cap { background: var(--fill); border-radius: 0.75rem; padding: 0.6rem 0.8rem; display: grid; gap: 0.15rem; font-size: 0.85rem; line-height: 1.4; }
+.why .cap { background: var(--cap-bg); color: var(--cap-fg); border-radius: 0.75rem; padding: 0.6rem 0.8rem; display: grid; gap: 0.15rem; font-size: 0.85rem; line-height: 1.4; }
 .why .cap b { font-size: 0.92rem; }
 .why-sec { display: grid; gap: 0.4rem; }
 .holding { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
@@ -206,7 +224,7 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .bandcard { background: var(--surface); border-radius: 1.1rem; padding: 1rem 1.1rem; display: grid; gap: 0.3rem; align-content: start; }
 .bandcard .top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
 .bandcard .w { font-family: var(--display); color: var(--ring); font-size: 1.3rem; }
-.bandcard .r { font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; background: var(--fill); color: var(--text); border-radius: 999px; padding: 0.1rem 0.55rem; white-space: nowrap; }
+.bandcard .r { font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; background: var(--fill); color: var(--on); border-radius: 999px; padding: 0.1rem 0.55rem; white-space: nowrap; }
 .bandcard p { font-size: 0.9rem; color: var(--muted); }
 
 .features { display: grid; gap: 2rem 3rem; }

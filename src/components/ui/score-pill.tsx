@@ -19,6 +19,9 @@ type Props = {
 export function ScorePill({ score, selected, onPress, style }: Props) {
   const theme = useTheme();
   const c = bandColors(theme, band(score));
+  // No score is an outline, as a missing hour is in the hour strip, so it
+  // never passes for a band's colour (question 58).
+  const edge = selected ? theme.accent : score === null ? theme.divider : 'transparent';
   const body = (
     <View
       style={[
@@ -26,7 +29,7 @@ export function ScorePill({ score, selected, onPress, style }: Props) {
         // CSS `outline` has no RN equivalent; a border inside the box reads the
         // same. It is always present (transparent when unselected) so selecting
         // a pill never changes its size and shifts the row.
-        { backgroundColor: c.bg, borderColor: selected ? theme.accent : 'transparent' },
+        { backgroundColor: c.bg, borderColor: edge },
         style,
       ]}>
       <AppText heading size={15} color={c.fg}>
