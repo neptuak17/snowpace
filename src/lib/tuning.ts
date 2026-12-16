@@ -218,6 +218,8 @@ export const TUNING = {
   } as Record<ActivityKey, Record<BlendKey, number>>,
 
   // ── The hours today's strip shows, from the real hourly forecast only.
+  // They are also the ski day: each day's temperature, wind, cloud and
+  // falling rates are averaged over them (src/data/places.ts).
   hourly: {
     hours: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
     // Best window is the best-scoring run of this many consecutive hours.

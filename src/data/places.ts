@@ -249,7 +249,11 @@ function snowpackOn(forecasts: Forecast[], time: string): number | null {
   return depths.length ? Math.max(...depths) : null;
 }
 
-const DAY_START = 7, DAY_END = 17;
+/**
+ * The daytime hours, the ski day: the same hours as the hour strip, so the
+ * day's dial and the hours under it are read from one setting.
+ */
+const DAYTIME: readonly number[] = TUNING.hourly.hours;
 
 /** The whole hourly series, with each hour's position by its time. */
 type Series = { hours: HourWx[]; at: Map<string, number> };
@@ -310,10 +314,10 @@ function aggregateDay(date: string, s: Series, own: HourWx[], before: [HourWx[],
   if (own.length < 24) return null;
   const hh = (h: number) => String(h).padStart(2, '0');
   const midday = s.at.get(`${date}T${hh(TUNING.day.newSnowToHour)}:00`);
-  const dawn = s.at.get(`${date}T${hh(DAY_START - 1)}:00`);
+  const dawn = s.at.get(`${date}T${hh(DAYTIME[0] - 1)}:00`);
   if (midday === undefined || dawn === undefined) return null;
 
-  const daytime = own.filter((h) => { const hr = Number(h.time.slice(11, 13)); return hr >= DAY_START && hr <= DAY_END; });
+  const daytime = own.filter((h) => DAYTIME.includes(Number(h.time.slice(11, 13))));
   const mean = (pick: (h: HourWx) => number | null): number | null => {
     const vals = daytime.map(pick).filter((v): v is number => typeof v === 'number');
     if (vals.length < daytime.length * 0.8) return null;
