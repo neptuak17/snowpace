@@ -27,8 +27,9 @@ type Props = {
  * hill and the place screen for any other, so the two cannot drift apart.
  *
  * What is shown follows the answer. With no forecast, or the sport not offered
- * here, a card says so. A thin modelled snowpack is a note on the card; the
- * hours are shown whatever it says, since it is not part of the score.
+ * here, a card says so. A thin modelled snowpack is a line in the Why?
+ * detail; the hours are shown whatever it says, since it is not part of the
+ * score.
  */
 export function PlaceToday({ place }: Props) {
   const s = useAppState();
@@ -84,7 +85,6 @@ export function PlaceToday({ place }: Props) {
                 score={shown.score}
                 best={shown.best}
                 facts={shown.facts}
-                snowpack={shown.snowpack ? { note: shown.snowpack, href: place.website } : null}
                 why={{ place, di: 0 }}
                 onReport={today ? () => router.push({ pathname: '/verdict/[id]', params: { id: toRouteId(place.key), date: today } }) : null}
                 foot={strings.common.forecastAge(fmtForecastAge(place.forecastAt))}

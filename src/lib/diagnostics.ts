@@ -11,7 +11,7 @@
 import type { Forecast } from '@/data/open-meteo';
 import { ACTS, dayLabel, type ActivityKey, type Place } from '@/data/places';
 import type { Units } from '@/lib/format';
-import { actLabel, band, breakdown, canScore, score, shownAnswer, snowpackNote, snowpackWord, subsFor, why, type PrefsByAct } from '@/lib/scoring';
+import { actLabel, band, breakdown, canScore, score, shownAnswer, snowpackLine, snowpackNote, snowpackWord, subsFor, why, type PrefsByAct } from '@/lib/scoring';
 import { daySurfaceText } from '@/lib/surface';
 import { TUNING, type FactorKey } from '@/lib/tuning';
 import { strings } from '@/strings';
@@ -154,7 +154,7 @@ function verdictReport(p: Place, v: NonNullable<FeedbackInput['verdict']>, d: Di
     vf.dayLine(p.name, actLabel(v.act), day, date ?? strings.common.dash),
     ...(shown ? [vf.scoreLine(shown.score, band(shown.score).word)] : [strings.verdict.noForecast]),
     ...(w ? [vf.holdingLine([...w.caps.map((c) => c.title), ...w.holding.map((r) => vf.holdingRow(r.label, r.value))])] : []),
-    ...(w?.snowpack ? [w.snowpack] : []),
+    ...(w?.snowpack ? [snowpackLine(w.snowpack)] : []),
   ];
   const detail = shown
     ? [

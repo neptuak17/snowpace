@@ -238,6 +238,15 @@ export const TUNING = {
     windowHours: 3,
   },
 
+  // ── How the Why? detail says snow falling: in words, never as a rate,
+  // because nobody knows what "0.2 cm/h" means (Dec 2026, question 61). By
+  // the ski day's average, in cm of snow an hour: under `lightCmH` it is
+  // flurries, left out of the "Otherwise fine" line; from there light, from
+  // `moderateCmH` moderate, from `heavyCmH` heavy. Over the eleven hours of
+  // the ski day that is about 2 to 11 cm light, 11 to 22 cm moderate, more
+  // heavy. Not part of the score. Guesses until winter data flows.
+  snowWords: { lightCmH: 0.2, moderateCmH: 1, heavyCmH: 2 },
+
   // ── Limiters: the factors holding a score down. A factor below
   // `severeBelow` is severe: the Why? detail lists it below the Excellent band.
   limiters: {

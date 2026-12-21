@@ -16,7 +16,9 @@ The dot beside each is red when that factor is bad today, and amber when it's mo
 
 ## Otherwise fine
 
-Everything else goes on one line under **{{ui.why.otherwise}}**, a few words each: the temperature, new snow, wind, rain and so on. None of it is costing the score much. When nothing is holding the day back, the line is headed **{{ui.why.nothing}}**.
+Everything else goes on one line under **{{ui.why.otherwise}}**, a few words each: the temperature, new snow, wind, cloud and so on. None of it is costing the score much. What there's none of is left out, so the line doesn't mention rain on a dry day, crust when there's none, or snow falling when there's no more than a few flurries. When nothing is holding the day back, the line is headed **{{ui.why.nothing}}**.
+
+Snow falling through the day is said in words: {{ui.why.falling.light}}, {{ui.why.falling.moderate}} or {{ui.why.falling.heavy}}, as in "{{ui.why.falling.light}} snow falling".
 
 ## Deep new snow and rain today
 
@@ -31,7 +33,7 @@ See [Deep new snow](/guide/snowpack-and-deep-snow/#deep-new-snow) and [Rain and 
 
 The detail ends with what Snowpace shows but leaves out of the score:
 
-- **{{ui.breakdown.snowpack}}:** while the answer carries the note that the modelled snowpack looks thin, this says {{ui.coverage.thin}} or {{ui.coverage.bare}}. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
+- **{{ui.breakdown.snowpack}}:** when the forecast model has the snowpack thin, this says {{ui.coverage.thin}} or {{ui.coverage.bare}}, and links to the place's web site so you can check the hill's own report. It's the only place Snowpace mentions it. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
 - **{{ui.breakdown.surface}}:** for classic and skate, a word for what the weather is likely doing to the snow surface. See [The Surface row](/guide/surface/).
 
 ## The words in the list
@@ -44,7 +46,7 @@ The detail ends with what Snowpace shows but leaves out of the score:
 | {{ui.why.rows.crust}}, {{ui.why.rows.slush}} | [Freeze–thaw](/guide/freeze-thaw/), with the low and high over three days |
 | {{ui.why.rows.windy}}, {{ui.why.rows.breezy}} | Wind, against your limit: over it, or under it but already costing the score |
 | {{ui.why.rows.rain}}, {{ui.why.rows.rainRecent}}, {{ui.why.rows.rainIced}} | [Rain](/guide/rain-and-ice/): a trace today, or rain before the day's skiing, over three days. More than a trace while you're out is the banner above. |
-| {{ui.why.rows.fallOnTrack}}, {{ui.why.rows.fallTooMuch}}, {{ui.why.rows.fallNotMuch}} | Snow falling while you're out, in centimetres an hour, against your setting |
+| {{ui.why.rows.fallOnTrack}}, {{ui.why.rows.fallTooMuch}}, {{ui.why.rows.fallNotMuch}} | Snow falling while you're out, against your setting: {{ui.why.falling.none}}, {{ui.why.falling.flurries}}, {{ui.why.falling.light}}, {{ui.why.falling.moderate}} or {{ui.why.falling.heavy}} |
 | {{ui.why.rows.flatLight}} | Cloud cover |
 
 Temperature, wind, cloud and snow falling are daytime averages, over the same hours as the hour strip, {{derived.hourStrip.from}} to {{derived.hourStrip.to}}.

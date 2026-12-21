@@ -350,18 +350,6 @@ export const strings = {
     facts: (parts: string[]) => parts.join(' · '),
     wind: (w: string) => `wind ${w}`,
     newSnow: (s: string) => `${s} new`,
-    // The note under the day's numbers while the modelled snowpack is thin or
-    // bare (Dec 2026, question 47). It never changes the score.
-    snowpack: {
-      thin: 'Snowpack looks thin in the forecast model',
-      bare: 'Little or no snow in the forecast model',
-      sep: ' — ',
-      // Opens the place's web site; a place without one gets the second.
-      check: 'check the hill’s report ›',
-      checkNoSite: 'check the hill’s own report.',
-      // What VoiceOver reads for the note when it is a link.
-      linkLabel: (note: string) => `${note}. Check the hill’s report on its web site.`,
-    },
   },
 
   // The webcam row on Today and the place screen, and the Other cameras list.
@@ -395,7 +383,7 @@ export const strings = {
 
   // The detail behind a day's score, opened inside the answer card: what is
   // holding it back, in words, and the rest in one line. No numbers, no bars.
-  // Snow falling is shown in cm an hour ("0.4 cm/h snow falling"), rain in mm.
+  // Snow falling is said in words ("light snow falling"), rain in mm.
   why: {
     show: 'Why? ›',
     hide: 'Hide the detail ›',
@@ -431,23 +419,40 @@ export const strings = {
       fallNotMuch: 'Not much snow falling',
       flatLight: 'Flat light',
     },
-    // The other factors, a few words each: "−4°C · no rain · 80% cloud".
+    // The other factors, a few words each: "−4°C · wind 12 km/h · 80% cloud".
+    // What there is none of is left out: no crust, no rain, no snow falling
+    // or only flurries (Dec 2026, questions 60 and 61).
     fine: {
       newSnow: (s: string) => `${s} new`,
       threeDay: (s: string) => `${s} in 3 days`,
-      noCrust: 'no crust',
       lightCrust: 'light crust',
+      slush: 'slush',
       wind: (w: string) => `wind ${w}`,
-      noRain: 'no rain',
       rain: (mm: string) => `${mm} rain`,
       rainRecent: (mm: string) => `${mm} rain in 3 days`,
       rainIced: (mm: string) => `${mm} rain in 3 days, refrozen`,
-      falling: (mm: string) => `${mm} snow falling`,
-      noFalling: 'no snow falling',
+      // "light snow falling": the word is one of `falling` below.
+      falling: (word: string) => `${word} snow falling`,
       cloud: (pct: number) => `${pct}% cloud`,
     },
+    // Snow falling through the ski day, in words (TUNING.snowWords): the
+    // value of a snow-falling row, and the word in "light snow falling".
+    falling: { none: 'none', flurries: 'flurries', light: 'light', moderate: 'moderate', heavy: 'heavy' },
+    // The line at the foot of the detail while the modelled snowpack is thin
+    // or bare (Dec 2026, questions 47 and 62; it was a note under the day's
+    // numbers until then). It never changes the score.
+    snowpack: {
+      // "Snowpack (not scored): Thin in the forecast model — check the hill’s report ›"
+      inModel: 'in the forecast model',
+      sep: ' — ',
+      // Opens the place's web site; a place without one gets the second.
+      check: 'check the hill’s report ›',
+      checkNoSite: 'check the hill’s own report.',
+      // What VoiceOver reads for the line when it is a link.
+      linkLabel: (said: string) => `${said}. Check the hill’s report on its web site.`,
+    },
     rest: (parts: string[]) => parts.join(' · '),
-    // What VoiceOver reads: "Windier than you like, 28 km/h"; "Otherwise fine: −4°C, no rain".
+    // What VoiceOver reads: "Windier than you like, 28 km/h"; "Otherwise fine: −4°C, wind 12 km/h".
     rowLabel: (label: string, value: string) => `${label}, ${value}`,
     restLabel: (kicker: string, parts: string[]) => `${kicker}: ${parts.join(', ')}`,
   },
@@ -485,7 +490,7 @@ export const strings = {
     rainIced: (value: string) => `${value} · ice`,
     snowFalling: 'Snow falling',
     cloud: 'Cloud cover',
-    // Also the Why? line while the card's snowpack note shows: "Snowpack (not scored): Thin".
+    // Also leads the Why? detail's snowpack line, and the email's: "Snowpack (not scored): Thin".
     snowpack: 'Snowpack (not scored)',
     surface: 'Surface (not scored)',
   },

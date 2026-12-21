@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 // Lets Node load the app's TypeScript; see app-loader.mts.
 import './app-loader.mts';
 
-const { breakdown, DEFAULT_PREFS, freezeThaw, hourGrid, rainPrior, score, shownAnswer, snow72, subsFor, why } = await import('../src/lib/scoring.ts');
+const { breakdown, DEFAULT_PREFS, freezeThaw, hourGrid, rainPrior, score, shownAnswer, snow72, snowFall, subsFor, why } = await import('../src/lib/scoring.ts');
 const { batchesFor, meanSeries, SNOW_CM_PER_MM } = await import('../src/data/open-meteo.ts');
 const { MIN_SHARE, parseSkiAreas, webUrl } = await import('../src/data/openskidata.ts');
 const { inventoryRefreshDue, POLICY } = await import('../src/data/policy.ts');
@@ -121,7 +121,7 @@ const checks: [string, () => void][] = [
     for (const act of ACTS) assert.equal(score(b, 0, act, P), score(s, 0, act, P), act);
     assert.equal(ft(b), ft(s), 'freeze–thaw no longer scores bare ground 0');
   }],
-  ['A thin or bare snowpack puts a note on the card, and the hours are still shown', () => {
+  ['A thin or bare snowpack is noted, and the hours are still shown', () => {
     const a = shownAnswer(place(bare(-2, 6)), 0, 'downhill', P, 'metric')!;
     assert.equal(a.snowpack, 'bare');
     assert.ok(a.grid && a.facts.length > 0, 'the hours and the day\'s numbers are shown');
@@ -151,8 +151,8 @@ const checks: [string, () => void][] = [
   }],
   ['In Why? the snowpack is a line marked not scored, never a banner or a row', () => {
     const b = whyOf(place(bare(-2, 6)), 'downhill'), s = whyOf(place(snowy(-2, 6)), 'downhill');
-    assert.equal(b.snowpack, `${strings.breakdown.snowpack}: ${strings.coverage.bare}`);
-    assert.match(String(b.snowpack), /not scored/);
+    assert.equal(b.snowpack, 'bare');
+    assert.match(strings.breakdown.snowpack, /not scored/);
     assert.deepEqual(b.caps, s.caps, 'no banner of its own');
     assert.deepEqual(b.holding, s.holding, 'no row of its own');
     assert.equal(s.snowpack, null, 'nothing to say when there is snow');
@@ -297,6 +297,38 @@ const checks: [string, () => void][] = [
     assert.ok(classic.surface?.startsWith(strings.breakdown.surface), String(classic.surface));
     assert.equal(whyOf(p, 'downhill').surface, null);
     for (const r of classic.holding) assert.doesNotMatch(r.value, /out of|\/ ?100/);
+  }],
+  ['"Otherwise fine" leaves out what there is none of: crust, rain and snow falling', () => {
+    // Cold, dry and calm: no crust, no rain, nothing falling.
+    const p = place(snowy(-10, -4));
+    for (const act of ACTS) {
+      const rest = whyOf(p, act).rest.join(' · ');
+      assert.doesNotMatch(rest, /crust|rain|falling/, `${act}: ${rest}`);
+    }
+    // What there is some of is still said, as a row or in the line.
+    const crust = place(snowy(-5, 2));
+    const wet = place((d, hr) => ({ t: -3, depth: 1.5, rain: d === 0 && hr < 6 ? 2 : 0 }));
+    for (const act of ACTS) {
+      const c = whyOf(crust, act), r = whyOf(wet, act);
+      assert.ok(c.holding.some((x) => x.key === 'ft') || c.rest.includes(strings.why.fine.lightCrust), `${act}: crust ${JSON.stringify(c)}`);
+      assert.ok(r.holding.some((x) => x.key === 'pr') || r.rest.some((x) => /rain in 3 days/.test(x)), `${act}: rain ${JSON.stringify(r)}`);
+    }
+  }],
+  ['Snow falling is said in words, never a rate, and flurries are left out', () => {
+    assert.deepEqual([0, 0.1, 0.5, 1.5, 3].map(snowFall), ['none', 'flurries', 'light', 'moderate', 'heavy']);
+    const at = (cmH: number) => place((d) => ({ t: -8, depth: 1.5, snow: d === 0 ? cmH : 0 }));
+    const flurries = whyOf(at(0.1), 'downhill').rest;
+    assert.ok(!flurries.some((x) => /falling/.test(x)), `flurries are not mentioned: ${flurries.join(' · ')}`);
+    const light = whyOf(at(0.5), 'downhill').rest;
+    assert.ok(light.includes(strings.why.fine.falling(strings.why.falling.light)), light.join(' · '));
+    const heavy = whyOf(at(3), 'classic').holding.find((r) => r.key === 'fall');
+    assert.equal(heavy?.value, strings.why.falling.heavy, JSON.stringify(heavy));
+    for (const units of ['metric', 'imperial'] as const) {
+      for (const cmH of [0.1, 0.5, 3]) for (const act of ACTS) {
+        const w = why(at(cmH), 0, act, P, units)!;
+        for (const s of [...w.rest, ...w.holding.map((r) => r.value)]) assert.doesNotMatch(s, /cm\/h|"\/h/, `${act} ${units}: ${s}`);
+      }
+    }
   }],
   ['Every score stays between 0 and 100', () => {
     for (const w of [snowy(-12, -3), snowy(-5, 2), snowy(1, 8), bare(-2, 6)]) {

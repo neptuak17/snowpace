@@ -24,7 +24,7 @@ Because the same weather suits them differently: fresh snow makes a downhill day
 
 ### Why does an open hill say the snowpack is thin?
 
-The note comes from a weather model's snow depth, and the model doesn't know about snowmaking. It never changes the score. See [There is snow, but it says the snowpack is thin](/guide/score-looks-wrong/#there-is-snow-but-it-says-the-snowpack-is-thin).
+The note at the foot of **{{ui.why.show}}** comes from a weather model's snow depth, and the model doesn't know about snowmaking. It never changes the score. See [There is snow, but it says the snowpack is thin](/guide/score-looks-wrong/#there-is-snow-but-it-says-the-snowpack-is-thin).
 
 ### Does it work offline?
 

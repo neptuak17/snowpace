@@ -22,7 +22,7 @@ import { ROOT } from './app-loader.mts';
 const OUT = join(ROOT, 'site', 'demo-data.js');
 
 
-const { band, dayFacts, DEFAULT_PREFS, hourGrid, hourLine, score, snowpackNote, why, windowLabel } = await import('../src/lib/scoring.ts');
+const { band, dayFacts, DEFAULT_PREFS, hourGrid, hourLine, score, snowpackWord, why, windowLabel } = await import('../src/lib/scoring.ts');
 const { SNOW_CM_PER_MM } = await import('../src/data/open-meteo.ts');
 const { ACTS, localDate, placeFromArea } = await import('../src/data/places.ts');
 const { TUNING } = await import('../src/lib/tuning.ts');
@@ -141,18 +141,17 @@ function whyText(p: ReturnType<typeof samplePlace>, act: (typeof ACTS)[number]['
     holdingKicker: t.holding,
     holding: w.holding.map((r) => ({ label: r.label, value: r.value, skip: band(r.v).key === 'skip' })),
     restKicker: w.holding.length || w.caps.length ? t.otherwise : t.nothing,
-    rest: t.rest(w.rest),
-    snowpack: w.snowpack,
+    rest: w.rest.length ? t.rest(w.rest) : null,
+    snowpack: w.snowpack ? snowpackText(w.snowpack) : null,
     surface: w.surface,
   };
 }
 
-// The card's snowpack note. The sample place has no web site, so it says
+// The detail's snowpack line. The sample place has no web site, so it says
 // where to look rather than linking, as the app does for such a place.
-function snowpackText(p: ReturnType<typeof samplePlace>, act: (typeof ACTS)[number]['key']): string | null {
-  const note = snowpackNote(p, act);
-  const a = strings.answer.snowpack;
-  return note ? a[note] + a.sep + a.checkNoSite : null;
+function snowpackText(note: 'thin' | 'bare'): string {
+  const a = strings.why.snowpack;
+  return `${strings.breakdown.snowpack}: ${snowpackWord(note)} ${a.inModel}${a.sep}${a.checkNoSite}`;
 }
 
 const samples = SAMPLES.map((s) => {
@@ -167,7 +166,6 @@ const samples = SAMPLES.map((s) => {
     });
     return [act, {
       score: sc, band: band(sc).key, word: band(sc).word, best: g ? windowLabel(g) : null,
-      snowpack: sc !== null ? snowpackText(p, act) : null,
       bands: g ? g.cells.map((v) => band(v).key) : null, window: g?.window ?? null,
       metric: text('metric'), imperial: text('imperial'),
     }];

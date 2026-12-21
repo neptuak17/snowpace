@@ -101,7 +101,6 @@ window.SNOWPACE_DEMO = {
      "band": "fair",
      "word": "Fair",
      "best": "Best 10 AM–1 PM",
-     "snowpack": null,
      "bands": [
       "fair",
       "fair",
@@ -136,7 +135,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-7°C · 26 cm in 3 days · no crust · wind 8 km/h · no rain · 0.1 cm/h snow falling · 30% cloud",
+       "rest": "-7°C · 26 cm in 3 days · wind 8 km/h · 30% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Fresh"
       },
@@ -172,7 +171,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "19°F · 10.2\" in 3 days · no crust · wind 5 mph · no rain · 0.0\"/h snow falling · 30% cloud",
+       "rest": "19°F · 10.2\" in 3 days · wind 5 mph · 30% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Fresh"
       },
@@ -197,7 +196,6 @@ window.SNOWPACE_DEMO = {
      "band": "poor",
      "word": "Poor",
      "best": "Best 12–3 PM",
-     "snowpack": null,
      "bands": [
       "poor",
       "poor",
@@ -232,7 +230,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-7°C · 26 cm in 3 days · no crust · wind 8 km/h · no rain · 0.1 cm/h snow falling · 30% cloud",
+       "rest": "-7°C · 26 cm in 3 days · wind 8 km/h · 30% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Fresh"
       },
@@ -268,7 +266,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "19°F · 10.2\" in 3 days · no crust · wind 5 mph · no rain · 0.0\"/h snow falling · 30% cloud",
+       "rest": "19°F · 10.2\" in 3 days · wind 5 mph · 30% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Fresh"
       },
@@ -293,7 +291,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 12–3 PM",
-     "snowpack": null,
      "bands": [
       "hi",
       "hi",
@@ -317,7 +314,7 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "-7°C · 22.7 cm new · 26 cm in 3 days · no crust · wind 8 km/h · no rain · 0.1 cm/h snow falling · 30% cloud",
+       "rest": "-7°C · 22.7 cm new · 26 cm in 3 days · wind 8 km/h · 30% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -342,7 +339,7 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "19°F · 8.9\" new · 10.2\" in 3 days · no crust · wind 5 mph · no rain · 0.0\"/h snow falling · 30% cloud",
+       "rest": "19°F · 8.9\" new · 10.2\" in 3 days · wind 5 mph · 30% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -367,7 +364,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 8–11 AM",
-     "snowpack": null,
      "bands": [
       "hi",
       "hi",
@@ -391,7 +387,7 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "-7°C · 22.7 cm new · 26 cm in 3 days · no crust · wind 8 km/h · no rain · 0.1 cm/h snow falling · 30% cloud",
+       "rest": "-7°C · 22.7 cm new · 26 cm in 3 days · wind 8 km/h · 30% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -416,7 +412,7 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "19°F · 8.9\" new · 10.2\" in 3 days · no crust · wind 5 mph · no rain · 0.0\"/h snow falling · 30% cloud",
+       "rest": "19°F · 8.9\" new · 10.2\" in 3 days · wind 5 mph · 30% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -505,7 +501,6 @@ window.SNOWPACE_DEMO = {
      "band": "go",
      "word": "Good",
      "best": "Best 12–3 PM",
-     "snowpack": null,
      "bands": [
       "go",
       "go",
@@ -535,7 +530,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-11°C · 0 cm new · no crust · wind 6 km/h · no rain · no snow falling · 5% cloud",
+       "rest": "-11°C · 0 cm new · wind 6 km/h · 5% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm"
       },
@@ -566,7 +561,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "12°F · 0.0\" new · no crust · wind 4 mph · no rain · no snow falling · 5% cloud",
+       "rest": "12°F · 0.0\" new · wind 4 mph · 5% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm"
       },
@@ -591,7 +586,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 12–3 PM",
-     "snowpack": null,
      "bands": [
       "hi",
       "hi",
@@ -621,7 +615,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-11°C · 0 cm new · no crust · wind 6 km/h · no rain · no snow falling · 5% cloud",
+       "rest": "-11°C · 0 cm new · wind 6 km/h · 5% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm"
       },
@@ -652,7 +646,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "12°F · 0.0\" new · no crust · wind 4 mph · no rain · no snow falling · 5% cloud",
+       "rest": "12°F · 0.0\" new · wind 4 mph · 5% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm"
       },
@@ -677,7 +671,6 @@ window.SNOWPACE_DEMO = {
      "band": "fair",
      "word": "Fair",
      "best": "Best 11 AM–2 PM",
-     "snowpack": null,
      "bands": [
       "fair",
       "fair",
@@ -717,7 +710,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "no crust · wind 6 km/h · no rain · no snow falling · 5% cloud",
+       "rest": "wind 6 km/h · 5% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -758,7 +751,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "no crust · wind 4 mph · no rain · no snow falling · 5% cloud",
+       "rest": "wind 4 mph · 5% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -783,7 +776,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 12–3 PM",
-     "snowpack": null,
      "bands": [
       "go",
       "go",
@@ -813,7 +805,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-11°C · 0 cm in 3 days · no crust · wind 6 km/h · no rain · no snow falling · 5% cloud",
+       "rest": "-11°C · 0 cm in 3 days · wind 6 km/h · 5% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -844,7 +836,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "12°F · 0.0\" in 3 days · no crust · wind 4 mph · no rain · no snow falling · 5% cloud",
+       "rest": "12°F · 0.0\" in 3 days · wind 4 mph · 5% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -933,7 +925,6 @@ window.SNOWPACE_DEMO = {
      "band": "fair",
      "word": "Fair",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "go",
       "go",
@@ -973,7 +964,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0 cm new · wind 8 km/h · no rain · no snow falling · 10% cloud",
+       "rest": "0 cm new · wind 8 km/h · 10% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Soft → Slushy"
       },
@@ -1014,7 +1005,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0.0\" new · wind 5 mph · no rain · no snow falling · 10% cloud",
+       "rest": "0.0\" new · wind 5 mph · 10% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Soft → Slushy"
       },
@@ -1039,7 +1030,6 @@ window.SNOWPACE_DEMO = {
      "band": "fair",
      "word": "Fair",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "go",
       "go",
@@ -1079,7 +1069,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0 cm new · wind 8 km/h · no rain · no snow falling · 10% cloud",
+       "rest": "0 cm new · wind 8 km/h · 10% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Soft → Slushy"
       },
@@ -1120,7 +1110,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0.0\" new · wind 5 mph · no rain · no snow falling · 10% cloud",
+       "rest": "0.0\" new · wind 5 mph · 10% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Soft → Slushy"
       },
@@ -1145,7 +1135,6 @@ window.SNOWPACE_DEMO = {
      "band": "fair",
      "word": "Fair",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "go",
       "go",
@@ -1185,7 +1174,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "light crust · wind 8 km/h · no rain · no snow falling · 10% cloud",
+       "rest": "light crust · wind 8 km/h · 10% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1226,7 +1215,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "light crust · wind 5 mph · no rain · no snow falling · 10% cloud",
+       "rest": "light crust · wind 5 mph · 10% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1251,7 +1240,6 @@ window.SNOWPACE_DEMO = {
      "band": "fair",
      "word": "Fair",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "go",
       "go",
@@ -1286,7 +1274,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0 cm new · light crust · wind 8 km/h · no rain · no snow falling · 10% cloud",
+       "rest": "0 cm new · light crust · wind 8 km/h · 10% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1322,7 +1310,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0.0\" new · light crust · wind 5 mph · no rain · no snow falling · 10% cloud",
+       "rest": "0.0\" new · light crust · wind 5 mph · 10% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1411,7 +1399,6 @@ window.SNOWPACE_DEMO = {
      "band": "fair",
      "word": "Fair",
      "best": "Best 8–11 AM",
-     "snowpack": null,
      "bands": [
       "hi",
       "hi",
@@ -1436,7 +1423,7 @@ window.SNOWPACE_DEMO = {
        "holding": [
         {
          "label": "Snow falling on the track",
-         "value": "0.7 cm/h",
+         "value": "light",
          "skip": true
         },
         {
@@ -1451,7 +1438,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-6°C · 0 cm new · no crust · no rain · 68% cloud",
+       "rest": "-6°C · 0 cm new · 68% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm → Fresh"
       },
@@ -1477,7 +1464,7 @@ window.SNOWPACE_DEMO = {
        "holding": [
         {
          "label": "Snow falling on the track",
-         "value": "0.3\"/h",
+         "value": "light",
          "skip": true
         },
         {
@@ -1492,7 +1479,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "21°F · 0.0\" new · no crust · no rain · 68% cloud",
+       "rest": "21°F · 0.0\" new · 68% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm → Fresh"
       },
@@ -1517,7 +1504,6 @@ window.SNOWPACE_DEMO = {
      "band": "go",
      "word": "Good",
      "best": "Best 9 AM–noon",
-     "snowpack": null,
      "bands": [
       "hi",
       "hi",
@@ -1547,7 +1533,7 @@ window.SNOWPACE_DEMO = {
         },
         {
          "label": "Snow falling on the track",
-         "value": "0.7 cm/h",
+         "value": "light",
          "skip": true
         },
         {
@@ -1557,7 +1543,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-6°C · 0 cm new · no crust · no rain · 68% cloud",
+       "rest": "-6°C · 0 cm new · 68% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm → Fresh"
       },
@@ -1588,7 +1574,7 @@ window.SNOWPACE_DEMO = {
         },
         {
          "label": "Snow falling on the track",
-         "value": "0.3\"/h",
+         "value": "light",
          "skip": true
         },
         {
@@ -1598,7 +1584,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "21°F · 0.0\" new · no crust · no rain · 68% cloud",
+       "rest": "21°F · 0.0\" new · 68% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Firm → Fresh"
       },
@@ -1623,7 +1609,6 @@ window.SNOWPACE_DEMO = {
      "band": "go",
      "word": "Good",
      "best": "Best 9 AM–noon",
-     "snowpack": null,
      "bands": [
       "go",
       "go",
@@ -1658,7 +1643,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-6°C · no crust · wind 27 km/h · no rain · 0.7 cm/h snow falling · 68% cloud",
+       "rest": "-6°C · wind 27 km/h · light snow falling · 68% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1694,7 +1679,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "21°F · no crust · wind 17 mph · no rain · 0.3\"/h snow falling · 68% cloud",
+       "rest": "21°F · wind 17 mph · light snow falling · 68% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1719,7 +1704,6 @@ window.SNOWPACE_DEMO = {
      "band": "go",
      "word": "Good",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "hi",
       "hi",
@@ -1749,7 +1733,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-6°C · 3 cm in 3 days · no crust · wind 27 km/h · no rain · 0.7 cm/h snow falling · 68% cloud",
+       "rest": "-6°C · 3 cm in 3 days · wind 27 km/h · light snow falling · 68% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1780,7 +1764,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "21°F · 1.2\" in 3 days · no crust · wind 17 mph · no rain · 0.3\"/h snow falling · 68% cloud",
+       "rest": "21°F · 1.2\" in 3 days · wind 17 mph · light snow falling · 68% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -1869,7 +1853,6 @@ window.SNOWPACE_DEMO = {
      "band": "skip",
      "word": "Skip it",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "fair",
       "fair",
@@ -1914,7 +1897,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0 cm new · light crust · no snow falling · 100% cloud",
+       "rest": "0 cm new · light crust · 100% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Slushy"
       },
@@ -1960,7 +1943,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0.0\" new · light crust · no snow falling · 100% cloud",
+       "rest": "0.0\" new · light crust · 100% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Slushy"
       },
@@ -1985,7 +1968,6 @@ window.SNOWPACE_DEMO = {
      "band": "skip",
      "word": "Skip it",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "fair",
       "fair",
@@ -2035,7 +2017,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0 cm new · no snow falling · 100% cloud",
+       "rest": "0 cm new · 100% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Slushy"
       },
@@ -2086,7 +2068,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0.0\" new · no snow falling · 100% cloud",
+       "rest": "0.0\" new · 100% cloud",
        "snowpack": null,
        "surface": "Surface (not scored): Slushy"
       },
@@ -2111,7 +2093,6 @@ window.SNOWPACE_DEMO = {
      "band": "skip",
      "word": "Skip it",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "fair",
       "fair",
@@ -2156,7 +2137,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "light crust · wind 25 km/h · no snow falling · 100% cloud",
+       "rest": "light crust · wind 25 km/h · 100% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -2202,7 +2183,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "light crust · wind 16 mph · no snow falling · 100% cloud",
+       "rest": "light crust · wind 16 mph · 100% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -2227,7 +2208,6 @@ window.SNOWPACE_DEMO = {
      "band": "skip",
      "word": "Skip it",
      "best": "Best 7–10 AM",
-     "snowpack": null,
      "bands": [
       "fair",
       "fair",
@@ -2267,7 +2247,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0 cm new · light crust · wind 25 km/h · no snow falling · 100% cloud",
+       "rest": "0 cm new · light crust · wind 25 km/h · 100% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -2308,7 +2288,7 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "0.0\" new · light crust · wind 16 mph · no snow falling · 100% cloud",
+       "rest": "0.0\" new · light crust · wind 16 mph · 100% cloud",
        "snowpack": null,
        "surface": null
       },
@@ -2397,7 +2377,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 7–10 AM",
-     "snowpack": "Snowpack looks thin in the forecast model — check the hill’s own report.",
      "bands": [
       "hi",
       "hi",
@@ -2427,8 +2406,8 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-4°C · 3 cm in 3 days · no crust · wind 8 km/h · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Thin",
+       "rest": "-4°C · 3 cm in 3 days · wind 8 km/h · 10% cloud",
+       "snowpack": "Snowpack (not scored): Thin in the forecast model — check the hill’s own report.",
        "surface": "Surface (not scored): Firm"
       },
       "facts": "-4°C · wind 8 km/h · 0 cm new",
@@ -2458,8 +2437,8 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "24°F · 1.2\" in 3 days · no crust · wind 5 mph · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Thin",
+       "rest": "24°F · 1.2\" in 3 days · wind 5 mph · 10% cloud",
+       "snowpack": "Snowpack (not scored): Thin in the forecast model — check the hill’s own report.",
        "surface": "Surface (not scored): Firm"
       },
       "facts": "24°F · wind 5 mph · 0.0\" new",
@@ -2483,7 +2462,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 7–10 AM",
-     "snowpack": "Snowpack looks thin in the forecast model — check the hill’s own report.",
      "bands": [
       "hi",
       "hi",
@@ -2507,8 +2485,8 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "-4°C · 0 cm new · 3 cm in 3 days · no crust · wind 8 km/h · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Thin",
+       "rest": "-4°C · 0 cm new · 3 cm in 3 days · wind 8 km/h · 10% cloud",
+       "snowpack": "Snowpack (not scored): Thin in the forecast model — check the hill’s own report.",
        "surface": "Surface (not scored): Firm"
       },
       "facts": "-4°C · wind 8 km/h · 0 cm new",
@@ -2532,8 +2510,8 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "24°F · 0.0\" new · 1.2\" in 3 days · no crust · wind 5 mph · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Thin",
+       "rest": "24°F · 0.0\" new · 1.2\" in 3 days · wind 5 mph · 10% cloud",
+       "snowpack": "Snowpack (not scored): Thin in the forecast model — check the hill’s own report.",
        "surface": "Surface (not scored): Firm"
       },
       "facts": "24°F · wind 5 mph · 0.0\" new",
@@ -2557,7 +2535,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 9 AM–noon",
-     "snowpack": "Snowpack looks thin in the forecast model — check the hill’s own report.",
      "bands": [
       "go",
       "go",
@@ -2587,8 +2564,8 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-4°C · 3 cm in 3 days · no crust · wind 8 km/h · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Thin",
+       "rest": "-4°C · 3 cm in 3 days · wind 8 km/h · 10% cloud",
+       "snowpack": "Snowpack (not scored): Thin in the forecast model — check the hill’s own report.",
        "surface": null
       },
       "facts": "-4°C · wind 8 km/h · 0 cm new",
@@ -2618,8 +2595,8 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "24°F · 1.2\" in 3 days · no crust · wind 5 mph · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Thin",
+       "rest": "24°F · 1.2\" in 3 days · wind 5 mph · 10% cloud",
+       "snowpack": "Snowpack (not scored): Thin in the forecast model — check the hill’s own report.",
        "surface": null
       },
       "facts": "24°F · wind 5 mph · 0.0\" new",
@@ -2643,7 +2620,6 @@ window.SNOWPACE_DEMO = {
      "band": "hi",
      "word": "Excellent",
      "best": "Best 7–10 AM",
-     "snowpack": "Little or no snow in the forecast model — check the hill’s own report.",
      "bands": [
       "hi",
       "hi",
@@ -2673,8 +2649,8 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-4°C · 3 cm in 3 days · no crust · wind 8 km/h · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Little or none",
+       "rest": "-4°C · 3 cm in 3 days · wind 8 km/h · 10% cloud",
+       "snowpack": "Snowpack (not scored): Little or none in the forecast model — check the hill’s own report.",
        "surface": null
       },
       "facts": "-4°C · wind 8 km/h · 0 cm new",
@@ -2704,8 +2680,8 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "24°F · 1.2\" in 3 days · no crust · wind 5 mph · no rain · no snow falling · 10% cloud",
-       "snowpack": "Snowpack (not scored): Little or none",
+       "rest": "24°F · 1.2\" in 3 days · wind 5 mph · 10% cloud",
+       "snowpack": "Snowpack (not scored): Little or none in the forecast model — check the hill’s own report.",
        "surface": null
       },
       "facts": "24°F · wind 5 mph · 0.0\" new",

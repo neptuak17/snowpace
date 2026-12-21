@@ -297,18 +297,27 @@ snow" on a powder day. A day with a missing required value is unscoreable and sh
 **Baseline:** Open-Meteo's modelled `snow\_depth`, already in the forecast call. It is a model
 estimate, not a measurement, and is interpolated to the requested coordinates.
 
-**How it is used (Dec 2026, questions 45–51, owner's calls): as a note beside the score, never
-part of it.** When the modelled depth is thin, the answer card (Today, the place screen, the
-Forecast detail) carries one muted line under the day's numbers: "Snowpack looks thin in the
-forecast model — check the hill's report ›", or "Little or no snow in the forecast model — …",
-linking to the place's web site ("check the hill's own report." where it has none). Grey, never
-a band colour: it is not a verdict. `TUNING.coverage` sets the lines (little or none at or below
-15 cm for downhill and 5 cm for nordic and snowshoe, thin below 60 cm and 30 cm); no modelled
-depth, no note. `snowpackNote()` in `src/lib/scoring.ts` decides it, and the card is `DayAnswer`.
-Why? repeats it at the foot, beside Surface ("Snowpack (not scored): Thin"); the "Not right?"
-email says it above the divider, offers "There's snow here" while it shows, and with diagnostics
+**How it is used (Dec 2026, questions 45–51 and 62, owner's calls): as a note in the Why?
+detail, never part of the score.** When the modelled depth is thin, the foot of Why? (Today, the
+place screen, the Forecast detail), beside Surface, carries one muted line: "Snowpack (not
+scored): Thin in the forecast model — check the hill's report ›", or "Little or none in the
+forecast model — …", linking to the place's web site ("check the hill's own report." where it
+has none). Grey, never a band colour: it is not a verdict. `TUNING.coverage` sets the lines
+(little or none at or below 15 cm for downhill and 5 cm for nordic and snowshoe, thin below 60 cm
+and 30 cm); no modelled depth, no note. `snowpackNote()` in `src/lib/scoring.ts` decides it, and
+the line is `SnowpackLine` in `DayBreakdown`. The "Not right?" email says "Snowpack (not scored):
+Thin" above the divider, offers "There's snow here" while the note shows, and with diagnostics
 adds the depth in metres. The depth itself is never shown on screen. The hour strip shows
 whatever the snowpack, and Today's suggestions rank by score as before, with nothing filtered.
+
+* **Why only in the detail (question 62, Dec 2026).** From 9 Dec it was a grey line on the card
+  under the day's numbers, and Why? repeated it at the foot: the same thing twice, and the card's
+  side column ran to seven lines (Sun Peaks, 21 Dec). The detail won because early in the season
+  the model is often wrong (it had open resorts bare on 9 Dec), so on the card the note sat on
+  nearly every place; it is not scored, which is what the detail's foot is for; and "Not right?",
+  with "There's snow here", shows only while the detail is open, right under it. **Accepted with
+  it:** Why? starts closed at each launch, so the note goes unseen unless opened, and the
+  shoulder-season day below loses its visible caveat.
 
 * **Why it left the score.** From Sep 2026 it was a ceiling: the blend was multiplied by a 0–1
   coverage figure, so a bluebird day on bare ground scored 0, and freeze–thaw scored bare ground
@@ -320,7 +329,7 @@ whatever the snowpack, and Today's suggestions rank by score as before, with not
   and whether there is enough snow to open is the operator's answer, like open/closed (see
   Deliberately excluded).
 * **Accepted with it:** a snowless shoulder-season day can now score well (a cold, sunny October
-  day on bare ground about 71 for classic, Good), with the note beside it.
+  day on bare ground about 71 for classic, Good), with the note in Why?.
 * **Today's depth, for all five days** (`Place.snowpack`). Two days or so out, `gem_seamless`
   hands over from HRDPS to coarser models and the depth jumps: Mount Washington's summit went from
   41 cm to 1 cm between midnight and 6 AM on 11 Dec at −7 °C with no rain, which took classic from
@@ -350,10 +359,21 @@ detail is `DayBreakdown`. From the top:
   costliest first. Nothing on a day from `TUNING.excellentFrom` (90); only the costliest factor
   on the rest of an Excellent day; otherwise the costliest, then every other factor below
   `TUNING.limiters.severeBelow`. A ceiling is a banner, never a row.
-* **"Otherwise fine":** every other factor in a few words, on one line ("−4°C · no rain · 80%
-  cloud"); "Nothing holding it back" when the list is empty.
-* At the foot, what is shown but not scored: "Snowpack (not scored): Thin" while the card's
-  snowpack note shows, and for classic and skate, "Surface (not scored): Firm → Slushy".
+* **"Otherwise fine":** every other factor in a few words, on one line ("−4°C · wind 12 km/h ·
+  80% cloud"); "Nothing holding it back" when the list is empty. **What there is none of is left
+  out** (Dec 2026, questions 60–61, owner's call): no "no crust", "no rain" or "no snow falling",
+  and no snow falling under `TUNING.snowWords.lightCmH` (flurries). "Light crust", "slush", rain
+  amounts and "light snow falling" still show. New snow and the 3-day snowfall stay even at 0,
+  and temperature and wind stay though the line above the dial gives them too (question 63):
+  zero new snow is an answer skiers look for, and without them "Otherwise fine" would not say
+  they are fine. With nothing left, the section is left out.
+* **Snow falling is said in words, never as a rate** (question 61): none, flurries, light,
+  moderate, heavy, by the ski day's average in cm an hour (`TUNING.snowWords`: 0.2, 1 and 2
+  cm/h, about 2, 11 and 22 cm through the day; guesses). It is a row's value ("Snow falling on
+  the track · light") and the line's "moderate snow falling". "0.2 cm/h" meant nothing to anyone,
+  and in imperial it read `0.0"/h`. The email's diagnostics keep the rate.
+* At the foot, what is shown but not scored: the snowpack line while the model has it thin (see
+  Snow depth), and for classic and skate, "Surface (not scored): Firm → Slushy".
 
 **There is no sentence under the dial (removed Nov 2026, owner's call).** It used to name the
 costliest factor ("Soft call today: …") or count them ("Three things are working against it
@@ -449,8 +469,9 @@ that morning. The website's own "Powder day" sample said so too.
   properly, so rain yesterday vanished from tomorrow's score, and "in 3 days" was four days today
   and half a lump tomorrow. A day is now scoreable exactly when its own windows are complete: a
   missing hour inside one leaves the day "—", never a zero.
-* **Shown as:** snow falling in cm an hour ("0.4 cm/h", inches in imperial) and, for an hour of
-  the strip, "snow 0.6 cm"; it was mm of water. Open-Meteo counts 7 cm of snow to 10 mm of water
+* **Shown as:** snow falling in words in the Why? detail ("light snow falling"; it was cm an
+  hour until Dec 2026, question 61, see the "Why?" detail above) and, for an hour of the strip,
+  "snow 0.6 cm"; it was mm of water. Open-Meteo counts 7 cm of snow to 10 mm of water
   on both models (checked live, Nov 2026): `SNOW_CM_PER_MM` in `src/data/open-meteo.ts`. The
   engine still measures falling snow in mm of water. The made-up weather in `scripts/check.mts`
   and `scripts/build-site-demo.mts` uses the same ratio; it used to count 1 cm as 1 mm.
@@ -486,7 +507,8 @@ and never a refreeze over the three days (owner's call, Oct 2026: it has no firm
 ground scored 0 here too until the snowpack left the score (Dec 2026, question 45); the factor
 now goes by the weather alone. That overlaps the Temperature factor on warm days, knowingly: a warm, snowy day loses
 the factor's weight (skate 16 points, classic 11, downhill 6, snowshoe 5). In the Why? detail, "Crust from a thaw" or "Slush" shows the low and high
-over the three days; otherwise the line says "no crust" or "light crust". Rain followed
+over the three days; otherwise the line says "light crust", or nothing when there is none
+(question 60, Dec 2026). Rain followed
 by a refreeze ices the surface without any melt, which the rain factor counts. The order of melt
 and refreeze is not checked: the surface model below is meant to replace this factor for classic
 and skate. Because the surface model does follow the order, the card can say "Crust from a thaw"

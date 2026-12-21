@@ -14,7 +14,7 @@ While it's doing that, a **{{ui.breakdown.rainToday}}** banner leads **{{ui.why.
 
 Rain that fell before the day's skiing matters too, less the longer ago it fell, over three days. Rain that stops before {{derived.hourStrip.from}} counts here, not as rain while you're out. Rain after {{derived.hourStrip.to}} counts for tomorrow.
 
-When it's holding the day back, **{{ui.why.show}}** lists it as "{{ui.why.rows.rainRecent}}" with the amount. Otherwise it's in the line underneath: "{{ui.why.fine.noRain}}", or the amount.
+When it's holding the day back, **{{ui.why.show}}** lists it as "{{ui.why.rows.rainRecent}}" with the amount. Otherwise the amount is in the line underneath. When there was no rain, the detail doesn't mention it.
 
 ## Rain that refroze
 

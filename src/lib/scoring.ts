@@ -209,6 +209,11 @@ export function snowpackWord(note: Snowpack | null): string {
   return note === 'bare' ? c.bare : note === 'thin' ? c.thin : c.enough;
 }
 
+/** "Snowpack (not scored): Thin", as a "Not right?" email says it. */
+export function snowpackLine(note: Snowpack): string {
+  return `${strings.breakdown.snowpack}: ${snowpackWord(note)}`;
+}
+
 /**
  * The deep-snow ceiling, 0–100: 100 until the day's new snow passes the
  * activity's threshold (or the user's tolerance, if higher), then down to
@@ -348,6 +353,22 @@ function bestRun(cells: (number | null)[], start: number): HourGrid['window'] {
 /** Snow shows from the amount that rounds to 0.1 cm (an hour, or an hour on average). */
 const SNOWING_FROM_CM = 0.05;
 
+/** Snow falling through the ski day, in words. */
+export type SnowFall = 'none' | 'flurries' | 'light' | 'moderate' | 'heavy';
+
+/**
+ * How the Why? detail says snow falling, from the ski day's average in cm an
+ * hour (TUNING.snowWords): in words, never as a rate, which nobody could
+ * picture (Dec 2026, question 61).
+ */
+export function snowFall(cmPerHour: number): SnowFall {
+  const w = T.snowWords;
+  return cmPerHour < SNOWING_FROM_CM ? 'none'
+    : cmPerHour < w.lightCmH ? 'flurries'
+      : cmPerHour < w.moderateCmH ? 'light'
+        : cmPerHour < w.heavyCmH ? 'moderate' : 'heavy';
+}
+
 /** "3 PM · Fair 62 · 2°C · wind 30 km/h · rain 0.4 mm" for one hour of the strip. */
 export function hourLine(g: HourGrid, h: number, units: Units): string {
   const t = strings.hourGrid;
@@ -375,7 +396,11 @@ export function windowLabel(g: HourGrid): string | null {
 /** What the answer card shows for one place, day and activity. */
 export type ShownAnswer = {
   score: number;
-  /** The note to check the hill's report, when the modelled snowpack is thin or bare; never part of the score. */
+  /**
+   * Thin or bare modelled snowpack: the Why? detail says so and points to the
+   * hill's report, and "Not right?" offers "There's snow here". Never part of
+   * the score, and not on the card itself (Dec 2026, question 62).
+   */
   snowpack: Snowpack | null;
   /** Today's hours; null on other days. */
   grid: HourGrid | null;
@@ -445,8 +470,11 @@ export function actLabel(k: ActivityKey): string {
 /**
  * Each blend factor of a day in words: the Why? row's `label` and `value` for
  * when it is holding the day back, and `fine`, a few words, for when it is not.
+ * `fine` is null when there is nothing of it to report (no crust, no rain, no
+ * snow falling or only flurries), so the "Otherwise fine" line leaves it out
+ * (Dec 2026, questions 60 and 61).
  */
-type Said = { label: string; value: string; fine: string };
+type Said = { label: string; value: string; fine: string | null };
 /** Rain has no row while the "Rain today" banner says it and nothing fell before today. */
 type SaidAll = Record<Exclude<BlendKey, 'pr'>, Said> & { pr: Said | null };
 
@@ -458,9 +486,9 @@ function sayFactors(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
   const total3 = snow72(l, di);
   const ft = freezeThaw(l, di);
   const rain = rainSub(l, di, d);
-  // Shown in cm an hour, as new snow is shown in cm; the engine keeps mm of water.
-  const fallCm = d.fall * SNOW_CM_PER_MM;
-  const fallRate = fmtSnowRate(fallCm, units);
+  // Said in words ("light"), judged in cm of snow an hour; the engine keeps mm of water.
+  const fall = snowFall(d.fall * SNOW_CM_PER_MM);
+  const fallWord = strings.why.falling[fall];
   const mm = (v: number) => strings.format.mm(v.toFixed(1));
   const rainy = (v: number) => v > T.rain.floorMm;
   // On a hill, falling snow scores lower both when there is too little and when there is too much.
@@ -472,7 +500,7 @@ function sayFactors(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
       ? { label: r.rainIced, value: mm(rain.prior.mm), fine: f.rainIced(mm(rain.prior.mm)) }
       : rainy(rain.prior.mm)
         ? { label: r.rainRecent, value: mm(rain.prior.mm), fine: f.rainRecent(mm(rain.prior.mm)) }
-        : rainBannered ? null : { label: r.rain, value: strings.format.mmNone, fine: f.noRain };
+        : rainBannered ? null : { label: r.rain, value: strings.format.mmNone, fine: null };
   return {
     t: { label: d.t < p.temp ? r.colder : r.warmer, value: fmtT(d.t, units), fine: fmtT(d.t, units) },
     s: { label: fewNew ? r.notMuchNew : r.tooMuchNew, value: fmtS(d.snow, units), fine: f.newSnow(fmtS(d.snow, units)) },
@@ -480,7 +508,7 @@ function sayFactors(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
     ft: {
       label: ft.slush ? r.slush : r.crust,
       value: strings.breakdown.freezeThawRange(fmtT(ft.minLo, units), fmtT(ft.maxHi, units)),
-      fine: ft.hit ? f.lightCrust : f.noCrust,
+      fine: ft.slush ? f.slush : ft.hit ? f.lightCrust : null,
     },
     // The wind starts to cost points at half the user's limit, so it can be
     // holding a day back while still under it: "windier than you like" would
@@ -489,8 +517,8 @@ function sayFactors(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
     pr: rainRow,
     fall: {
       label: !onHill ? r.fallOnTrack : tooMuchFall ? r.fallTooMuch : r.fallNotMuch,
-      value: fallRate,
-      fine: fallCm >= SNOWING_FROM_CM ? f.falling(fallRate) : f.noFalling,
+      value: fallWord,
+      fine: fall === 'none' || fall === 'flurries' ? null : f.falling(fallWord),
     },
     c: { label: r.flatLight, value: f.cloud(d.cloud), fine: f.cloud(d.cloud) },
   };
@@ -573,10 +601,10 @@ export type Why = {
   caps: WhyCap[];
   /** The costliest first. */
   holding: WhyRow[];
-  /** The other factors in a few words each ("−4°C", "no rain"). */
+  /** The other factors in a few words each ("−4°C", "wind 12 km/h"); what there is none of is left out. */
   rest: string[];
-  /** "Snowpack (not scored): Thin", while the card's snowpack note shows. */
-  snowpack: string | null;
+  /** Thin or bare modelled snowpack, for the line at the foot that points to the hill's report. */
+  snowpack: Snowpack | null;
   /** "Surface (not scored): Firm → Slushy", classic and skate only. */
   surface: string | null;
 };
@@ -589,9 +617,10 @@ export type Why = {
  *
  * Deep new snow and rain today lead as banners while either holds the score
  * down; then the rows, ranked by the points they cost. The snowpack is not
- * scored, so it is a line at the foot, beside the surface, while the card's
- * note shows (question 48). There is no sentence under the dial (removed
- * Nov 2026, owner's call), so this is the only place the app says why.
+ * scored, so it is a line at the foot, beside the surface, and the only
+ * place the app mentions it (question 62). There is no sentence under the
+ * dial (removed Nov 2026, owner's call), so this is the only place the app
+ * says why.
  */
 export function why(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, units: Units): Why | null {
   const s = score(l, di, act, prefs);
@@ -604,10 +633,9 @@ export function why(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
   const caps: WhyCap[] = [];
   if (x.deep < 100) caps.push({ key: 'deep', ...w.caps.deep(fmtS(day.snow, units)) });
   if (rainCapped) caps.push({ key: 'wet', ...w.caps.rain(strings.format.mm(day.rainMm.toFixed(1))) });
-  const note = snowpackNote(l, act);
-  const snowpack = note ? `${strings.breakdown.snowpack}: ${snowpackWord(note)}` : null;
+  const snowpack = snowpackNote(l, act);
   const surface = showsSurface(act) ? `${strings.breakdown.surface}: ${daySurfaceText(l.surface, day.date) ?? strings.common.dash}` : null;
-  const fine = (keys: BlendKey[]) => keys.flatMap((k) => { const sd = said[k]; return sd ? [sd.fine] : []; });
+  const fine = (keys: BlendKey[]) => keys.flatMap((k) => { const sd = said[k]; return sd?.fine ? [sd.fine] : []; });
   // Nothing on an excellent day; only the costliest factor on a really good
   // one; otherwise the costliest, then every other factor severely off. The
   // ranking puts the costliest first. A ceiling (deep new snow, rain today)

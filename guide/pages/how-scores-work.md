@@ -30,7 +30,7 @@ What comes out is the score, shown with its [band](/guide/the-score/). **{{ui.wh
 
 ## The snowpack is a note, not part of the score
 
-The forecast model's snow depth knows nothing about snowmaking or grooming, and early in the season it has open hills bare. So it doesn't change the score. When it looks thin, the answer says so in a note and points you to the place's own report. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
+The forecast model's snow depth knows nothing about snowmaking or grooming, and early in the season it has open hills bare. So it doesn't change the score. When it looks thin, **{{ui.why.show}}** says so in a note and points you to the place's own report. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
 
 ## See it in action
 

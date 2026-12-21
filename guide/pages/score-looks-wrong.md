@@ -13,7 +13,7 @@ Start with **{{ui.why.show}}** under the dial: **{{ui.why.holding}}** lists what
 
 ## There is snow, but it says the snowpack is thin
 
-The note under the day's numbers comes from a weather model's estimate of the snow depth, and the model doesn't know about snowmaking or grooming. Early in the season, a hill making snow can carry "{{ui.answer.snowpack.bare}}" while its runs are open. The note never changes the score, which still rates the day's weather. Check the place's web site, or its webcam. To tell me, tap **{{ui.verdictFeedback.title}}** and choose "{{ui.verdictFeedback.issues.snow}}": those reports are how the snowpack note gets tuned. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
+The note at the foot of **{{ui.why.show}}** comes from a weather model's estimate of the snow depth, and the model doesn't know about snowmaking or grooming. Early in the season, a hill making snow can carry "{{ui.breakdown.snowpack}}: {{ui.coverage.bare}} {{ui.why.snowpack.inModel}}" while its runs are open. The note never changes the score, which still rates the day's weather. Check the place's web site, or its webcam. To tell me, tap **{{ui.verdictFeedback.title}}** and choose "{{ui.verdictFeedback.issues.snow}}": those reports are how the snowpack note gets tuned. See [Snowpack](/guide/snowpack-and-deep-snow/#snowpack).
 
 ## It felt better, or worse, than the score
 
