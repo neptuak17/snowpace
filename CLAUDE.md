@@ -947,7 +947,10 @@ The owner's working agreements, for any session, on the owner's PC or in the clo
 
 - TestFlight: `eas build --platform ios --profile production --auto-submit`. On the owner's
   Windows PC it is `eas.cmd …`, because PowerShell's execution policy blocks `eas.ps1`; never
-  change the execution policy.
+  change the execution policy. **`testflight_build.cmd`** at the top of the repository runs it
+  (`.\testflight_build` in PowerShell, or a double-click; added Dec 2026). It is a `.cmd` file
+  because the same policy blocks any PowerShell script. EAS builds the folder as it stands,
+  uncommitted changes included, so it lists any first and asks before building.
 - EAS environment variables are set by the owner. Never run `eas env:pull` without `--path`:
   by default it writes `.env.local`, which holds the Windy key.
 - The Windy key lives only in `.env.local` on the owner's PC and in EAS. Never print it, paste
