@@ -208,18 +208,23 @@ export function batchesFor(
  * areas. Hours are paired by their time, not their position, so two series
  * fetched on different days are averaged over the hours they share rather
  * than a day out of step.
+ *
+ * `fallShareB` is how much of the snow and rain comes from `b`, the summit:
+ * half, unless downhill asks for more (TUNING.hill). Everything else is always
+ * the even mean.
  */
-export function meanSeries(a: HourWx[], b: HourWx[]): HourWx[] {
+export function meanSeries(a: HourWx[], b: HourWx[], fallShareB = 0.5): HourWx[] {
   const other = new Map(b.map((h) => [h.time, h]));
   // typeof rather than === null: a row cached before a variable existed has
   // it undefined, and undefined arithmetic would give NaN, not null.
   const avg = (x: number | null, y: number | null) => (typeof x !== 'number' || typeof y !== 'number' ? null : (x + y) / 2);
+  const fall = (x: number | null, y: number | null) => (typeof x !== 'number' || typeof y !== 'number' ? null : x * (1 - fallShareB) + y * fallShareB);
   const out: HourWx[] = [];
   for (const p of a) {
     const q = other.get(p.time);
     if (!q) continue;
     out.push({
-      time: p.time, t: avg(p.t, q.t), snow: avg(p.snow, q.snow), rain: avg(p.rain, q.rain), precip: avg(p.precip, q.precip),
+      time: p.time, t: avg(p.t, q.t), snow: fall(p.snow, q.snow), rain: fall(p.rain, q.rain), precip: fall(p.precip, q.precip),
       wind: avg(p.wind, q.wind), gust: avg(p.gust, q.gust), cloud: avg(p.cloud, q.cloud), depth: avg(p.depth, q.depth),
       sun: avg(p.sun, q.sun),
     });

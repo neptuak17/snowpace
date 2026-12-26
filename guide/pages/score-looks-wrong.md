@@ -19,7 +19,7 @@ The note at the foot of **{{ui.why.show}}** comes from a weather model's estimat
 
 - **Grooming and preparation** aren't in any data. A well-groomed trail can ski far better than the weather suggests.
 - **The forecast was off.** See [How accurate is it?](/guide/weather-forecasts/#how-accurate-is-it)
-- **Elevation.** Downhill scores use the average of base and summit; your runs may be colder or warmer.
+- **Elevation.** Downhill scores use the average temperature of base and summit, and take snow and rain mostly from the summit. Your runs may be colder or warmer, and the lower ones can be wetter, or have less new snow, than the score suggests.
 - **Crust, slush or ice.** See [Freeze–thaw](/guide/freeze-thaw/) and [Rain and ice](/guide/rain-and-ice/).
 - **A big snowfall on skate or classic.** Deep new snow holds the score down until the trails are packed. See [Deep new snow](/guide/snowpack-and-deep-snow/#deep-new-snow).
 - **Rain while you're out.** Rain during the day holds the whole score down, however good the snow is. See [Rain and ice](/guide/rain-and-ice/#rain-while-youre-out).

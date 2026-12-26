@@ -53,6 +53,12 @@ export type DayWx = {
   snow: number;
   /** Snowfall over the 72 hours up to midday, cm. */
   snow3d: number;
+  /**
+   * Snowfall over the 168 hours up to midday, cm, which downhill reads instead.
+   * Null when the forecast does not reach back that far or an hour is missing:
+   * then downhill cannot be scored that day, and the other activities can.
+   */
+  snow7d: number | null;
   /** Daytime mean wind, km/h. */
   wind: number;
   /** Daytime max gust, km/h. */
@@ -95,6 +101,13 @@ export type Place = {
   days: (DayWx | null)[];
   /** Today's hourly series at the place, when the forecast covers today. */
   hours: HourWx[] | null;
+  /**
+   * The same days and hours as downhill reads them: snow and rain mostly from
+   * the summit (TUNING.hill). A day without a full week of snowfall behind it
+   * is null here. The same as `days` and `hours` in every other way, and for
+   * a place with only one forecast level.
+   */
+  downhill: { days: (DayWx | null)[]; hours: HourWx[] | null };
   /** Modelled surface firmness by local date and hour (shadow mode). Null with no forecast. */
   surface: SurfaceSeries | null;
   /**
@@ -177,9 +190,9 @@ export function placeFromArea(a: SkiArea, here: LatLon | null, forecasts: Foreca
 
 // ── Aggregation ──────────────────────────────────────────────────────────
 
-type Weather = Pick<Place, 'forecastAt' | 'days' | 'hours' | 'surface' | 'snowpack' | 'timezone' | 'nowHour'>;
+type Weather = Pick<Place, 'forecastAt' | 'days' | 'hours' | 'downhill' | 'surface' | 'snowpack' | 'timezone' | 'nowHour'>;
 
-const NO_WEATHER: Weather = { forecastAt: null, days: [], hours: null, surface: null, snowpack: null, timezone: null, nowHour: null };
+const NO_WEATHER: Weather = { forecastAt: null, days: [], hours: null, downhill: { days: [], hours: null }, surface: null, snowpack: null, timezone: null, nowHour: null };
 
 /**
  * The cached rows for the levels this place asks for now. A place's levels
@@ -194,43 +207,61 @@ function currentRows(a: SkiArea, forecasts: Forecast[]): Forecast[] {
   return mine.length ? mine : forecasts;
 }
 
-/** Pick the series to score on: the midpoint, else the mean of base and summit. */
-function seriesOf(forecasts: Forecast[]): { hours: HourWx[]; fetchedAt: string; timezone: string } | null {
+/**
+ * Pick the series to score on: the midpoint, else the mean of base and summit.
+ * `hill` is downhill's, with its snow and rain mostly from the summit.
+ */
+function seriesOf(forecasts: Forecast[]): { hours: HourWx[]; hill: HourWx[]; fetchedAt: string; timezone: string } | null {
+  const one = (f: Forecast) => ({ hours: f.hours, hill: f.hours, fetchedAt: f.fetchedAt, timezone: f.timezone });
   const mid = forecasts.find((f) => f.level === 'mid');
-  if (mid) return mid;
+  if (mid) return one(mid);
   const base = forecasts.find((f) => f.level === 'base');
   const summit = forecasts.find((f) => f.level === 'summit');
-  if (base && summit) return { hours: meanSeries(base.hours, summit.hours), fetchedAt: base.fetchedAt, timezone: base.timezone };
+  if (base && summit) {
+    return {
+      hours: meanSeries(base.hours, summit.hours), hill: meanSeries(base.hours, summit.hours, TUNING.hill.summitSnowShare),
+      fetchedAt: base.fetchedAt, timezone: base.timezone,
+    };
+  }
   const any = base ?? summit;
-  return any ?? null;
+  return any ? one(any) : null;
+}
+
+/** The days from today on, and today's hours, from one series; null when it does not cover today. */
+function daysFrom(all: HourWx[], today: string): { days: (DayWx | null)[]; hours: HourWx[] | null } | null {
+  const byDate = new Map<string, HourWx[]>();
+  for (const h of all) {
+    const date = h.time.slice(0, 10);
+    byDate.set(date, [...(byDate.get(date) ?? []), h]);
+  }
+  const dates = [...byDate.keys()].sort();
+  const t0 = dates.indexOf(today);
+  if (t0 < 0) return null;
+
+  const series = seriesOfHours(all);
+  const hoursOn = (i: number): HourWx[] => (i >= 0 && i < dates.length ? (byDate.get(dates[i]) ?? []) : []);
+  const days: (DayWx | null)[] = [];
+  for (let i = t0; i < t0 + DAY_COUNT; i++) {
+    days.push(series && i < dates.length ? aggregateDay(dates[i], series, hoursOn(i), [hoursOn(i - 1), hoursOn(i - 2)]) : null);
+  }
+  return { days, hours: byDate.get(today) ?? null };
 }
 
 function weatherFrom(forecasts: Forecast[]): Weather {
   const s = seriesOf(forecasts);
   if (!s || s.hours.length === 0) return NO_WEATHER;
 
-  const byDate = new Map<string, HourWx[]>();
-  for (const h of s.hours) {
-    const date = h.time.slice(0, 10);
-    byDate.set(date, [...(byDate.get(date) ?? []), h]);
-  }
-  const dates = [...byDate.keys()].sort();
   const today = localDate(s.timezone);
-  const t0 = dates.indexOf(today);
+  const all = daysFrom(s.hours, today), hill = daysFrom(s.hill, today);
   // The cache may predate today (offline for a day): then there is no "today" and nothing to score.
-  if (t0 < 0) return { forecastAt: s.fetchedAt, days: [], hours: null, surface: null, snowpack: null, timezone: s.timezone, nowHour: null };
-
-  const series = seriesOfHours(s.hours);
-  const hoursOn = (i: number): HourWx[] => (i >= 0 && i < dates.length ? (byDate.get(dates[i]) ?? []) : []);
-  const days: (DayWx | null)[] = [];
-  for (let i = t0; i < t0 + DAY_COUNT; i++) {
-    days.push(series && i < dates.length ? aggregateDay(dates[i], series, hoursOn(i), [hoursOn(i - 1), hoursOn(i - 2)]) : null);
-  }
+  if (!all || !hill) return { ...NO_WEATHER, forecastAt: s.fetchedAt, timezone: s.timezone };
 
   // The surface model runs over the whole series, history included, so its
   // state has settled by the hours anyone looks at.
   return {
-    forecastAt: s.fetchedAt, days, hours: byDate.get(today) ?? null, surface: surfaceSeries(s.hours),
+    forecastAt: s.fetchedAt, ...all,
+    downhill: { days: hill.days.map((d) => (d && d.snow7d !== null ? d : null)), hours: hill.hours },
+    surface: surfaceSeries(s.hours),
     snowpack: snowpackOn(forecasts, `${today}T12:00`), timezone: s.timezone,
     nowHour: localHour(s.timezone),
   };
@@ -301,8 +332,8 @@ function tempStats(hours: HourWx[]): Pick<DayWx, 'hi' | 'lo' | 'thawDegH'> | nul
  *
  *   - Temperature, wind, cloud, and the snow and rain falling while you are
  *     out: means over the daytime hours, which tolerate a few gaps.
- *   - New snow: the 24 hours up to midday; three-day snowfall: the 72 hours
- *     up to midday. Hours stamped after 12:00 belong to the next day.
+ *   - New snow: the 24 hours up to midday; recent snowfall: the 72 hours up
+ *     to midday, and the 168 that downhill reads. Hours stamped after 12:00 belong to the next day.
  *   - Rain before the ski day: three 24-hour blocks ending at the hour before
  *     the daytime hours begin, so no hour is counted both as "before" and as
  *     "while you are out".
@@ -329,6 +360,7 @@ function aggregateDay(date: string, s: Series, own: HourWx[], before: [HourWx[],
   const fall = mean((h) => (typeof h.precip === 'number' && typeof h.rain === 'number' ? Math.max(0, h.precip - h.rain) : null));
   const rain = mean((h) => h.rain);
   const snow = sumBack(s, midday, 24, (h) => h.snow), snow3d = sumBack(s, midday, 72, (h) => h.snow);
+  const snow7d = sumBack(s, midday, 168, (h) => h.snow);
   const rainBefore = [0, 24, 48].map((ago) => sumBack(s, dawn - ago, 24, (h) => h.rain));
   const temps = [own, ...before].map(tempStats);
   const gusts = daytime.map((h) => h.gust).filter((v): v is number => typeof v === 'number');
@@ -345,7 +377,7 @@ function aggregateDay(date: string, s: Series, own: HourWx[], before: [HourWx[],
       minLo: Math.min(mine.lo, ...earlier.map((d) => d.lo)),
       meltDegH: Math.max(mine.thawDegH, ...earlier.map((d) => d.thawDegH)),
     },
-    snow: round1(snow), snow3d: round1(snow3d),
+    snow: round1(snow), snow3d: round1(snow3d), snow7d: snow7d === null ? null : round1(snow7d),
     wind: round1(wind), gust: gusts.length ? round1(Math.max(...gusts)) : round1(wind), cloud: Math.round(cloud),
     // Rates are small numbers (light snow is a few tenths of a mm an hour), so they keep more places.
     fall: round3(fall), rain: round3(rain), rainMm: round1(rain * daytime.length),

@@ -38,7 +38,7 @@ export function PlaceToday({ place }: Props) {
 
   const offers = place.acts.includes(act);
   // No forecast (yet, or too old to cover today): nothing to score, say so.
-  const hasToday = canScore(place, 0);
+  const hasToday = canScore(place, 0, act);
   const shown = offers && hasToday ? shownAnswer(place, 0, act, s.prefs, s.units) : null;
   const grid = shown?.grid ?? null;
   const today = place.days[0]?.date;

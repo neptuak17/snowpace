@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 // Lets Node load the app's TypeScript; see app-loader.mts.
 import './app-loader.mts';
 
-const { breakdown, DEFAULT_PREFS, freezeThaw, hourGrid, rainPrior, score, shownAnswer, snow72, snowFall, subsFor, why } = await import('../src/lib/scoring.ts');
+const { breakdown, DEFAULT_PREFS, freezeThaw, hourGrid, rainPrior, recentSnow, score, shownAnswer, snowFall, subsFor, why } = await import('../src/lib/scoring.ts');
 const { batchesFor, meanSeries, SNOW_CM_PER_MM } = await import('../src/data/open-meteo.ts');
 const { MIN_SHARE, parseSkiAreas, webUrl } = await import('../src/data/openskidata.ts');
 const { inventoryRefreshDue, POLICY } = await import('../src/data/policy.ts');
@@ -92,26 +92,26 @@ const checks: [string, () => void][] = [
   // Freeze–thaw (CLAUDE.md: Freeze–thaw)
   ['A brief rise just above freezing is not crust', () => {
     const p = place(snowy(-6, 1));
-    assert.equal(freezeThaw(p, 0).hit, false);
+    assert.equal(freezeThaw(p, 0, 'downhill').hit, false);
     assert.equal(ft(p), 100);
   }],
   ['A high near +2 °C held for hours, then a frost, is crust', () => {
     const p = place(snowy(-5, 2));
-    assert.equal(freezeThaw(p, 0).hit, true);
+    assert.equal(freezeThaw(p, 0, 'downhill').hit, true);
     assert.ok(ft(p) > 0 && ft(p) < 100, `freeze–thaw ${ft(p)}`);
   }],
   ['Warm throughout, with snow, is slush and scores 0', () => {
     const p = place(snowy(1, 8));
-    assert.equal(freezeThaw(p, 0).slush, true);
+    assert.equal(freezeThaw(p, 0, 'downhill').slush, true);
     for (const act of ACTS) assert.equal(ft(p, act), 0, act);
   }],
   ['Frosty nights in the two days before today count, as measured', () => {
     const p = place((d, hr) => ({ t: d === 0 ? diurnal(2, 8, hr) : diurnal(-6, 6, hr), depth: 1 }));
-    assert.equal(freezeThaw(p, 0).hit, true);
+    assert.equal(freezeThaw(p, 0, 'downhill').hit, true);
   }],
   ['Rain, then a frost, is ice', () => {
     const p = place((d, hr) => ({ t: d === -1 ? 2 : -6, depth: 1, rain: d === -1 && hr > 8 && hr < 16 ? 0.8 : 0 }));
-    assert.equal(rainPrior(p, 0).iced, true);
+    assert.equal(rainPrior(p, 0, 'classic').iced, true);
     assert.match(row(p, 'classic', strings.breakdown.rain)!.value, /· ice$/);
   }],
 
@@ -211,16 +211,24 @@ const checks: [string, () => void][] = [
     assert.equal(windowAt(22), null, 'after the last hour of the strip');
     assert.equal(hourGrid({ ...p, nowHour: 14 }, 'downhill', P)!.cells.filter((c) => c !== null).length, hours.length, 'every hour is still scored');
   }],
-  ['The "in 3 days" figure is the 72 hours up to midday, on every day', () => {
+  ['Recent snowfall is the 72 hours up to midday, and a week for downhill, on every day', () => {
     const old = place((d) => ({ t: -8, depth: 1.5, snow: d === -4 ? 10 / 24 : 0 }));
-    assert.deepEqual([0, 1].map((di) => snow72(old, di)), [0, 0], 'snow four days ago is outside it');
+    assert.deepEqual([0, 1].map((di) => recentSnow(old, di, 'classic')), [0, 0], 'snow four days ago is outside it');
+    assert.deepEqual([0, 1, 2, 3].map((di) => recentSnow(old, di, 'downhill')), [10, 10, 10, 5], 'but inside downhill\'s week, until it ages out');
+    assert.ok(score(old, 0, 'downhill', P)! > score(place(() => ({ t: -8, depth: 1.5 })), 0, 'downhill', P)!, 'and it lifts downhill');
     const recent = place((d, hr) => ({ t: -8, depth: 1.5, snow: d === -1 && hr >= 13 ? 1 : 0 }));
-    assert.deepEqual([0, 1, 2, 3].map((di) => snow72(recent, di)), [11, 11, 11, 0]);
+    assert.deepEqual([0, 1, 2, 3].map((di) => recentSnow(recent, di, 'classic')), [11, 11, 11, 0]);
   }],
   ['A missing hour in a day\'s look-back leaves the day unscored, never scored as no snow', () => {
     // One hour of snowfall missing yesterday evening: inside the 72 hours days 0 to 2 look back over, outside day 3's.
+    // Downhill looks back a week, so it is inside all of these days.
     const p = place((d, hr) => ({ t: -8, depth: 1.5, snow: d === -1 && hr === 20 ? null : 0 }));
-    assert.deepEqual([0, 1, 2, 3].map((di) => score(p, di, 'downhill', P) === null), [true, true, true, false]);
+    assert.deepEqual([0, 1, 2, 3].map((di) => score(p, di, 'classic', P) === null), [true, true, true, false]);
+    assert.deepEqual([0, 1, 2, 3].map((di) => score(p, di, 'downhill', P) === null), [true, true, true, true]);
+    // Missing six days ago, only downhill is left unscored.
+    const early = place((d, hr) => ({ t: -8, depth: 1.5, snow: d === -6 && hr === 20 ? null : 0 }));
+    assert.equal(score(early, 0, 'downhill', P), null);
+    assert.ok(score(early, 0, 'classic', P) !== null);
   }],
 
   // Rain (CLAUDE.md: Rain today holds the whole score down)
@@ -242,7 +250,7 @@ const checks: [string, () => void][] = [
     const p = place((d, hr) => ({ t: 1, depth: 1.5, rain: d === 0 && hr < 6 ? 2 : 0 }));
     const x = subsFor(p, 0, 'classic', P);
     assert.equal(x.wet, 100);
-    assert.ok(rainPrior(p, 0).mm > 0 && x.pr < 100, `prior ${rainPrior(p, 0).mm} mm, rain factor ${x.pr}`);
+    assert.ok(rainPrior(p, 0, 'classic').mm > 0 && x.pr < 100, `prior ${rainPrior(p, 0, 'classic').mm} mm, rain factor ${x.pr}`);
     assert.ok(!whyOf(p, 'classic').caps.some((c) => c.key === 'wet'));
   }],
   ['Rain yesterday still counts tomorrow, fading over three days', () => {
@@ -253,26 +261,50 @@ const checks: [string, () => void][] = [
     assert.equal(pr[3], 100, 'gone after three days');
   }],
 
-  // A dry spell (CLAUDE.md: A dry spell no longer holds downhill to Good)
-  ['After a dry week, a perfect groomer day is Excellent for downhill, and snowshoe stays Good', () => {
+  // Downhill's snow (CLAUDE.md: Downhill leans on snow, and reads it from high on the hill)
+  ['Downhill reads its snow and rain mostly from the summit; the other activities from the mean', () => {
+    const at = (snow: number, rain: number): Weather => (d, hr) => ({ t: -5, depth: 1.5, snow: d === 0 && hr < 6 ? snow / 6 : 0, rain: d === 0 && hr >= 8 && hr < 16 ? rain / 8 : 0 });
+    const hill = { ...placeFromArea(AREA, null, [forecastRow('base', at(0, 4)), forecastRow('summit', at(20, 0))]), nowHour: null };
+    const share = TUNING.hill.summitSnowShare;
+    const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) <= 0.1, `${what}: ${a}, expected ${b}`);
+    near(hill.downhill.days[0]!.snow, 20 * share, 'downhill new snow');
+    near(hill.downhill.days[0]!.rainMm, 4 * (1 - share), 'downhill rain');
+    near(hill.days[0]!.snow, 10, 'classic new snow');
+    near(hill.days[0]!.rainMm, 2, 'classic rain');
+    assert.equal(hill.downhill.days[0]!.t, hill.days[0]!.t, 'temperature is the same mean for all');
+    // The card, the hours and the score all read the same figures.
+    assert.match(shownAnswer(hill, 0, 'downhill', P, 'metric')!.facts, /15 cm new/);
+    assert.match(shownAnswer(hill, 0, 'classic', P, 'metric')!.facts, /10 cm new/);
+    const rainAt10 = (act: Act) => hourGrid(hill, act, P)!.wx[TUNING.hourly.hours.indexOf(10)]!.rain;
+    assert.ok(rainAt10('downhill') < rainAt10('classic'), 'less rain in the hours too');
+  }],
+  ['Of two hills alike but for the week\'s snow, the snowier one is a band better', () => {
+    const week = (cm: number) => score(place((d) => ({ t: -6, depth: 1.5, snow: d >= -6 && d < 0 ? cm / 144 : 0 })), 0, 'downhill', P)!;
+    assert.ok(week(30) >= TUNING.bands.hi && week(3) < TUNING.bands.hi, `30 cm ${week(30)}, 3 cm ${week(3)}`);
+  }],
+  ['Each activity\'s weights add up to 1', () => {
+    for (const act of ACTS) assert.ok(Math.abs(Object.values(TUNING.weights[act]).reduce((a, b) => a + b, 0) - 1) < 1e-9, act);
+  }],
+  ['After a dry week, a perfect groomer day is Good, about 75, for downhill, and Good for snowshoe', () => {
     // Each at its own ideal temperature, calm and clear; `snowCm` fell yesterday evening.
     const perfect = (act: Act, snowCm = 0) =>
       place((d, hr) => ({ t: P[act].temp, depth: 1.5, wind: 0, cloud: 0, snow: d === -1 && hr >= 18 ? snowCm / 6 : 0 }));
     const dh = score(perfect('downhill'), 0, 'downhill', P)!;
-    assert.ok(dh >= TUNING.bands.hi && dh < TUNING.excellentFrom, `downhill ${dh}`);
-    assert.equal(whyOf(perfect('downhill'), 'downhill').holding[0]?.key, 's', 'Why? still says there is not much new snow');
-    assert.ok(score(perfect('downhill', 25), 0, 'downhill', P)! > dh, 'a powder day still scores higher');
+    assert.ok(dh >= 73 && dh <= 77, `downhill ${dh}`);
+    const first = whyOf(perfect('downhill'), 'downhill').holding[0];
+    assert.equal(first?.label, strings.why.rows.little7d, 'Why? says there has been little snow all week');
+    assert.ok(score(perfect('downhill', 25), 0, 'downhill', P)! >= TUNING.excellentFrom, 'a powder day is at the top');
     const ss = score(perfect('snowshoe'), 0, 'snowshoe', P)!;
     assert.ok(ss >= TUNING.bands.go && ss < TUNING.bands.hi, `snowshoe ${ss}: packed trail is fine, better with more snow`);
   }],
 
   // The Why? detail (CLAUDE.md: The "Why?" detail says what is holding the score back)
   ['The Why? rows lead with the factor costing the most points, not the emptiest', () => {
-    // Cold and dry: no snow in three days scores lowest but weighs little; no new snow scores more but weighs more.
-    const p = place(snowy(-10, -4));
-    const x = subsFor(p, 0, 'downhill', P);
+    // A dusting two days ago: snow in three days scores lowest but weighs little; no new snow scores more but weighs more.
+    const p = place((d, hr) => ({ t: diurnal(-10, -4, hr), depth: 1, snow: d === -2 ? 1 / 24 : 0 }));
+    const x = subsFor(p, 0, 'snowshoe', P);
     assert.ok(x.base < x.s, `3-day ${x.base}, new snow ${x.s}: the scenario needs 3-day to be the emptiest`);
-    assert.equal(whyOf(p, 'downhill').holding[0]?.key, 's');
+    assert.equal(whyOf(p, 'snowshoe').holding[0]?.key, 's');
   }],
   ['Below the Excellent band, every factor badly off is listed under Holding it back', () => {
     const p = place(snowy(1, 8));

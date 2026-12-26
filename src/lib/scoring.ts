@@ -74,26 +74,33 @@ export function isHill(act: ActivityKey): boolean {
   return act === 'downhill' || act === 'snowshoe';
 }
 
+/** The days as an activity reads them: downhill takes its snow and rain mostly from the summit. */
+function daysOf(l: Place, act: ActivityKey): Place['days'] {
+  return act === 'downhill' ? l.downhill.days : l.days;
+}
+
 /**
- * Whether day `di` can be scored. A day is only built when everything the
+ * Whether day `di` can be scored for an activity. A day is only built when everything the
  * engine reads is there, the look-back over the days before it included
  * (data/places.ts), so a day that exists is scoreable. A missing value
  * anywhere makes the answer "unknown", never a score built on zeros.
  */
-export function canScore(l: Place, di: number): boolean {
-  return !!l.days[di];
+export function canScore(l: Place, di: number, act: ActivityKey): boolean {
+  return !!daysOf(l, act)[di];
 }
 
 /** Day `di`, which callers have already checked exists via canScore(). */
-function dayAt(l: Place, di: number): DayWx {
-  const d = l.days[di];
+function dayAt(l: Place, di: number, act: ActivityKey): DayWx {
+  const d = daysOf(l, act)[di];
   if (!d) throw new Error(`day ${di} is not scoreable`);
   return d;
 }
 
-// Snowfall over the 72 hours up to midday, to the nearest cm.
-export function snow72(l: Place, di: number): number {
-  return Math.round(dayAt(l, di).snow3d);
+// Recent snowfall up to midday, to the nearest cm: three days, or a week for
+// downhill (question 66). A downhill day is only there with its week complete.
+export function recentSnow(l: Place, di: number, act: ActivityKey): number {
+  const d = dayAt(l, di, act);
+  return Math.round(act === 'downhill' ? d.snow7d ?? d.snow3d : d.snow3d);
 }
 
 export type FreezeThaw = {
@@ -114,9 +121,9 @@ export type FreezeThaw = {
 // A real melt (see TUNING.freezeThaw) and a refreeze within the day and the
 // two before it wreck a set track. All three days come from the hourly
 // series, as measured (the day carries them: DayWx.thaw).
-export function freezeThaw(l: Place, di: number): FreezeThaw {
+export function freezeThaw(l: Place, di: number, act: ActivityKey): FreezeThaw {
   const f = T.freezeThaw;
-  const { maxHi, minLo, meltDegH } = dayAt(l, di).thaw;
+  const { maxHi, minLo, meltDegH } = dayAt(l, di, act).thaw;
   const thawed = meltDegH >= f.meltDegH, refroze = minLo < f.refreezeBelow;
   return { hit: thawed && refroze, thawed, refroze, slush: thawed && !refroze, severity: thawed ? Math.min(f.maxSeverityDeg, maxHi) : 0, maxHi, minLo };
 }
@@ -125,11 +132,11 @@ export function freezeThaw(l: Place, di: number): FreezeThaw {
 // refreeze after it doubles the damage, because that is boilerplate ice
 // rather than slush. Every day reads its own three days, so rain yesterday
 // still counts tomorrow.
-export function rainPrior(l: Place, di: number): { mm: number; iced: boolean } {
+export function rainPrior(l: Place, di: number, act: ActivityKey): { mm: number; iced: boolean } {
   const r = T.rain;
-  const mm = dayAt(l, di).rainBefore.reduce((sum, v, k) => sum + v * r.ageWeights[k], 0);
+  const mm = dayAt(l, di, act).rainBefore.reduce((sum, v, k) => sum + v * r.ageWeights[k], 0);
   // Rain wets the surface itself, so a refreeze is enough to ice it; no melt needed.
-  return { mm, iced: mm > r.floorMm && freezeThaw(l, di).refroze };
+  return { mm, iced: mm > r.floorMm && freezeThaw(l, di, act).refroze };
 }
 
 export type Rain = {
@@ -145,12 +152,12 @@ export type Rain = {
 // falls while you are out (an hourly rate: the daytime average for the day,
 // the hour's own for an hour of the strip), rain at another hour of the same
 // daytime, and what fell before the ski day, over three days.
-export function rainSub(l: Place, di: number, day?: Wx): Rain {
-  const d = day || dayAt(l, di), dayD = dayAt(l, di);
+export function rainSub(l: Place, di: number, act: ActivityKey, day?: Wx): Rain {
+  const d = day || dayAt(l, di, act), dayD = dayAt(l, di, act);
   const r = T.rain;
   const nowMm = d.rainMm;
   const laterMm = dayD.rainMm;
-  const prior = rainPrior(l, di);
+  const prior = rainPrior(l, di, act);
   let pen = Math.min(r.nowCap, d.rain * r.nowPerMmH);
   if (nowMm <= r.floorMm && laterMm > r.floorMm) pen += r.laterTodayPenalty;
   pen += Math.min(r.priorCap, prior.mm * r.priorPerMm * (prior.iced ? r.icedMultiplier : 1));
@@ -238,9 +245,9 @@ export function rainCapSub(rate: number): number {
 }
 
 export function subs(day: Wx, p: Prefs, l: Place, di: number, act: ActivityKey): Subs {
-  const base = snow72(l, di);
+  const base = recentSnow(l, di, act);
   const b = T.base[act];
-  const ft = freezeThaw(l, di);
+  const ft = freezeThaw(l, di, act);
   const windFree = p.wind * T.wind.freeFraction;
   const windZero = p.wind * T.wind.zeroFraction;
   return {
@@ -253,7 +260,7 @@ export function subs(day: Wx, p: Prefs, l: Place, di: number, act: ActivityKey):
     // snowpack left the score (Dec 2026, question 45).
     ft: ft.slush ? 0 : ft.hit ? clamp(100 - ft.severity * T.freezeThaw.penaltyPerDeg[act]) : 100,
     w: clamp(100 - Math.max(0, day.wind - windFree) * (100 / windZero)),
-    pr: rainSub(l, di, day).v,
+    pr: rainSub(l, di, act, day).v,
     fall: fallSub(day, p, act),
     c: clamp(100 - day.cloud * T.cloudPenaltyPerPct),
     deep: deepSnowSub(day.snow, act, p.snow),
@@ -262,7 +269,7 @@ export function subs(day: Wx, p: Prefs, l: Place, di: number, act: ActivityKey):
 }
 
 export function subsFor(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, day?: Wx): Subs {
-  return subs(day || dayAt(l, di), prefs[act], l, di, act);
+  return subs(day || dayAt(l, di, act), prefs[act], l, di, act);
 }
 
 /**
@@ -277,13 +284,13 @@ export function blend(x: Subs, act: ActivityKey): number {
 }
 
 export function score(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct): number | null {
-  if (!l.acts.includes(act) || !canScore(l, di)) return null;
+  if (!l.acts.includes(act) || !canScore(l, di, act)) return null;
   return blend(subsFor(l, di, act, prefs), act);
 }
 
 /** The day in three numbers for the answer card: "−6°C · wind 12 km/h · 4 cm new". */
-export function dayFacts(l: Place, di: number, units: Units): string {
-  const d = dayAt(l, di);
+export function dayFacts(l: Place, di: number, act: ActivityKey, units: Units): string {
+  const d = dayAt(l, di, act);
   const a = strings.answer;
   return a.facts([fmtT(d.t, units), a.wind(fmtW(d.wind, units)), a.newSnow(fmtS(d.snow, units))]);
 }
@@ -295,11 +302,11 @@ export const HOURS: readonly number[] = T.hourly.hours;
  * score reads is missing. New snow stays the day's figure; the snow and rain
  * falling are the hour's own, which over one hour is also their rate.
  */
-export function realHour(l: Place, h: number): Wx | null {
-  const day = l.days[0];
-  if (!day || !l.hours) return null;
+export function realHour(l: Place, h: number, act: ActivityKey): Wx | null {
+  const day = daysOf(l, act)[0], hours = act === 'downhill' ? l.downhill.hours : l.hours;
+  if (!day || !hours) return null;
   const hh = String(h).padStart(2, '0');
-  const real = l.hours.find((x) => x.time.slice(11, 13) === hh);
+  const real = hours.find((x) => x.time.slice(11, 13) === hh);
   if (!real || real.t === null || real.wind === null || real.cloud === null || real.precip === null || real.rain === null) return null;
   return {
     t: real.t, snow: day.snow, wind: real.wind, cloud: real.cloud,
@@ -328,8 +335,8 @@ export type HourGrid = {
  * left than a window needs, there is none.
  */
 export function hourGrid(l: Place, act: ActivityKey, prefs: PrefsByAct): HourGrid | null {
-  if (!l.acts.includes(act) || !canScore(l, 0)) return null;
-  const wx = HOURS.map((h) => realHour(l, h));
+  if (!l.acts.includes(act) || !canScore(l, 0, act)) return null;
+  const wx = HOURS.map((h) => realHour(l, h, act));
   const cells = wx.map((d) => (d ? blend(subsFor(l, 0, act, prefs, d), act) : null));
   const now = l.nowHour;
   const start = now === null ? 0 : HOURS.findIndex((h) => h >= now);
@@ -417,7 +424,7 @@ export function shownAnswer(l: Place, di: number, act: ActivityKey, prefs: Prefs
   const sc = score(l, di, act, prefs);
   if (sc === null) return null;
   const grid = di === 0 ? hourGrid(l, act, prefs) : null;
-  return { score: sc, snowpack: snowpackNote(l, act), grid, best: grid ? windowLabel(grid) : null, facts: dayFacts(l, di, units) };
+  return { score: sc, snowpack: snowpackNote(l, act), grid, best: grid ? windowLabel(grid) : null, facts: dayFacts(l, di, act, units) };
 }
 
 export type BandKey = 'hi' | 'go' | 'fair' | 'poor' | 'skip' | 'none';
@@ -480,12 +487,12 @@ type SaidAll = Record<Exclude<BlendKey, 'pr'>, Said> & { pr: Said | null };
 
 /** `rainBannered`: the rain ceiling's banner is up, so the rain row says only what fell before today. */
 function sayFactors(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, units: Units, rainBannered = false): SaidAll {
-  const d = dayAt(l, di), p = prefs[act];
+  const d = dayAt(l, di, act), p = prefs[act];
   const r = strings.why.rows, f = strings.why.fine;
   const onHill = isHill(act);
-  const total3 = snow72(l, di);
-  const ft = freezeThaw(l, di);
-  const rain = rainSub(l, di, d);
+  const recent = recentSnow(l, di, act);
+  const ft = freezeThaw(l, di, act);
+  const rain = rainSub(l, di, act, d);
   // Said in words ("light"), judged in cm of snow an hour; the engine keeps mm of water.
   const fall = snowFall(d.fall * SNOW_CM_PER_MM);
   const fallWord = strings.why.falling[fall];
@@ -504,7 +511,9 @@ function sayFactors(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
   return {
     t: { label: d.t < p.temp ? r.colder : r.warmer, value: fmtT(d.t, units), fine: fmtT(d.t, units) },
     s: { label: fewNew ? r.notMuchNew : r.tooMuchNew, value: fmtS(d.snow, units), fine: f.newSnow(fmtS(d.snow, units)) },
-    base: { label: r.little3d, value: fmtS(total3, units), fine: f.threeDay(fmtS(total3, units)) },
+    base: act === 'downhill'
+      ? { label: r.little7d, value: fmtS(recent, units), fine: f.sevenDay(fmtS(recent, units)) }
+      : { label: r.little3d, value: fmtS(recent, units), fine: f.threeDay(fmtS(recent, units)) },
     ft: {
       label: ft.slush ? r.slush : r.crust,
       value: strings.breakdown.freezeThawRange(fmtT(ft.minLo, units), fmtT(ft.maxHi, units)),
@@ -561,10 +570,10 @@ export type Factor = { label: string; value: string; v: number; info?: boolean }
  * any. The snowpack and the surface follow at the end, unscored.
  */
 export function breakdown(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, units: Units): Factor[] {
-  const day = dayAt(l, di);
+  const day = dayAt(l, di, act);
   const x = subsFor(l, di, act, prefs, day);
-  const ft = freezeThaw(l, di);
-  const rain = rainSub(l, di, day);
+  const ft = freezeThaw(l, di, act);
+  const rain = rainSub(l, di, act, day);
   const b = strings.breakdown;
   const snowpack: Factor[] = l.snowpack !== null ? [{ label: b.snowpack, value: snowpackWord(snowpackNote(l, act)), v: 0, info: true }] : [];
   const deep: Factor[] = x.deep < 100 ? [{ label: b.deepSnow, value: fmtS(day.snow, units), v: x.deep }] : [];
@@ -574,7 +583,7 @@ export function breakdown(l: Place, di: number, act: ActivityKey, prefs: PrefsBy
     ...wet,
     { label: b.temp, value: fmtT(day.t, units), v: x.t },
     { label: b.newSnow, value: fmtS(day.snow, units), v: x.s },
-    { label: b.threeDay, value: fmtS(snow72(l, di), units), v: x.base },
+    { label: act === 'downhill' ? b.sevenDay : b.threeDay, value: fmtS(recentSnow(l, di, act), units), v: x.base },
     { label: b.freezeThaw, value: b.freezeThawRange(fmtT(ft.minLo, units), fmtT(ft.maxHi, units)), v: x.ft },
     { label: b.wind, value: fmtW(day.wind, units), v: x.w },
     { label: b.rain, value: rain.prior.iced ? b.rainIced(fmtRain(rain)) : fmtRain(rain), v: x.pr },
@@ -589,7 +598,7 @@ export function breakdown(l: Place, di: number, act: ActivityKey, prefs: PrefsBy
 function surfaceRow(l: Place, di: number, act: ActivityKey): Factor[] {
   if (!showsSurface(act)) return [];
   const b = strings.breakdown;
-  return [{ label: b.surface, value: daySurfaceText(l.surface, dayAt(l, di).date) ?? strings.common.dash, v: 0, info: true }];
+  return [{ label: b.surface, value: daySurfaceText(l.surface, dayAt(l, di, act).date) ?? strings.common.dash, v: 0, info: true }];
 }
 
 /** A ceiling holding the whole score down, shown as a banner above the rest. */
@@ -626,7 +635,7 @@ export function why(l: Place, di: number, act: ActivityKey, prefs: PrefsByAct, u
   const s = score(l, di, act, prefs);
   if (s === null) return null;
   const x = subsFor(l, di, act, prefs);
-  const day = dayAt(l, di);
+  const day = dayAt(l, di, act);
   const w = strings.why;
   const rainCapped = x.wet < 100;
   const said = sayFactors(l, di, act, prefs, units, rainCapped);

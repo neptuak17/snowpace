@@ -8,7 +8,7 @@ Rain is bad for every activity, so there's no setting for it: any rain lowers th
 
 Rain between {{derived.hourStrip.from}} and {{derived.hourStrip.to}}, the hours of the hour strip, holds the whole score down, the way deep new snow does for skate and classic: no amount of fresh snow or sunshine makes up for skiing in the rain. The more rain, the further down.
 
-While it's doing that, a **{{ui.breakdown.rainToday}}** banner leads **{{ui.why.show}}**, with the millimetres falling in those hours. A trace of rain is listed as "{{ui.why.rows.rain}}" instead.
+While it's doing that, a **{{ui.breakdown.rainToday}}** banner leads **{{ui.why.show}}**, with the millimetres falling in those hours. A trace of rain is listed as "{{ui.why.rows.rain}}" instead. For downhill, rain counts mostly from the summit, so rain that only falls at the base costs less.
 
 ## Rain before you go
 

@@ -360,10 +360,10 @@ window.SNOWPACE_DEMO = {
      }
     },
     "downhill": {
-     "score": 96,
+     "score": 95,
      "band": "hi",
      "word": "Excellent",
-     "best": "Best 8–11 AM",
+     "best": "Best 3–6 PM",
      "bands": [
       "hi",
       "hi",
@@ -378,8 +378,8 @@ window.SNOWPACE_DEMO = {
       "hi"
      ],
      "window": {
-      "from": 1,
-      "to": 3
+      "from": 8,
+      "to": 10
      },
      "metric": {
       "why": {
@@ -387,22 +387,22 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "-7°C · 22.7 cm new · 26 cm in 3 days · wind 8 km/h · 30% cloud",
+       "rest": "-7°C · 22.7 cm new · 26 cm in 7 days · wind 8 km/h · 30% cloud",
        "snowpack": null,
        "surface": null
       },
       "facts": "-7°C · wind 8 km/h · 22.7 cm new",
       "lines": [
        "7 AM · Excellent 93 · -11°C · wind 8 km/h · snow 0.4 cm",
-       "8 AM · Excellent 95 · -9°C · wind 8 km/h · snow 0.4 cm",
-       "9 AM · Excellent 96 · -8°C · wind 8 km/h · snow 0.4 cm",
-       "10 AM · Excellent 96 · -7°C · wind 8 km/h",
+       "8 AM · Excellent 94 · -9°C · wind 8 km/h · snow 0.4 cm",
+       "9 AM · Excellent 95 · -8°C · wind 8 km/h · snow 0.4 cm",
+       "10 AM · Excellent 95 · -7°C · wind 8 km/h",
        "11 AM · Excellent 95 · -7°C · wind 8 km/h",
        "Noon · Excellent 94 · -6°C · wind 8 km/h",
        "1 PM · Excellent 94 · -6°C · wind 8 km/h",
        "2 PM · Excellent 94 · -6°C · wind 8 km/h",
        "3 PM · Excellent 95 · -7°C · wind 8 km/h",
-       "4 PM · Excellent 96 · -7°C · wind 8 km/h",
+       "4 PM · Excellent 95 · -7°C · wind 8 km/h",
        "5 PM · Excellent 96 · -8°C · wind 8 km/h"
       ]
      },
@@ -412,22 +412,22 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [],
        "restKicker": "Nothing holding it back",
-       "rest": "19°F · 8.9\" new · 10.2\" in 3 days · wind 5 mph · 30% cloud",
+       "rest": "19°F · 8.9\" new · 10.2\" in 7 days · wind 5 mph · 30% cloud",
        "snowpack": null,
        "surface": null
       },
       "facts": "19°F · wind 5 mph · 8.9\" new",
       "lines": [
        "7 AM · Excellent 93 · 13°F · wind 5 mph · snow 0.2\"",
-       "8 AM · Excellent 95 · 15°F · wind 5 mph · snow 0.2\"",
-       "9 AM · Excellent 96 · 17°F · wind 5 mph · snow 0.2\"",
-       "10 AM · Excellent 96 · 19°F · wind 5 mph",
+       "8 AM · Excellent 94 · 15°F · wind 5 mph · snow 0.2\"",
+       "9 AM · Excellent 95 · 17°F · wind 5 mph · snow 0.2\"",
+       "10 AM · Excellent 95 · 19°F · wind 5 mph",
        "11 AM · Excellent 95 · 20°F · wind 5 mph",
        "Noon · Excellent 94 · 21°F · wind 5 mph",
        "1 PM · Excellent 94 · 21°F · wind 5 mph",
        "2 PM · Excellent 94 · 21°F · wind 5 mph",
        "3 PM · Excellent 95 · 20°F · wind 5 mph",
-       "4 PM · Excellent 96 · 19°F · wind 5 mph",
+       "4 PM · Excellent 95 · 19°F · wind 5 mph",
        "5 PM · Excellent 96 · 17°F · wind 5 mph"
       ]
      }
@@ -772,22 +772,22 @@ window.SNOWPACE_DEMO = {
      }
     },
     "downhill": {
-     "score": 81,
-     "band": "hi",
-     "word": "Excellent",
+     "score": 78,
+     "band": "go",
+     "word": "Good",
      "best": "Best 12–3 PM",
      "bands": [
       "go",
       "go",
+      "go",
+      "go",
+      "go",
       "hi",
       "hi",
       "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi"
+      "go",
+      "go",
+      "go"
      ],
      "window": {
       "from": 5,
@@ -805,23 +805,23 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-11°C · 0 cm in 3 days · wind 6 km/h · 5% cloud",
+       "rest": "-11°C · 10 cm in 7 days · wind 6 km/h · 5% cloud",
        "snowpack": null,
        "surface": null
       },
       "facts": "-11°C · wind 6 km/h · 0 cm new",
       "lines": [
-       "7 AM · Good 76 · -15°C · wind 6 km/h",
-       "8 AM · Good 78 · -13°C · wind 6 km/h",
-       "9 AM · Excellent 80 · -12°C · wind 6 km/h",
-       "10 AM · Excellent 81 · -11°C · wind 6 km/h",
-       "11 AM · Excellent 82 · -10°C · wind 6 km/h",
-       "Noon · Excellent 83 · -9°C · wind 6 km/h",
-       "1 PM · Excellent 83 · -9°C · wind 6 km/h",
-       "2 PM · Excellent 83 · -9°C · wind 6 km/h",
-       "3 PM · Excellent 82 · -10°C · wind 6 km/h",
-       "4 PM · Excellent 81 · -11°C · wind 6 km/h",
-       "5 PM · Excellent 80 · -12°C · wind 6 km/h"
+       "7 AM · Good 74 · -15°C · wind 6 km/h",
+       "8 AM · Good 76 · -13°C · wind 6 km/h",
+       "9 AM · Good 77 · -12°C · wind 6 km/h",
+       "10 AM · Good 79 · -11°C · wind 6 km/h",
+       "11 AM · Good 79 · -10°C · wind 6 km/h",
+       "Noon · Excellent 80 · -9°C · wind 6 km/h",
+       "1 PM · Excellent 80 · -9°C · wind 6 km/h",
+       "2 PM · Excellent 80 · -9°C · wind 6 km/h",
+       "3 PM · Good 79 · -10°C · wind 6 km/h",
+       "4 PM · Good 79 · -11°C · wind 6 km/h",
+       "5 PM · Good 77 · -12°C · wind 6 km/h"
       ]
      },
      "imperial": {
@@ -836,23 +836,23 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "12°F · 0.0\" in 3 days · wind 4 mph · 5% cloud",
+       "rest": "12°F · 3.9\" in 7 days · wind 4 mph · 5% cloud",
        "snowpack": null,
        "surface": null
       },
       "facts": "12°F · wind 4 mph · 0.0\" new",
       "lines": [
-       "7 AM · Good 76 · 5°F · wind 4 mph",
-       "8 AM · Good 78 · 8°F · wind 4 mph",
-       "9 AM · Excellent 80 · 10°F · wind 4 mph",
-       "10 AM · Excellent 81 · 13°F · wind 4 mph",
-       "11 AM · Excellent 82 · 14°F · wind 4 mph",
-       "Noon · Excellent 83 · 15°F · wind 4 mph",
-       "1 PM · Excellent 83 · 16°F · wind 4 mph",
-       "2 PM · Excellent 83 · 15°F · wind 4 mph",
-       "3 PM · Excellent 82 · 14°F · wind 4 mph",
-       "4 PM · Excellent 81 · 13°F · wind 4 mph",
-       "5 PM · Excellent 80 · 10°F · wind 4 mph"
+       "7 AM · Good 74 · 5°F · wind 4 mph",
+       "8 AM · Good 76 · 8°F · wind 4 mph",
+       "9 AM · Good 77 · 10°F · wind 4 mph",
+       "10 AM · Good 79 · 13°F · wind 4 mph",
+       "11 AM · Good 79 · 14°F · wind 4 mph",
+       "Noon · Excellent 80 · 15°F · wind 4 mph",
+       "1 PM · Excellent 80 · 16°F · wind 4 mph",
+       "2 PM · Excellent 80 · 15°F · wind 4 mph",
+       "3 PM · Good 79 · 14°F · wind 4 mph",
+       "4 PM · Good 79 · 13°F · wind 4 mph",
+       "5 PM · Good 77 · 10°F · wind 4 mph"
       ]
      }
     }
@@ -1236,14 +1236,11 @@ window.SNOWPACE_DEMO = {
      }
     },
     "downhill": {
-     "score": 68,
+     "score": 61,
      "band": "fair",
      "word": "Fair",
      "best": "Best 7–10 AM",
      "bands": [
-      "go",
-      "go",
-      "go",
       "fair",
       "fair",
       "fair",
@@ -1251,7 +1248,10 @@ window.SNOWPACE_DEMO = {
       "fair",
       "fair",
       "fair",
-      "go"
+      "fair",
+      "fair",
+      "fair",
+      "fair"
      ],
      "window": {
       "from": 0,
@@ -1263,14 +1263,14 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [
         {
+         "label": "Little snow in 7 days",
+         "value": "0 cm",
+         "skip": false
+        },
+        {
          "label": "Warmer than you like",
          "value": "4°C",
          "skip": true
-        },
-        {
-         "label": "Little snow in 3 days",
-         "value": "0 cm",
-         "skip": false
         }
        ],
        "restKicker": "Otherwise fine",
@@ -1280,17 +1280,17 @@ window.SNOWPACE_DEMO = {
       },
       "facts": "4°C · wind 8 km/h · 0 cm new",
       "lines": [
-       "7 AM · Good 76 · -3°C · wind 8 km/h",
-       "8 AM · Good 73 · 0°C · wind 8 km/h",
-       "9 AM · Good 70 · 2°C · wind 8 km/h",
-       "10 AM · Fair 68 · 4°C · wind 8 km/h",
-       "11 AM · Fair 67 · 6°C · wind 8 km/h",
-       "Noon · Fair 67 · 7°C · wind 8 km/h",
-       "1 PM · Fair 67 · 7°C · wind 8 km/h",
-       "2 PM · Fair 67 · 7°C · wind 8 km/h",
-       "3 PM · Fair 67 · 6°C · wind 8 km/h",
-       "4 PM · Fair 68 · 4°C · wind 8 km/h",
-       "5 PM · Good 70 · 2°C · wind 8 km/h"
+       "7 AM · Fair 68 · -3°C · wind 8 km/h",
+       "8 AM · Fair 65 · 0°C · wind 8 km/h",
+       "9 AM · Fair 63 · 2°C · wind 8 km/h",
+       "10 AM · Fair 60 · 4°C · wind 8 km/h",
+       "11 AM · Fair 60 · 6°C · wind 8 km/h",
+       "Noon · Fair 60 · 7°C · wind 8 km/h",
+       "1 PM · Fair 60 · 7°C · wind 8 km/h",
+       "2 PM · Fair 60 · 7°C · wind 8 km/h",
+       "3 PM · Fair 60 · 6°C · wind 8 km/h",
+       "4 PM · Fair 60 · 4°C · wind 8 km/h",
+       "5 PM · Fair 63 · 2°C · wind 8 km/h"
       ]
      },
      "imperial": {
@@ -1299,14 +1299,14 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [
         {
+         "label": "Little snow in 7 days",
+         "value": "0.0\"",
+         "skip": false
+        },
+        {
          "label": "Warmer than you like",
          "value": "39°F",
          "skip": true
-        },
-        {
-         "label": "Little snow in 3 days",
-         "value": "0.0\"",
-         "skip": false
         }
        ],
        "restKicker": "Otherwise fine",
@@ -1316,17 +1316,17 @@ window.SNOWPACE_DEMO = {
       },
       "facts": "39°F · wind 5 mph · 0.0\" new",
       "lines": [
-       "7 AM · Good 76 · 26°F · wind 5 mph",
-       "8 AM · Good 73 · 31°F · wind 5 mph",
-       "9 AM · Good 70 · 36°F · wind 5 mph",
-       "10 AM · Fair 68 · 40°F · wind 5 mph",
-       "11 AM · Fair 67 · 42°F · wind 5 mph",
-       "Noon · Fair 67 · 44°F · wind 5 mph",
-       "1 PM · Fair 67 · 45°F · wind 5 mph",
-       "2 PM · Fair 67 · 44°F · wind 5 mph",
-       "3 PM · Fair 67 · 42°F · wind 5 mph",
-       "4 PM · Fair 68 · 40°F · wind 5 mph",
-       "5 PM · Good 70 · 36°F · wind 5 mph"
+       "7 AM · Fair 68 · 26°F · wind 5 mph",
+       "8 AM · Fair 65 · 31°F · wind 5 mph",
+       "9 AM · Fair 63 · 36°F · wind 5 mph",
+       "10 AM · Fair 60 · 40°F · wind 5 mph",
+       "11 AM · Fair 60 · 42°F · wind 5 mph",
+       "Noon · Fair 60 · 44°F · wind 5 mph",
+       "1 PM · Fair 60 · 45°F · wind 5 mph",
+       "2 PM · Fair 60 · 44°F · wind 5 mph",
+       "3 PM · Fair 60 · 42°F · wind 5 mph",
+       "4 PM · Fair 60 · 40°F · wind 5 mph",
+       "5 PM · Fair 63 · 36°F · wind 5 mph"
       ]
      }
     }
@@ -1700,22 +1700,22 @@ window.SNOWPACE_DEMO = {
      }
     },
     "downhill": {
-     "score": 78,
+     "score": 72,
      "band": "go",
      "word": "Good",
      "best": "Best 7–10 AM",
      "bands": [
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
       "go",
       "go",
       "go",
       "go",
       "go",
-      "go"
+      "go",
+      "fair",
+      "fair",
+      "fair",
+      "fair",
+      "fair"
      ],
      "window": {
       "from": 0,
@@ -1733,23 +1733,23 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-6°C · 3 cm in 3 days · wind 27 km/h · light snow falling · 68% cloud",
+       "rest": "-6°C · 7 cm in 7 days · wind 27 km/h · light snow falling · 68% cloud",
        "snowpack": null,
        "surface": null
       },
       "facts": "-6°C · wind 27 km/h · 0 cm new",
       "lines": [
-       "7 AM · Excellent 84 · -9°C · wind 12 km/h",
-       "8 AM · Excellent 85 · -8°C · wind 12 km/h",
-       "9 AM · Excellent 84 · -7°C · wind 12 km/h",
-       "10 AM · Excellent 83 · -6°C · wind 12 km/h",
-       "11 AM · Excellent 82 · -5°C · wind 12 km/h",
-       "Noon · Good 76 · -5°C · wind 25 km/h",
-       "1 PM · Good 76 · -5°C · wind 31 km/h · snow 1.5 cm",
-       "2 PM · Good 73 · -5°C · wind 37 km/h · snow 1.5 cm",
-       "3 PM · Good 72 · -5°C · wind 43 km/h · snow 1.5 cm",
-       "4 PM · Good 70 · -6°C · wind 49 km/h · snow 1.5 cm",
-       "5 PM · Good 71 · -7°C · wind 55 km/h · snow 1.5 cm"
+       "7 AM · Good 78 · -9°C · wind 12 km/h",
+       "8 AM · Good 79 · -8°C · wind 12 km/h",
+       "9 AM · Good 78 · -7°C · wind 12 km/h",
+       "10 AM · Good 77 · -6°C · wind 12 km/h",
+       "11 AM · Good 77 · -5°C · wind 12 km/h",
+       "Noon · Good 70 · -5°C · wind 25 km/h",
+       "1 PM · Fair 69 · -5°C · wind 31 km/h · snow 1.5 cm",
+       "2 PM · Fair 67 · -5°C · wind 37 km/h · snow 1.5 cm",
+       "3 PM · Fair 65 · -5°C · wind 43 km/h · snow 1.5 cm",
+       "4 PM · Fair 63 · -6°C · wind 49 km/h · snow 1.5 cm",
+       "5 PM · Fair 64 · -7°C · wind 55 km/h · snow 1.5 cm"
       ]
      },
      "imperial": {
@@ -1764,23 +1764,23 @@ window.SNOWPACE_DEMO = {
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "21°F · 1.2\" in 3 days · wind 17 mph · light snow falling · 68% cloud",
+       "rest": "21°F · 2.8\" in 7 days · wind 17 mph · light snow falling · 68% cloud",
        "snowpack": null,
        "surface": null
       },
       "facts": "21°F · wind 17 mph · 0.0\" new",
       "lines": [
-       "7 AM · Excellent 84 · 16°F · wind 7 mph",
-       "8 AM · Excellent 85 · 18°F · wind 7 mph",
-       "9 AM · Excellent 84 · 20°F · wind 7 mph",
-       "10 AM · Excellent 83 · 21°F · wind 7 mph",
-       "11 AM · Excellent 82 · 22°F · wind 7 mph",
-       "Noon · Good 76 · 23°F · wind 16 mph",
-       "1 PM · Good 76 · 23°F · wind 19 mph · snow 0.6\"",
-       "2 PM · Good 73 · 23°F · wind 23 mph · snow 0.6\"",
-       "3 PM · Good 72 · 22°F · wind 27 mph · snow 0.6\"",
-       "4 PM · Good 70 · 21°F · wind 30 mph · snow 0.6\"",
-       "5 PM · Good 71 · 20°F · wind 34 mph · snow 0.6\""
+       "7 AM · Good 78 · 16°F · wind 7 mph",
+       "8 AM · Good 79 · 18°F · wind 7 mph",
+       "9 AM · Good 78 · 20°F · wind 7 mph",
+       "10 AM · Good 77 · 21°F · wind 7 mph",
+       "11 AM · Good 77 · 22°F · wind 7 mph",
+       "Noon · Good 70 · 23°F · wind 16 mph",
+       "1 PM · Fair 69 · 23°F · wind 19 mph · snow 0.6\"",
+       "2 PM · Fair 67 · 23°F · wind 23 mph · snow 0.6\"",
+       "3 PM · Fair 65 · 22°F · wind 27 mph · snow 0.6\"",
+       "4 PM · Fair 63 · 21°F · wind 30 mph · snow 0.6\"",
+       "5 PM · Fair 64 · 20°F · wind 34 mph · snow 0.6\""
       ]
      }
     }
@@ -2204,7 +2204,7 @@ window.SNOWPACE_DEMO = {
      }
     },
     "downhill": {
-     "score": 27,
+     "score": 25,
      "band": "skip",
      "word": "Skip it",
      "best": "Best 7–10 AM",
@@ -2236,14 +2236,14 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [
         {
+         "label": "Little snow in 7 days",
+         "value": "0 cm",
+         "skip": false
+        },
+        {
          "label": "Warmer than you like",
          "value": "3°C",
          "skip": true
-        },
-        {
-         "label": "Little snow in 3 days",
-         "value": "0 cm",
-         "skip": false
         }
        ],
        "restKicker": "Otherwise fine",
@@ -2253,17 +2253,17 @@ window.SNOWPACE_DEMO = {
       },
       "facts": "3°C · wind 25 km/h · 0 cm new",
       "lines": [
-       "7 AM · Fair 63 · 2°C · wind 25 km/h",
-       "8 AM · Fair 63 · 2°C · wind 25 km/h",
-       "9 AM · Skip it 25 · 3°C · wind 25 km/h · rain 1.2 mm",
-       "10 AM · Skip it 25 · 3°C · wind 25 km/h · rain 1.2 mm",
-       "11 AM · Skip it 25 · 4°C · wind 25 km/h · rain 1.2 mm",
-       "Noon · Skip it 24 · 4°C · wind 25 km/h · rain 1.2 mm",
-       "1 PM · Skip it 24 · 4°C · wind 25 km/h · rain 1.2 mm",
-       "2 PM · Skip it 24 · 4°C · wind 25 km/h · rain 1.2 mm",
-       "3 PM · Skip it 25 · 4°C · wind 25 km/h · rain 1.2 mm",
-       "4 PM · Skip it 25 · 3°C · wind 25 km/h · rain 1.2 mm",
-       "5 PM · Skip it 25 · 3°C · wind 25 km/h · rain 1.2 mm"
+       "7 AM · Fair 56 · 2°C · wind 25 km/h",
+       "8 AM · Fair 56 · 2°C · wind 25 km/h",
+       "9 AM · Skip it 23 · 3°C · wind 25 km/h · rain 1.2 mm",
+       "10 AM · Skip it 23 · 3°C · wind 25 km/h · rain 1.2 mm",
+       "11 AM · Skip it 23 · 4°C · wind 25 km/h · rain 1.2 mm",
+       "Noon · Skip it 23 · 4°C · wind 25 km/h · rain 1.2 mm",
+       "1 PM · Skip it 23 · 4°C · wind 25 km/h · rain 1.2 mm",
+       "2 PM · Skip it 23 · 4°C · wind 25 km/h · rain 1.2 mm",
+       "3 PM · Skip it 23 · 4°C · wind 25 km/h · rain 1.2 mm",
+       "4 PM · Skip it 23 · 3°C · wind 25 km/h · rain 1.2 mm",
+       "5 PM · Skip it 23 · 3°C · wind 25 km/h · rain 1.2 mm"
       ]
      },
      "imperial": {
@@ -2277,14 +2277,14 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [
         {
+         "label": "Little snow in 7 days",
+         "value": "0.0\"",
+         "skip": false
+        },
+        {
          "label": "Warmer than you like",
          "value": "38°F",
          "skip": true
-        },
-        {
-         "label": "Little snow in 3 days",
-         "value": "0.0\"",
-         "skip": false
         }
        ],
        "restKicker": "Otherwise fine",
@@ -2294,17 +2294,17 @@ window.SNOWPACE_DEMO = {
       },
       "facts": "38°F · wind 16 mph · 0.0\" new",
       "lines": [
-       "7 AM · Fair 63 · 35°F · wind 16 mph",
-       "8 AM · Fair 63 · 36°F · wind 16 mph",
-       "9 AM · Skip it 25 · 37°F · wind 16 mph · rain 1.2 mm",
-       "10 AM · Skip it 25 · 38°F · wind 16 mph · rain 1.2 mm",
-       "11 AM · Skip it 25 · 39°F · wind 16 mph · rain 1.2 mm",
-       "Noon · Skip it 24 · 39°F · wind 16 mph · rain 1.2 mm",
-       "1 PM · Skip it 24 · 39°F · wind 16 mph · rain 1.2 mm",
-       "2 PM · Skip it 24 · 39°F · wind 16 mph · rain 1.2 mm",
-       "3 PM · Skip it 25 · 39°F · wind 16 mph · rain 1.2 mm",
-       "4 PM · Skip it 25 · 38°F · wind 16 mph · rain 1.2 mm",
-       "5 PM · Skip it 25 · 37°F · wind 16 mph · rain 1.2 mm"
+       "7 AM · Fair 56 · 35°F · wind 16 mph",
+       "8 AM · Fair 56 · 36°F · wind 16 mph",
+       "9 AM · Skip it 23 · 37°F · wind 16 mph · rain 1.2 mm",
+       "10 AM · Skip it 23 · 38°F · wind 16 mph · rain 1.2 mm",
+       "11 AM · Skip it 23 · 39°F · wind 16 mph · rain 1.2 mm",
+       "Noon · Skip it 23 · 39°F · wind 16 mph · rain 1.2 mm",
+       "1 PM · Skip it 23 · 39°F · wind 16 mph · rain 1.2 mm",
+       "2 PM · Skip it 23 · 39°F · wind 16 mph · rain 1.2 mm",
+       "3 PM · Skip it 23 · 39°F · wind 16 mph · rain 1.2 mm",
+       "4 PM · Skip it 23 · 38°F · wind 16 mph · rain 1.2 mm",
+       "5 PM · Skip it 23 · 37°F · wind 16 mph · rain 1.2 mm"
       ]
      }
     }
@@ -2616,22 +2616,22 @@ window.SNOWPACE_DEMO = {
      }
     },
     "downhill": {
-     "score": 82,
-     "band": "hi",
-     "word": "Excellent",
+     "score": 74,
+     "band": "go",
+     "word": "Good",
      "best": "Best 7–10 AM",
      "bands": [
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi",
-      "hi"
+      "go",
+      "go",
+      "go",
+      "go",
+      "go",
+      "go",
+      "go",
+      "go",
+      "go",
+      "go",
+      "go"
      ],
      "window": {
       "from": 0,
@@ -2643,29 +2643,29 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [
         {
-         "label": "Not much new snow",
-         "value": "0 cm",
+         "label": "Little snow in 7 days",
+         "value": "3 cm",
          "skip": false
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "-4°C · 3 cm in 3 days · wind 8 km/h · 10% cloud",
+       "rest": "-4°C · 0 cm new · wind 8 km/h · 10% cloud",
        "snowpack": "Snowpack (not scored): Little or none in the forecast model — check the hill’s own report.",
        "surface": null
       },
       "facts": "-4°C · wind 8 km/h · 0 cm new",
       "lines": [
-       "7 AM · Excellent 85 · -8°C · wind 8 km/h",
-       "8 AM · Excellent 84 · -6°C · wind 8 km/h",
-       "9 AM · Excellent 83 · -5°C · wind 8 km/h",
-       "10 AM · Excellent 81 · -4°C · wind 8 km/h",
-       "11 AM · Excellent 80 · -4°C · wind 8 km/h",
-       "Noon · Excellent 80 · -3°C · wind 8 km/h",
-       "1 PM · Excellent 80 · -3°C · wind 8 km/h",
-       "2 PM · Excellent 80 · -3°C · wind 8 km/h",
-       "3 PM · Excellent 80 · -4°C · wind 8 km/h",
-       "4 PM · Excellent 81 · -4°C · wind 8 km/h",
-       "5 PM · Excellent 83 · -5°C · wind 8 km/h"
+       "7 AM · Good 77 · -8°C · wind 8 km/h",
+       "8 AM · Good 76 · -6°C · wind 8 km/h",
+       "9 AM · Good 74 · -5°C · wind 8 km/h",
+       "10 AM · Good 73 · -4°C · wind 8 km/h",
+       "11 AM · Good 73 · -4°C · wind 8 km/h",
+       "Noon · Good 72 · -3°C · wind 8 km/h",
+       "1 PM · Good 72 · -3°C · wind 8 km/h",
+       "2 PM · Good 72 · -3°C · wind 8 km/h",
+       "3 PM · Good 73 · -4°C · wind 8 km/h",
+       "4 PM · Good 73 · -4°C · wind 8 km/h",
+       "5 PM · Good 74 · -5°C · wind 8 km/h"
       ]
      },
      "imperial": {
@@ -2674,29 +2674,29 @@ window.SNOWPACE_DEMO = {
        "holdingKicker": "Holding it back",
        "holding": [
         {
-         "label": "Not much new snow",
-         "value": "0.0\"",
+         "label": "Little snow in 7 days",
+         "value": "1.2\"",
          "skip": false
         }
        ],
        "restKicker": "Otherwise fine",
-       "rest": "24°F · 1.2\" in 3 days · wind 5 mph · 10% cloud",
+       "rest": "24°F · 0.0\" new · wind 5 mph · 10% cloud",
        "snowpack": "Snowpack (not scored): Little or none in the forecast model — check the hill’s own report.",
        "surface": null
       },
       "facts": "24°F · wind 5 mph · 0.0\" new",
       "lines": [
-       "7 AM · Excellent 85 · 18°F · wind 5 mph",
-       "8 AM · Excellent 84 · 20°F · wind 5 mph",
-       "9 AM · Excellent 83 · 22°F · wind 5 mph",
-       "10 AM · Excellent 81 · 24°F · wind 5 mph",
-       "11 AM · Excellent 80 · 26°F · wind 5 mph",
-       "Noon · Excellent 80 · 26°F · wind 5 mph",
-       "1 PM · Excellent 80 · 27°F · wind 5 mph",
-       "2 PM · Excellent 80 · 26°F · wind 5 mph",
-       "3 PM · Excellent 80 · 26°F · wind 5 mph",
-       "4 PM · Excellent 81 · 24°F · wind 5 mph",
-       "5 PM · Excellent 83 · 22°F · wind 5 mph"
+       "7 AM · Good 77 · 18°F · wind 5 mph",
+       "8 AM · Good 76 · 20°F · wind 5 mph",
+       "9 AM · Good 74 · 22°F · wind 5 mph",
+       "10 AM · Good 73 · 24°F · wind 5 mph",
+       "11 AM · Good 73 · 26°F · wind 5 mph",
+       "Noon · Good 72 · 26°F · wind 5 mph",
+       "1 PM · Good 72 · 27°F · wind 5 mph",
+       "2 PM · Good 72 · 26°F · wind 5 mph",
+       "3 PM · Good 73 · 26°F · wind 5 mph",
+       "4 PM · Good 73 · 24°F · wind 5 mph",
+       "5 PM · Good 74 · 22°F · wind 5 mph"
       ]
      }
     }
@@ -2712,8 +2712,8 @@ window.SNOWPACE_DEMO = {
   },
   {
    "key": "base",
-   "name": "Snowfall, 3 days",
-   "what": "A stand-in for coverage and how fresh the surface is",
+   "name": "Recent snowfall",
+   "what": "How fresh the surface is: the last week for downhill, three days for the rest",
    "personal": false
   },
   {

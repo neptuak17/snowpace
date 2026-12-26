@@ -13,7 +13,7 @@ Every score comes from [Open-Meteo](https://open-meteo.com), a free weather serv
 
 ## Which elevation
 
-- **Downhill:** two forecasts, at the base and the summit, averaged into one for mid-mountain.
+- **Downhill:** two forecasts, at the base and the summit, combined into one. Temperature, wind and cloud are the average of the two; snow and rain count mostly from the summit, where you spend more of the day.
 - **Classic, skate and snowshoe:** one forecast, at the area's mid elevation.
 - **No elevation in the listing:** the model's own height for that spot.
 

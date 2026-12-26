@@ -178,7 +178,7 @@ export const strings = {
     // `id` is the engine's factor key; the website's factor list matches weights to rows by it.
     factors: [
       { id: 's', k: 'New snow, 24 hours', v: 'what has fallen in the 24 hours up to midday' },
-      { id: 'base', k: 'Snowfall, 3 days', v: 'a stand-in for coverage and how fresh the surface is' },
+      { id: 'base', k: 'Recent snowfall', v: 'how fresh the surface is: the last week for downhill, three days for the rest' },
       { id: 'ft', k: 'Freeze–thaw', v: 'whether it melted and refroze into crust, or melted and stayed above freezing as slush' },
       { id: 't', k: 'Temperature', v: 'measured against the temperature you said you prefer' },
       { id: 'w', k: 'Wind', v: 'exposure and windchill up high' },
@@ -406,6 +406,7 @@ export const strings = {
       notMuchNew: 'Not much new snow',
       tooMuchNew: 'More new snow than you like',
       little3d: 'Little snow in 3 days',
+      little7d: 'Little snow in 7 days',
       crust: 'Crust from a thaw',
       slush: 'Slush',
       windy: 'Windier than you like',
@@ -425,6 +426,7 @@ export const strings = {
     fine: {
       newSnow: (s: string) => `${s} new`,
       threeDay: (s: string) => `${s} in 3 days`,
+      sevenDay: (s: string) => `${s} in 7 days`,
       lightCrust: 'light crust',
       slush: 'slush',
       wind: (w: string) => `wind ${w}`,
@@ -481,6 +483,7 @@ export const strings = {
     deepSnow: 'Deep new snow',
     rainToday: 'Rain today',
     threeDay: 'Snowfall, 3 days',
+    sevenDay: 'Snowfall, 7 days',
     freezeThaw: 'Freeze–thaw',
     // The value is the low and high over the day and the two before it.
     freezeThawRange: (lo: string, hi: string) => `${lo} to ${hi}`,

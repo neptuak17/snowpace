@@ -200,7 +200,7 @@ function placeBlock(p: Place, d: Diagnostics): string[] {
   ];
   const acts = ACTS.map((a) => a.key).filter((k) => d.myActs.includes(k) && p.acts.includes(k));
   for (const act of acts) {
-    if (!canScore(p, 0)) { out.push(`Score for ${act} today: no forecast`); continue; }
+    if (!canScore(p, 0, act)) { out.push(`Score for ${act} today: no forecast`); continue; }
     const s = score(p, 0, act, d.prefs);
     const x = subsFor(p, 0, act, d.prefs);
     const factors = FACTOR_ORDER.map((k) => `${k}:${Math.round(x[k])}`).join(' ');

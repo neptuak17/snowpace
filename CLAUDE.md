@@ -251,7 +251,8 @@ grouped into one multi-coordinate request per model.
 summit of the same area differ by ~2 °C). Downhill areas request **both base and summit** as two
 coordinates; nordic areas request the **mid-elevation**; areas with no elevation data omit the
 parameter and get the model's own terrain height. Downhill scoring uses the elementwise mean of
-the base and summit series as a mid-mountain proxy. The snowpack note reads the deeper of the two
+the base and summit series as a mid-mountain proxy, except for snow and rain, which it takes 75%
+from the summit (Dec 2026, question 65; see Downhill leans on snow, below). The snowpack note reads the deeper of the two
 instead (see Snow depth).
 
 **A place's levels can change, and old rows must not outlive them (Nov 2026).** Which levels a
@@ -363,7 +364,7 @@ detail is `DayBreakdown`. From the top:
   80% cloud"); "Nothing holding it back" when the list is empty. **What there is none of is left
   out** (Dec 2026, questions 60–61, owner's call): no "no crust", "no rain" or "no snow falling",
   and no snow falling under `TUNING.snowWords.lightCmH` (flurries). "Light crust", "slush", rain
-  amounts and "light snow falling" still show. New snow and the 3-day snowfall stay even at 0,
+  amounts and "light snow falling" still show. New snow and the recent snowfall stay even at 0,
   and temperature and wind stay though the line above the dial gives them too (question 63):
   zero new snow is an answer skiers look for, and without them "Otherwise fine" would not say
   they are fine. With nothing left, the section is left out.
@@ -417,7 +418,31 @@ went from Poor to Fair. When a cap bites, a "Deep new snow" banner leads the Why
 "Rain today" does for the rain ceiling. Thresholds are guesses; the surface model below is meant to replace
 both caps. "New snow" here, as everywhere, is the 24 hours up to midday (see The ski day, next).
 
-**A dry spell no longer holds downhill to Good (Dec 2026, questions 52–53, owner's call).** After
+**Downhill leans on snow, and reads it from high on the hill (26 Dec 2026, questions 64–66,
+owner's calls).** With nine hills saved, the interior BC ones all scored 80 to 90 on every day,
+though the hills' own reports that morning had 72 cm in the last week at Revelstoke, 32 at Big
+White and 13 at Sun Peaks. The forecast model had them in the same order (26, 14 and 7 cm at the
+summit; it reads well under what hills measure). Four causes, four changes, all downhill only:
+
+* **Snow and rain are taken 75% from the summit** (`TUNING.hill.summitSnowShare`), not half and
+  half. Revelstoke's base is at 514 m: an even split halved its snow and charged it for valley
+  rain. Temperature, wind and cloud are still the even mean. Accepted: a hill whose lower runs
+  are wet is flattered (Whistler rose from Fair to Good that day).
+* **Recent snowfall is the 168 hours up to midday**, not 72. No extra request: the week was
+  already fetched. A day without its full week is unscored for downhill only.
+* **Snow weighs more** (new 26%, the week's 22%), and rain and snow falling less (8% and 7%):
+  those two are the same for every hill on most winter days. Rain today keeps its ceiling.
+* **A perfect groomer day after a snowless week scores about 75, Good**, not 85
+  (`downhillFloor` 60, `TUNING.base` floor 40). This partly reverses questions 52–53, below.
+  A powder day still reads about 95.
+
+Downhill therefore has its own days and hours (`Place.downhill`), and everything in
+`scoring.ts` that reads a day takes the activity. The spread stayed modest, 5 to 8 points across
+the interior that week, because the weather was much the same. Tuned on one weekend: check it
+against more days in the winter retune.
+
+**A dry spell no longer holds downhill to Good (16 Dec 2026, questions 52–53, owner's call;
+downhill's part was superseded ten days later, above).** After
 a week without snow, downhill lost about 28 points before the weather counted: new snow scored 30
 of 100, the 3-day snowfall 0 and snow falling 80, so a perfect groomer day could reach only 72. A
 good day on the groomers is still fun, so downhill's new-snow floor went from 30 to 65 and its
@@ -441,8 +466,8 @@ that morning. The website's own "Powder day" sample said so too.
 * **The ski day is the daytime hours**: the eleven hours of the hour strip, stamped 7 AM to
   5 PM, which the guide calls 7 AM to 6 PM, counting the last one through. Temperature, wind and
   cloud were already averaged over them.
-* **New snow is the 24 hours up to midday** (`TUNING.day.newSnowToHour`), and the three-day
-  snowfall the 72 hours up to midday. Midday rather than 8 AM, which would match a resort's
+* **New snow is the 24 hours up to midday** (`TUNING.day.newSnowToHour`), and the recent
+  snowfall the 72 hours up to midday (168 for downhill since Dec 2026). Midday rather than 8 AM, which would match a resort's
   morning report, so that snow falling through the morning counts as snow you ski on, and as snow
   filling a track. Anything after midday is the next day's new snow.
 * **Snow falling and rain today count only in the daytime hours, as an hourly rate.** The dial

@@ -6,7 +6,7 @@ description: What Snowpace looks at to score a day, and how your own settings co
 
 ## 1. The forecast
 
-For each place, Snowpace fetches an hourly mountain forecast: {{weather.pastDays}} days back and {{weather.forecastDays}} days ahead. Downhill areas get two, at the base and at the summit, combined into one for mid-mountain; nordic centres get one at mid elevation. See [Weather forecasts](/guide/weather-forecasts/).
+For each place, Snowpace fetches an hourly mountain forecast: {{weather.pastDays}} days back and {{weather.forecastDays}} days ahead. Downhill areas get two, at the base and at the summit, combined into one, with snow and rain taken mostly from the summit; nordic centres get one at mid elevation. See [Weather forecasts](/guide/weather-forecasts/).
 
 ## 2. Eight weather factors
 

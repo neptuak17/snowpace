@@ -20,11 +20,18 @@ export const TUNING = {
   // hourly rate, the day's dial on their average and each hour on its own, so
   // the dial and the strip are on one scale. What had already fallen is
   // counted up to `newSnowToHour`: new snow is the 24 hours before it, the
-  // three-day snowfall the 72 hours before it. Midday rather than first
+  // recent snowfall the 72 hours before it (168 for downhill). Midday rather than first
   // thing, so snow that falls through the morning counts as snow you ski on
   // (and as snow filling a track); 8 would match a resort's morning report.
   // Anything later belongs to the next day. Nov 2026, owner's call.
   day: { newSnowToHour: 12 },
+
+  // ── Where on a hill its snow and rain are read, downhill only: this share
+  // from the summit forecast, the rest from the base. Skiers spend their day
+  // high up, and an even split halved Revelstoke's snow and charged it for
+  // rain in the valley, 1,700 m below the top (Dec 2026, question 65).
+  // Temperature, wind and cloud stay an even mean of the two.
+  hill: { summitSnowShare: 0.75 },
 
   // ── Score bands — the dial colour and word. From `excellentFrom`, high
   // in the Excellent band, the Why? detail lists nothing under "Holding it back".
@@ -37,11 +44,11 @@ export const TUNING = {
   // ── New snow, the 24 hours up to midday, against the user's target (cm).
   newSnow: {
     // Hill activities: score climbs from `floor` to 100 as snow reaches target.
-    // Downhill's was 30 until Dec 2026 (question 52, owner's call): with it, and
-    // 3-day snowfall at 0, a perfect groomer day after a dry week could score
-    // no more than 72, Good. A good day on the groomers is still fun, so it now
-    // reads about 85: Excellent, with new snow still what holds it back.
-    downhillFloor: 65,
+    // Downhill's sets, with `base` below, what a perfect groomer day after a
+    // snowless week scores: about 75, Good (question 64, owner's call, 26 Dec
+    // 2026). For ten days it was 65, which made that day about 85 (question
+    // 52) and squeezed every cold, calm hill into 80 to 90 whatever had fallen.
+    downhillFloor: 60,
     snowshoeFloor: 45,
     // Nordic: points off per cm short of target, and per cm over it.
     // Skate needs a firm, groomed lane, so excess costs it far more than classic.
@@ -50,13 +57,15 @@ export const TUNING = {
     classicOverPerCm: 4.5,
   },
 
-  // ── 3-day snowfall (the 72 hours up to midday), recent snow still on the
-  // surface: score = floor + (100 − floor)·(1 − e^(−total/halfLife)). It was
-  // also a stand-in for coverage, which left the score in Dec 2026.
-  // Downhill's floor of 50 is question 52 (see newSnow above); snowshoe keeps
-  // 0, as packed trail is fine but better with more snow (question 53).
+  // ── Recent snowfall, still on the surface: the 72 hours up to midday, or for
+  // downhill the 168 (question 66, Dec 2026: a big week was invisible once it
+  // was three days old). Score = floor + (100 − floor)·(1 − e^(−total/halfLife)).
+  // It was also a stand-in for coverage, which left the score in Dec 2026.
+  // Downhill's half-life suits a week's total as the model gives it, well
+  // under what hills measure. Snowshoe's floor stays 0, as packed trail is
+  // fine but better with more snow (question 53).
   base: {
-    downhill: { halfLifeCm: 9, floor: 50 },
+    downhill: { halfLifeCm: 15, floor: 40 },
     snowshoe: { halfLifeCm: 6, floor: 0 },
     classic: { halfLifeCm: 6, floor: 0 },
     skate: { halfLifeCm: 6, floor: 0 },
@@ -221,10 +230,13 @@ export const TUNING = {
 
   // ── Blend weights per activity. Skate leans on surface quality (freeze–thaw)
   // and wind because a skate lane is usually open and exposed; classic keeps
-  // the balanced set. Each row sums to 1.
+  // the balanced set. Downhill leans on snow, new and recent, because rain and
+  // falling snow are the same for every hill on most winter days and only
+  // pushed the scores together; rain today still has its ceiling (question
+  // 64, Dec 2026). Each row sums to 1.
   weights: {
     skate:    { t: 0.15, s: 0.2,  base: 0.07, ft: 0.16, w: 0.18, pr: 0.13, fall: 0.07, c: 0.04 },
-    downhill: { t: 0.15, s: 0.22, base: 0.1,  ft: 0.06, w: 0.14, pr: 0.14, fall: 0.14, c: 0.05 },
+    downhill: { t: 0.13, s: 0.26, base: 0.22, ft: 0.05, w: 0.14, pr: 0.08, fall: 0.07, c: 0.05 },
     snowshoe: { t: 0.17, s: 0.18, base: 0.1,  ft: 0.05, w: 0.14, pr: 0.14, fall: 0.12, c: 0.1 },
     classic:  { t: 0.17, s: 0.2,  base: 0.09, ft: 0.11, w: 0.15, pr: 0.14, fall: 0.09, c: 0.05 },
   } as Record<ActivityKey, Record<BlendKey, number>>,

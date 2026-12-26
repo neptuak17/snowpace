@@ -161,7 +161,7 @@ const samples = SAMPLES.map((s) => {
     const g = sc !== null ? hourGrid(p, act, DEFAULT_PREFS) : null;
     const text = (units: 'metric' | 'imperial') => ({
       why: whyText(p, act, units),
-      facts: dayFacts(p, 0, units),
+      facts: dayFacts(p, 0, act, units),
       lines: g ? g.hours.map((h) => hourLine(g, h, units)) : null,
     });
     return [act, {
